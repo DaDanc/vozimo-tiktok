@@ -34,3 +34,11 @@ vozilo koje je već ušlo u raskrižje (čl. 61.), ulazak s makadama (čl. 57. s
 | B6 | **Interventno vozilo** ima prednost kad ima svjetlosne **ili** zvučne znakove; u scenarijima uvijek ima oba. | Čl. 149. st. 1. + čl. 152. st. 1. |
 | B7 | Na semaforiziranom raskrižju pješaci su samo na prijelazu kraka koji ima **crveno** (tj. hodaju usporedno sa zelenim tokom); vozilo koje skreće prema njima propušta ih. | Čl. 133. st. 2. |
 | B8 | Bicikl na kolniku je vozilo kao i ostala. | Čl. 2. t. 49. |
+
+## C) Video (Faza 2) – molim pogledaj
+
+| # | Što | Napomena |
+|---|-----|----------|
+| C1 | Prikaz **oznaka na kolniku** (isprekidana/puna razdjelna, zaustavna crta: isprekidana uz B01, puna uz B02, pješački prijelaz, biciklistička traka). | Pojednostavljen tlocrt; točne dimenzije iz Pravilnika nisu modelirane. |
+| C2 | **Znakovi B01, B02, C06 i ploča E14** nacrtani su u kodu (SVG s Commonsa za B02/C06 je CC BY-SA, ne public domain). | Provjeri izgled u testnim videima. |
+| C3 | Kad video ne stane u 25 s, **govor** je skraćen (bez zagrada / samo prva rečenica); tekst na ekranu je uvijek pun. | Vidi README, Faza 2. |

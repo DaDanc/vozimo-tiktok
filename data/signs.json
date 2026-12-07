@@ -1,0 +1,325 @@
+[
+  {
+    "id": "z01",
+    "format": "znak",
+    "code": "B01",
+    "name": "Raskrižje s cestom s prednošću prolaska",
+    "meaning": "Označava raskrižje na kojem vozač mora dati prednost svim vozilima koja se kreću cestom na koju on nailazi.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Raskrižje s cestom s prednošću prolaska",
+      "Ograničenje brzine",
+      "Zabrana parkiranja"
+    ],
+    "correctIndex": 0,
+    "explanation": "Označava raskrižje na kojem vozač mora dati prednost svim vozilima koja se kreću cestom na koju on nailazi.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B01"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B01 »raskrižje s cestom s prednošću prolaska«"
+  },
+  {
+    "id": "z02",
+    "format": "znak",
+    "code": "B02",
+    "name": "Obavezno zaustavljanje",
+    "meaning": "Označava mjesto pred ulazom u raskrižje ili označava mjesto ispred prijelaza ceste preko željezničke pruge u istoj razini na kojem je vozač dužan zaustaviti vozilo.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Prednost prolaska za vozila iz suprotnog smjera",
+      "Obavezno zaustavljanje",
+      "Ograničenje brzine"
+    ],
+    "correctIndex": 1,
+    "explanation": "Označava mjesto pred ulazom u raskrižje ili označava mjesto ispred prijelaza ceste preko željezničke pruge u istoj razini na kojem je vozač dužan zaustaviti vozilo.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B02"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B02 »obavezno zaustavljanje«"
+  },
+  {
+    "id": "z03",
+    "format": "znak",
+    "code": "C06",
+    "name": "Cesta s prednošću prolaska",
+    "meaning": "Označava cestu ili dio ceste na kojem vozila imaju prednost prolaska prema vozilima koja se kreću cestama koje se križaju s tom cestom ili dijelom te ceste.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Cesta s prednošću prolaska",
+      "Tunel",
+      "Parkiralište P+R sustava"
+    ],
+    "correctIndex": 0,
+    "explanation": "Označava cestu ili dio ceste na kojem vozila imaju prednost prolaska prema vozilima koja se kreću cestama koje se križaju s tom cestom ili dijelom te ceste.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C06"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C06 »cesta s prednošću prolaska«"
+  },
+  {
+    "id": "z04",
+    "format": "znak",
+    "code": "A15",
+    "name": "Radovi na cesti",
+    "meaning": "Označava blizinu mjesta na kojem se izvode radovi na cesti.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Opasnost na cesti",
+      "Približavanje obilježenom pješačkom prijelazu",
+      "Radovi na cesti"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označava blizinu mjesta na kojem se izvode radovi na cesti.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 18., tablica 2, znak A15"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 18., tablica 2, znak A15 »radovi na cesti«"
+  },
+  {
+    "id": "z05",
+    "format": "znak",
+    "code": "A16",
+    "name": "Promet u oba smjera",
+    "meaning": "Označava mjesto na cesti od kojeg se promet odvija u oba smjera.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Približavanje obilježenom pješačkom prijelazu",
+      "Promet u oba smjera",
+      "Prometna nesreća"
+    ],
+    "correctIndex": 1,
+    "explanation": "Označava mjesto na cesti od kojeg se promet odvija u oba smjera.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 18., tablica 2, znak A16"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 18., tablica 2, znak A16 »promet u oba smjera«"
+  },
+  {
+    "id": "z06",
+    "format": "znak",
+    "code": "A21",
+    "name": "Približavanje obilježenom pješačkom prijelazu",
+    "meaning": "Označava blizinu mjesta na kojem se nalazi obilježen pješački prijelaz.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Neravan kolnik",
+      "Opasnost na cesti",
+      "Približavanje obilježenom pješačkom prijelazu"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označava blizinu mjesta na kojem se nalazi obilježen pješački prijelaz.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 18., tablica 2, znak A21"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 18., tablica 2, znak A21 »približavanje obilježenom pješačkom prijelazu«"
+  },
+  {
+    "id": "z07",
+    "format": "znak",
+    "code": "B04",
+    "name": "Zabrana prometa u jednom smjeru",
+    "meaning": "Označava cestu, odnosno dio ceste, na kojem je zabranjen promet vozilima iz smjera prema kojem je okrenut znak.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Zabrana prometa u jednom smjeru",
+      "Zabrana pretjecanja za teretna motorna vozila",
+      "Obavezno zaustavljanje"
+    ],
+    "correctIndex": 0,
+    "explanation": "Označava cestu, odnosno dio ceste, na kojem je zabranjen promet vozilima iz smjera prema kojem je okrenut znak.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B04"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B04 »zabrana prometa u jednom smjeru«"
+  },
+  {
+    "id": "z08",
+    "format": "znak",
+    "code": "B05",
+    "name": "Prednost prolaska za vozila iz suprotnog smjera",
+    "meaning": "Označava suženi dio ceste na kojem vozila iz suprotnog smjera imaju prednost prolaska.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Obavezno zaustavljanje",
+      "Zabrana prometa za motorna vozila koja prevoze opasne tvari",
+      "Prednost prolaska za vozila iz suprotnog smjera"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označava suženi dio ceste na kojem vozila iz suprotnog smjera imaju prednost prolaska.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B05"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B05 »prednost prolaska za vozila iz suprotnog smjera«"
+  },
+  {
+    "id": "z09",
+    "format": "znak",
+    "code": "B33",
+    "name": "Zabrana prolaska bez zaustavljanja",
+    "meaning": "Označavaju mjesto na cesti na kojem se vozilo mora zaustaviti radi carinske kontrole (B33), cestarine (B33-1) ili nadzora koji obavlja policija ili vojska (B33-2).",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Zabrana prometa za motorna vozila koja prevoze opasne tvari",
+      "Raskrižje s cestom s prednošću prolaska",
+      "Zabrana prolaska bez zaustavljanja"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označavaju mjesto na cesti na kojem se vozilo mora zaustaviti radi carinske kontrole (B33), cestarine (B33-1) ili nadzora koji obavlja policija ili vojska (B33-2).",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B33"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B33 »zabrana prolaska bez zaustavljanja«"
+  },
+  {
+    "id": "z10",
+    "format": "znak",
+    "code": "B36",
+    "name": "Zabrana zaustavljanja i parkiranja",
+    "meaning": "Označava stranu ceste na kojoj je zabranjeno zaustavljanje i parkiranje vozila.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Zabrana zaustavljanja i parkiranja",
+      "Zabrana prolaska bez zaustavljanja",
+      "Obavezno zaustavljanje"
+    ],
+    "correctIndex": 0,
+    "explanation": "Označava stranu ceste na kojoj je zabranjeno zaustavljanje i parkiranje vozila.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B36"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B36 »zabrana zaustavljanja i parkiranja«"
+  },
+  {
+    "id": "z11",
+    "format": "znak",
+    "code": "B37",
+    "name": "Zabrana parkiranja",
+    "meaning": "Označava stranu ceste na kojoj je zabranjeno parkiranje vozila.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Zabrana parkiranja",
+      "Ograničenje brzine",
+      "Zabrana prometa u jednom smjeru"
+    ],
+    "correctIndex": 0,
+    "explanation": "Označava stranu ceste na kojoj je zabranjeno parkiranje vozila.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B37"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B37 »zabrana parkiranja«"
+  },
+  {
+    "id": "z12",
+    "format": "znak",
+    "code": "B40",
+    "name": "Biciklistička traka ili staza",
+    "meaning": "Označava prometnu površinu koja je namijenjena isključivo za kretanje biciklista.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Zabrana zaustavljanja i parkiranja",
+      "Zabrana prometa u jednom smjeru",
+      "Biciklistička traka ili staza"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označava prometnu površinu koja je namijenjena isključivo za kretanje biciklista.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 23., tablica 3, znak B40"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 23., tablica 3, znak B40 »biciklistička traka ili staza«"
+  },
+  {
+    "id": "z13",
+    "format": "znak",
+    "code": "C01",
+    "name": "Prednost prolaza prema vozilima iz suprotnog smjera",
+    "meaning": "Obavješćuje vozača da na uskom prolazu ima pravo prednosti prema vozilima koja dolaze iz suprotnog smjera.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Parkiralište",
+      "Prednost prolaza prema vozilima iz suprotnog smjera",
+      "Umjetna izbočina ili uzdignuta ploha"
+    ],
+    "correctIndex": 1,
+    "explanation": "Obavješćuje vozača da na uskom prolazu ima pravo prednosti prema vozilima koja dolaze iz suprotnog smjera.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C01"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C01 »prednost prolaza prema vozilima iz suprotnog smjera«"
+  },
+  {
+    "id": "z14",
+    "format": "znak",
+    "code": "C02",
+    "name": "Pješački prijelaz",
+    "meaning": "Označavaju mjesto na kolniku na kojem se nalazi obilježen pješački ili pješačko-biciklistički prijelaz (C02), odnosno obilježen prijelaz biciklističke staze ili trake preko kolnika (C02-1).",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Cestovni objekt",
+      "Planinski prijevoj",
+      "Pješački prijelaz"
+    ],
+    "correctIndex": 2,
+    "explanation": "Označavaju mjesto na kolniku na kojem se nalazi obilježen pješački ili pješačko-biciklistički prijelaz (C02), odnosno obilježen prijelaz biciklističke staze ili trake preko kolnika (C02-1).",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C02"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C02 »pješački prijelaz«"
+  },
+  {
+    "id": "z15",
+    "format": "znak",
+    "code": "C08",
+    "name": "Umjetna izbočina ili uzdignuta ploha",
+    "meaning": "Označava mjesto na kojem su postavljene naprave za smirivanje prometa.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Parkiralište",
+      "Umjetna izbočina ili uzdignuta ploha",
+      "Benzinska postaja"
+    ],
+    "correctIndex": 1,
+    "explanation": "Označava mjesto na kojem su postavljene naprave za smirivanje prometa.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C08"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C08 »umjetna izbočina ili uzdignuta ploha«"
+  },
+  {
+    "id": "z16",
+    "format": "znak",
+    "code": "C64",
+    "name": "Autocesta",
+    "meaning": "Označava mjesto odakle počinje autocesta.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Tunel",
+      "Autocesta",
+      "Pješački prijelaz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Označava mjesto odakle počinje autocesta.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C64"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C64 »autocesta«"
+  },
+  {
+    "id": "z17",
+    "format": "znak",
+    "code": "C66",
+    "name": "Cesta namijenjena isključivo za promet motornih vozila ili brza cesta",
+    "meaning": "Označava mjesto na kojem počinje cesta namijenjena isključivo za promet motornih vozila ili brza cesta.",
+    "question": "Što znači ovaj znak?",
+    "options": [
+      "Autocesta",
+      "Cesta namijenjena isključivo za promet motornih vozila ili brza cesta",
+      "Parkiralište"
+    ],
+    "correctIndex": 1,
+    "explanation": "Označava mjesto na kojem počinje cesta namijenjena isključivo za promet motornih vozila ili brza cesta.",
+    "articles": [
+      "Pravilnik NN 92/19, čl. 27., tablica 4, znak C66"
+    ],
+    "source": "Pravilnik o prometnim znakovima, signalizaciji i opremi na cestama (NN 92/19), čl. 27., tablica 4, znak C66 »cesta namijenjena isključivo za promet motornih vozila ili brza cesta«"
+  }
+]

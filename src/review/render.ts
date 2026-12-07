@@ -1,4 +1,5 @@
 import type { Rejected, Scenario } from '../scenarios/schema.js';
+import type { SignQuestion } from '../scenarios/signs.js';
 import { sketch } from './sketch.js';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -20,7 +21,7 @@ const TOPIC: Record<string, string> = {
   'nema-rjesenja': 'Nema rješenja',
 };
 
-export function renderReview(scenarios: Scenario[], rejected: Rejected[]): string {
+export function renderReview(scenarios: Scenario[], rejected: Rejected[], signs: SignQuestion[] = []): string {
   const cards = scenarios
     .map((s) => {
       const opts = s.options
@@ -36,6 +37,24 @@ export function renderReview(scenarios: Scenario[], rejected: Rejected[]): strin
     <p class="exp">${esc(s.explanation)}</p>
     <p class="art">${esc(s.articles.join(' · '))}</p>
     <details><summary>Izvori</summary><ul>${cites}</ul></details>
+    <div class="btns"><button class="b-ok" data-v="ok">✓ OK</button><button class="b-no" data-v="no">✗ Izbaci</button><span class="st"></span></div>
+  </div>
+</article>`;
+    })
+    .join('\n');
+
+  const signCards = signs
+    .map((q) => {
+      const opts = q.options.map((o, i) => `<li class="${i === q.correctIndex ? 'ok' : ''}">${'ABC'[i]}) ${esc(o)}</li>`).join('');
+      return `<article class="card" data-id="${q.id}" data-diff="znak">
+  <div class="sk sign"><img src="../public/signs/${q.code}.svg" alt="${q.code}" onerror="this.outerHTML='<div class=nosvg>${q.code}<br><small>u videu: nacrtan znak</small></div>'"></div>
+  <div class="body">
+    <div class="meta"><b>${q.id}</b> · znak ${q.code} · format „Što znači ovaj znak?“</div>
+    <h3>${esc(q.question)}</h3>
+    <ol class="opts">${opts}</ol>
+    <p class="exp">${esc(q.explanation)}</p>
+    <p class="art">${esc(q.articles.join(' · '))}</p>
+    <details><summary>Izvor</summary><ul><li>${esc(q.source)}</li><li>Puno značenje: ${esc(q.meaning)}</li></ul></details>
     <div class="btns"><button class="b-ok" data-v="ok">✓ OK</button><button class="b-no" data-v="no">✗ Izbaci</button><span class="st"></span></div>
   </div>
 </article>`;
@@ -85,6 +104,8 @@ export function renderReview(scenarios: Scenario[], rejected: Rejected[]): strin
   .st { font-size:12px; color:#64748b; }
   h2.sec { grid-column: 1 / -1; margin: 18px 0 0; color: var(--dark); }
   .rej { opacity:.9; } .rej p { font-size:13px; }
+  .sk.sign { width:220px; display:flex; align-items:center; justify-content:center; } .sk.sign img { width:180px; height:180px; object-fit:contain; }
+  .nosvg { width:180px; height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#e2e8f0; border-radius:12px; font-weight:800; font-size:28px; }
   @media (max-width: 680px) { .card { flex-direction:column; } .sk svg { width:100%; height:auto; } }
 </style>
 </head>
@@ -99,6 +120,8 @@ export function renderReview(scenarios: Scenario[], rejected: Rejected[]): strin
 </header>
 <main>
 ${cards}
+<h2 class="sec">Znakovi – „Što znači ovaj znak?“ (${signs.length}) – svaki 4. video</h2>
+${signCards}
 <h2 class="sec">Odbijeno automatski (${rejected.length}) – ne objavljuje se</h2>
 ${rej}
 </main>

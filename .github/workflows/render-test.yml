@@ -1,0 +1,52 @@
+name: Testni render
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'ID-jevi scenarija razdvojeni razmakom (npr. s005 s060 s110 z01)'
+        required: true
+        default: 's005 s060 s110 z01'
+      voice:
+        description: 'Glas (edge-tts)'
+        required: true
+        default: 'hr-HR-GabrijelaNeural'
+        type: choice
+        options:
+          - hr-HR-GabrijelaNeural
+          - hr-HR-SreckoNeural
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Sustavni paketi (emoji font, Chrome ovisnosti)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-color-emoji libnss3 libgbm1 libxkbcommon0
+      - run: pip install edge-tts mutagen
+      - run: npm ci
+      - name: Provjera pravila i scenarija
+        run: npm run check
+      - name: Render
+        env:
+          TTS_VOICE: ${{ inputs.voice }}
+          IDS: ${{ inputs.ids }}
+        run: npx tsx scripts/render.ts $IDS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videi
+          path: out/*.mp4
+          if-no-files-found: error

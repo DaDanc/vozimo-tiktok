@@ -48,6 +48,27 @@ npm run generate    # ponovno generira data/ i review/
 npm run check       # typecheck + testovi + generate + provjera da je sve commitano (isto kao CI)
 ```
 
+## Faza 2 – animirani videi
+
+- **Remotion** (React + TypeScript), 1080×1920, 30 fps, 15–25 s. Kod: `src/video/` (prikaz) i `src/videoplan/` (putanje, raspored, vremenska crta).
+- Tijek videa: hook (2 s) → vozila dolaze i staju, žmigavci, oznaka boje → pitanje i A/B/C → **5 s odbrojavanja** s tikanjem (vrijeme za odgovor) → točan odgovor zeleni → vozila stvarno prolaze tim redom (redni broj iznad svakog) → objašnjenje + članak → „Jesi pogodio? Piši u komentar 👇“.
+- Svaki 4. video (Faza 3): format **„Što znači ovaj znak?“** – pitanja `z01…z17` u `data/signs.json`; naziv i značenje doslovno iz Pravilnika NN 92/19. I njih treba odobriti u `review.html`.
+- **Glas:** edge-tts `hr-HR-GabrijelaNeural` (ili `hr-HR-SreckoNeural`), titlovi riječ po riječ. Ako bi video bio dulji od 25 s, izgovara se kraća verzija (bez zagrada → kratki odgovor „Točno je B.“ → samo prva rečenica objašnjenja → brži govor); **na ekranu uvijek ostaje puno objašnjenje i članak**. Ako ni tada ne stane, video se ne renderira.
+- **Zvukovi** (`public/sfx/`): generirani skriptom `scripts/gen-sfx.ts`, CC0.
+- **Znakovi** (`public/signs/`): samo **public domain** SVG-ovi s Wikimedia Commonsa, licenca svakog u `public/signs/licenses.json`. Preuzima ih workflow *Preuzmi znakove* (Wikimedia lokalno vraća 429). Znakovi čiji SVG na Commonsu **nije** public domain (npr. B02, C06 – CC BY-SA) nisu preuzeti; B01, B02, C06 i dopunska ploča E14 crtaju se u kodu prema Pravilniku. Napomena: crteži na Commonsu mogu biti starije izvedbe – pri pregledu usporedi s prilozima Pravilnika NN 92/19.
+- Testovi (`tests/video.test.ts`) za svih 120 scenarija provjeravaju da se vozila nigdje ne preklapaju, da ne udaraju pješake, da svi koji prolaze izađu iz kadra i da video traje ≤ 25 s.
+- **Remotion licenca:** besplatna za pojedince i tvrtke do 3 zaposlena; za veće tvrtke treba licenca (remotion.dev/license).
+
+### Naredbe (Faza 2)
+
+```
+npx tsx scripts/render.ts --no-tts --props-only s005   # samo props (procjena trajanja), bez glasa
+npx tsx scripts/stills.ts s005 3 10 15                  # PNG kadrovi za brzi pregled
+npx tsx scripts/render.ts s005 s060 s114 z01            # glas + MP4 u out/ (treba Python s edge-tts i mutagen)
+```
+
+Na GitHubu: **Actions → Testni render → Run workflow** (upiši ID-jeve) → video je u *Artifacts*.
+
 ## Ručni koraci (popunjava se u Fazi 3)
 
 - TikTok račun **vozimo.eu** – napravljen i povezan s Bufferom ✔

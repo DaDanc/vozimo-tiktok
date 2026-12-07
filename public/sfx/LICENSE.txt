@@ -1,0 +1,2 @@
+Zvučni efekti u ovoj mapi generirani su skriptom scripts/gen-sfx.ts (sinteza, bez uzoraka).
+Nema autorskih prava trećih strana – CC0 1.0.

@@ -1,5 +1,6 @@
 /**
- * Generira data/scenarios.json (120 validiranih scenarija), data/rejected.json i review/review.html.
+ * Generira data/scenarios.json (120 validiranih scenarija), data/signs.json (pitanja o znakovima),
+ * data/rejected.json i review/review.html.
  * Pokretanje: npm run generate
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ import { buildVariant, hashStr, parseExpect, rng } from '../src/scenarios/build.
 import { answerText, articlesOf, explain, makeOptions } from '../src/scenarios/text.js';
 import type { Scenario, Rejected } from '../src/scenarios/schema.js';
 import { renderReview } from '../src/review/render.js';
+import { buildSignQuestions } from '../src/scenarios/signs.js';
 
 const TARGET = 120;
 const VARIANTS_PER_BASE = 4;
@@ -107,10 +109,13 @@ mkdirSync('data', { recursive: true });
 mkdirSync('review', { recursive: true });
 writeFileSync('data/scenarios.json', JSON.stringify(scenarios, null, 2) + '\n');
 writeFileSync('data/rejected.json', JSON.stringify(rejected, null, 2) + '\n');
-writeFileSync('review/review.html', renderReview(scenarios, rejected));
+const signs = buildSignQuestions();
+writeFileSync('data/signs.json', JSON.stringify(signs, null, 2) + '\n');
+writeFileSync('review/review.html', renderReview(scenarios, rejected, signs));
 
 const mismatches = rejected.filter((r) => r.reason.startsWith('NEPOKLAPANJE'));
 console.log(`Scenariji: ${scenarios.length}, odbijeni: ${rejected.length} (nepoklapanja: ${mismatches.length})`);
 const perDiff = [1, 2, 3, 4, 5].map((d) => `${d}:${scenarios.filter((s) => s.difficulty === d).length}`);
 console.log(`Po težini: ${perDiff.join(' ')}`);
+console.log(`Pitanja o znakovima: ${signs.length}`);
 for (const m of mismatches) console.log(`  ✗ ${m.ref}: ${m.reason}`);
