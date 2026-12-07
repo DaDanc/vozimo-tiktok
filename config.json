@@ -1,0 +1,32 @@
+{
+  "kanal": "vozimo.eu",
+  "vremenska_zona": "Europe/Zagreb",
+  "termini": ["08:30", "12:30", "17:00", "20:30"],
+  "odstupanje_minuta": 10,
+  "svaki_n_ti_znak": 4,
+  "upozori_kad_ostane": 20,
+  "oznaci_kao_ai": false,
+
+  "opisi_raskrizje": [
+    "Tko prvi prolazi? 🚦 Napiši svoj odgovor!",
+    "Ovo raskrižje zbunjuje puno kandidata 👀",
+    "Znaš li pravilo? Odgovor je na kraju ✅",
+    "Provjeri se prije ispita 🚗",
+    "Imaš 5 sekundi – koji je odgovor? ⏱️",
+    "A, B ili C? 🤔",
+    "Pitanje s kojim ljudi griješe na ispitu 😅",
+    "Koliko dobro znaš pravila prednosti? 🚘"
+  ],
+  "opisi_znak": [
+    "Znaš li što znači ovaj znak? 🛑",
+    "Znak koji moraš znati za ispit 📘",
+    "A, B ili C? Imaš 5 sekundi ⏱️",
+    "Ovaj znak puno ljudi pomiješa 👀",
+    "Brza provjera prije vožnje 🚗"
+  ],
+  "hashtagovi_uvijek": ["#vozačka"],
+  "hashtagovi_raskrizje": ["#autoškola", "#propisi", "#raskrižje", "#polaganje"],
+  "hashtagovi_znak": ["#autoškola", "#propisi", "#prometniznakovi", "#polaganje"],
+  "hashtagova_min": 3,
+  "hashtagova_max": 5
+}

@@ -1,0 +1,27 @@
+name: Provjeri postavke
+
+# Ručno: provjeri BUFFER_API_KEY, CLOUDINARY_URL, TikTok kanal vozimo.eu u Bufferu i red čekanja.
+# Ništa ne objavljuje.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/publish.ts provjeri
+      - run: npx tsx scripts/publish.ts plan

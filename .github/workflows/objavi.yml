@@ -1,0 +1,87 @@
+name: Objavi na TikTok (vozimo.eu)
+
+# Rano ujutro napravi 4 današnja videa i SVA zakaže u Bufferu za termine iz config.json
+# (08:30, 12:30, 17:00, 20:30 ±10 min, Europe/Zagreb). GitHub cron zna kasniti ili preskočiti run,
+# zato ima rezervnih runova; svaki je idempotentan (used.json) – ako je sve zakazano, samo provjeri status.
+# Večernji runovi provjeravaju jesu li objave stvarno izašle (greška → obavijest u pinanom Issueu).
+
+on:
+  schedule:
+    - cron: "17 3 * * *"    # glavni run
+    - cron: "43 4 * * *"    # rezerve
+    - cron: "51 5 * * *"
+    - cron: "29 9 * * *"
+    - cron: "7 13 * * *"
+    - cron: "47 20 * * *"   # provjera objava
+  workflow_dispatch:
+    inputs:
+      datum:
+        description: "Za koji dan zakazati objave (danas / sutra / YYYY-MM-DD)"
+        default: "danas"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: vozimo-state
+  cancel-in-progress: false
+
+jobs:
+  objavi:
+    # Automatski runovi rade tek kad se uključi: Settings → Secrets and variables → Actions →
+    # Variables → OBJAVLJIVANJE = da (isključi brisanjem ili promjenom vrijednosti).
+    if: github.event_name == 'workflow_dispatch' || vars.OBJAVLJIVANJE == 'da'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+      DATUM: ${{ inputs.datum || 'danas' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Status prethodnih objava
+        continue-on-error: true
+        run: npx tsx scripts/publish.ts status
+      - name: Treba li išta zakazati
+        id: m
+        run: npx tsx scripts/publish.ts dan --datum "$DATUM" --provjeri
+
+      - uses: actions/setup-python@v6
+        if: steps.m.outputs.treba == '1'
+        with:
+          python-version: '3.12'
+      - name: Sustavni paketi i glas
+        if: steps.m.outputs.treba == '1'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji libnss3 libgbm1 libxkbcommon0
+          pip install -q edge-tts mutagen
+      - name: Provjera pravila i scenarija
+        if: steps.m.outputs.treba == '1'
+        run: npm run check
+      - name: Napravi videe i zakaži u Bufferu
+        if: steps.m.outputs.treba == '1'
+        run: npx tsx scripts/publish.ts dan --datum "${{ steps.m.outputs.datum }}"
+
+      - name: Spremi used.json
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add used.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Objave: used.json (${{ steps.m.outputs.datum || 'status' }})"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
+      - name: Obavijest o grešci
+        if: failure()
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: npx tsx scripts/publish.ts greska --run-url "$RUN_URL" --sto "Objava za ${{ steps.m.outputs.datum || 'danas' }}"

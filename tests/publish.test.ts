@@ -1,0 +1,98 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { caption, daySlots, dueFor, localHm, openSlots, pickNext, queue, remaining, zoned, type Config, type Used } from '../src/publish/plan.js';
+
+const cfg: Config = JSON.parse(readFileSync('config.json', 'utf8'));
+const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8'));
+const signs = JSON.parse(readFileSync('data/signs.json', 'utf8'));
+const allIds = [...scenarios.map((s: { id: string }) => s.id), ...signs.map((s: { id: string }) => s.id)];
+const empty = (): Used => ({ objavljeno: [], preskoceno: [], upozorenja: [] });
+
+function simulate(approved: string[]) {
+  const q = queue(scenarios, signs, approved);
+  const used = empty();
+  for (;;) {
+    const it = pickNext(q, used, cfg.svaki_n_ti_znak);
+    if (!it) break;
+    used.objavljeno.push({ ...it, termin: '', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+  }
+  return { q, used };
+}
+
+describe('odabir videa', () => {
+  it('svi odobreni se objave točno jednom, nikad ista tema dvaput zaredom', () => {
+    const { q, used } = simulate(allIds);
+    const ids = used.objavljeno.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (let i = 1; i < used.objavljeno.length; i++) expect(used.objavljeno[i]!.topic).not.toBe(used.objavljeno[i - 1]!.topic);
+    expect(remaining(q, used)).toBeLessThanOrEqual(3); // na samom kraju može ostati tema koja bi se ponovila
+  });
+
+  it('svaki 4. video je znak (dok ima znakova)', () => {
+    const { used } = simulate(allIds);
+    const first = used.objavljeno.slice(0, signs.length * 4);
+    first.forEach((e, i) => expect(e.format).toBe((i + 1) % 4 === 0 ? 'znak' : 'raskrizje'));
+  });
+
+  it('neodobreni se nikad ne objavljuju', () => {
+    const approved = allIds.filter((id) => id !== 's002' && id !== 'z01');
+    const { used } = simulate(approved);
+    const ids = used.objavljeno.map((e) => e.id);
+    expect(ids).not.toContain('s002');
+    expect(ids).not.toContain('z01');
+  });
+
+  it('bez odobrenih znakova idu samo raskrižja', () => {
+    const { used } = simulate(scenarios.map((s: { id: string }) => s.id));
+    expect(used.objavljeno.every((e) => e.format === 'raskrizje')).toBe(true);
+  });
+});
+
+describe('termini', () => {
+  it('4 termina dnevno, ±10 min oko zadanih vremena po zagrebačkom vremenu (i ljeti i zimi)', () => {
+    for (const day of ['2026-12-08', '2027-07-15', '2027-03-28', '2027-10-31']) {
+      const slots = daySlots(day, cfg);
+      expect(slots).toHaveLength(4);
+      slots.forEach((s, i) => {
+        const base = zoned(day, cfg.termini[i]!, cfg.vremenska_zona);
+        expect(Math.abs(s.due.getTime() - base.getTime())).toBeLessThanOrEqual(10 * 60_000);
+        expect(localHm(base, cfg.vremenska_zona)).toBe(cfg.termini[i]);
+      });
+    }
+    expect(zoned('2026-12-08', '17:00', 'Europe/Zagreb').toISOString()).toBe('2026-12-08T16:00:00.000Z');
+    expect(zoned('2027-07-15', '17:00', 'Europe/Zagreb').toISOString()).toBe('2027-07-15T15:00:00.000Z');
+  });
+
+  it('isti dan daje ista vremena, zauzeti termini se ne ponavljaju', () => {
+    expect(daySlots('2026-12-08', cfg).map((s) => +s.due)).toEqual(daySlots('2026-12-08', cfg).map((s) => +s.due));
+    const used = empty();
+    used.objavljeno.push({ id: 's001', format: 'raskrizje', topic: 'x', termin: '2026-12-08 08:30', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+    expect(openSlots('2026-12-08', cfg, used).map((s) => s.termin)).toEqual(['2026-12-08 12:30', '2026-12-08 17:00', '2026-12-08 20:30']);
+  });
+
+  it('prošli termin: do 60 min kasnije ide za 15 min, inače se preskače', () => {
+    const slot = new Date('2026-12-08T16:00:00Z');
+    expect(dueFor(slot, new Date('2026-12-08T10:00:00Z'))).toEqual(slot);
+    expect(dueFor(slot, new Date('2026-12-08T16:30:00Z'))?.toISOString()).toBe('2026-12-08T16:45:00.000Z');
+    expect(dueFor(slot, new Date('2026-12-08T17:30:00Z'))).toBeNull();
+  });
+});
+
+describe('opis objave', () => {
+  it('kratki tekst + 3–5 hashtagova s #vozačka, bez linka/vozimo.eu, varira', () => {
+    const q = queue(scenarios, signs, allIds);
+    const texts = new Set<string>();
+    for (const it of [...q.raskrizja.slice(0, 40), ...q.znakovi]) {
+      const c = caption(it, cfg, '2026-12-08');
+      texts.add(c);
+      const tags = c.split('\n').at(-1)!.split(' ');
+      expect(tags[0]).toBe('#vozačka');
+      expect(tags.length).toBeGreaterThanOrEqual(3);
+      expect(tags.length).toBeLessThanOrEqual(5);
+      expect(new Set(tags).size).toBe(tags.length);
+      expect(c.toLowerCase()).not.toContain('vozimo');
+      expect(c).not.toMatch(/https?:/);
+    }
+    expect(texts.size).toBeGreaterThan(20);
+  });
+});

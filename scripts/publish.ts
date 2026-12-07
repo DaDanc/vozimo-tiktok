@@ -1,0 +1,275 @@
+/**
+ * Objavljivanje na TikTok (vozimo.eu) preko Buffera. Pokreće se na GitHub Actionsu (.github/workflows/objavi.yml).
+ *
+ *   npx tsx scripts/publish.ts dan [--datum danas|sutra|YYYY-MM-DD] [--provjeri]
+ *       napravi i zakaži sve preostale današnje objave (idempotentno; --provjeri samo kaže treba li)
+ *   npx tsx scripts/publish.ts status      provjeri jesu li zakazane objave stvarno objavljene
+ *   npx tsx scripts/publish.ts provjeri    provjeri secrets, Buffer kanal, Cloudinary i red čekanja
+ *   npx tsx scripts/publish.ts plan        ispiši sljedećih 12 videa i termine (bez mreže)
+ *   npx tsx scripts/publish.ts greska --run-url URL --sto "opis"   obavijest o grešci
+ *
+ * Ništa se ne objavljuje napola: video mora biti renderiran, provjeren (trajanje, veličina) i uploadan
+ * prije nego što se zakaže u Bufferu; scenarij koji ne uspije se preskače i javlja.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import * as buffer from '../src/publish/buffer.js';
+import { uploadVideo, ping } from '../src/publish/cloudinary.js';
+import {
+  caption,
+  dueFor,
+  localDay,
+  localHm,
+  openSlots,
+  pickNext,
+  queue,
+  remaining,
+  type Config,
+  type Item,
+  type Used,
+} from '../src/publish/plan.js';
+
+const CFG: Config = JSON.parse(readFileSync('config.json', 'utf8'));
+const USED_FILE = 'used.json';
+const ERROR_FILE = 'out/greska.txt';
+const TRACKER_TITLE = '📋 Objave vozimo.eu';
+const TZ = CFG.vremenska_zona;
+
+const loadUsed = (): Used => JSON.parse(readFileSync(USED_FILE, 'utf8'));
+const saveUsed = (u: Used) => writeFileSync(USED_FILE, JSON.stringify(u, null, 2) + '\n');
+
+function loadQueue() {
+  const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as { id: string; topic: string }[];
+  const signs = JSON.parse(readFileSync('data/signs.json', 'utf8')) as { id: string; code: string }[];
+  const approved = (JSON.parse(readFileSync('data/approved.json', 'utf8')) as { approved: string[] }).approved;
+  return queue(scenarios, signs, approved);
+}
+
+function arg(name: string, def = ''): string {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? (process.argv[i + 1] ?? def) : def;
+}
+
+function ghOutput(kv: Record<string, string>) {
+  const f = process.env.GITHUB_OUTPUT;
+  if (f) appendFileSync(f, Object.entries(kv).map(([k, v]) => `${k}=${v}\n`).join(''));
+}
+
+// ---------------------------------------------------------------- obavijesti (pinani GitHub Issue)
+function gh(...args: string[]): string {
+  const r = spawnSync('gh', args, { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`gh ${args.slice(0, 2).join(' ')}: ${r.stderr}`);
+  return (r.stdout ?? '').trim();
+}
+
+function trackerIssue(): number {
+  const list = JSON.parse(gh('issue', 'list', '--state', 'open', '--limit', '100', '--json', 'number,title')) as { number: number; title: string }[];
+  const found = list.find((i) => i.title === TRACKER_TITLE);
+  if (found) return found.number;
+  const url = gh('issue', 'create', '--title', TRACKER_TITLE, '--body',
+    'Ovdje stižu obavijesti o objavama na TikTok (vozimo.eu): ❌ greške, ⚠️ malo preostalih scenarija, 🔔 objavljeno.\nPostavke: `config.json`.');
+  const num = Number(url.split('/').pop());
+  spawnSync('gh', ['issue', 'pin', String(num)]);
+  return num;
+}
+
+function notify(body: string) {
+  const owner = process.env.GITHUB_REPOSITORY_OWNER;
+  const text = `${owner ? `@${owner} ` : ''}${body}`;
+  if (!process.env.GITHUB_ACTIONS) {
+    console.log(`[obavijest] ${text}`);
+    return;
+  }
+  mkdirSync('out', { recursive: true });
+  writeFileSync('out/obavijest.md', text);
+  gh('issue', 'comment', String(trackerIssue()), '--body-file', 'out/obavijest.md');
+}
+
+// ---------------------------------------------------------------- video
+function renderAndVerify(item: Item): string {
+  const file = `out/${item.id}.mp4`;
+  execFileSync('npx', ['tsx', 'scripts/render.ts', item.id], { stdio: 'inherit' });
+  if (!existsSync(file)) throw new Error('render nije napravio datoteku');
+  const size = statSync(file).size;
+  if (size < 300_000) throw new Error(`video je premali (${size} B)`);
+  const out = execFileSync('npx', ['remotion', 'ffprobe', '-v', 'error', '-show_entries', 'format=duration:stream=codec_type,width,height', '-of', 'json', file], {
+    encoding: 'utf8',
+  });
+  const j = JSON.parse(out) as { format: { duration: string }; streams: { codec_type: string; width?: number; height?: number }[] };
+  const dur = Number(j.format.duration);
+  const v = j.streams.find((s) => s.codec_type === 'video');
+  const hasAudio = j.streams.some((s) => s.codec_type === 'audio');
+  if (!(dur >= 12 && dur <= 25.6)) throw new Error(`trajanje ${dur.toFixed(1)} s nije u rasponu 15–25 s`);
+  if (!v || v.width !== 1080 || v.height !== 1920) throw new Error(`krivi format videa ${v?.width}x${v?.height}`);
+  if (!hasAudio) throw new Error('video nema zvuk');
+  console.log(`✔ ${file}: ${dur.toFixed(1)} s, ${(size / 1e6).toFixed(1)} MB`);
+  return file;
+}
+
+// ---------------------------------------------------------------- naredbe
+function targetDay(datum: string): string {
+  const now = new Date();
+  if (!datum || datum === 'danas') return localDay(now, TZ);
+  if (datum === 'sutra') return localDay(now, TZ, 1);
+  return datum;
+}
+
+async function cmdDan() {
+  const day = targetDay(arg('datum', 'danas'));
+  const used = loadUsed();
+  const slots = openSlots(day, CFG, used);
+  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`);
+  if (process.argv.includes('--provjeri')) {
+    ghOutput({ treba: slots.length ? '1' : '0', datum: day });
+    return;
+  }
+  if (!slots.length) return console.log('Sve objave za taj dan su već zakazane.');
+
+  const q = loadQueue();
+  const channel = await buffer.vozimoChannel(CFG.kanal);
+  const errors: string[] = [];
+  let done = 0;
+  for (const slot of slots) {
+    const due = dueFor(slot.due, new Date());
+    if (!due) {
+      errors.push(`Termin ${slot.termin} je prošao – preskočen.`);
+      continue;
+    }
+    const failedHere: string[] = [];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere);
+      if (!item) {
+        errors.push(remaining(q, used) ? 'Nema scenarija koji ne ponavlja temu prethodnog videa.' : 'Nema više neobjavljenih odobrenih scenarija!');
+        break;
+      }
+      let file: string;
+      try {
+        file = renderAndVerify(item);
+      } catch (e) {
+        // scenarij koji se ne da ispravno renderirati se trajno preskače (ne pokušava se svaki dan)
+        const msg = (e as Error).message.slice(0, 400);
+        used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
+        saveUsed(used);
+        failedHere.push(item.id);
+        errors.push(`${item.id} preskočen: ${msg}`);
+        continue;
+      }
+      const url = await uploadVideo(file, `${item.id}-${day}`);
+      const text = caption(item, CFG, day);
+      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai);
+      used.objavljeno.push({
+        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(),
+        opis: text, video: url, bufferPost: post.id, status: 'zakazano',
+      });
+      saveUsed(used);
+      console.log(`::notice::${item.id} (${item.topic}) zakazan za ${day} ${localHm(due, TZ)}`);
+      done++;
+      break;
+    }
+  }
+
+  // upozorenje kad ponestaje scenarija (jednom po pragu)
+  const rem = remaining(q, used);
+  for (const thr of [CFG.upozori_kad_ostane, 10, 4, 0]) {
+    const key = `ostalo-${thr}`;
+    if (rem <= thr && !used.upozorenja.includes(key)) {
+      used.upozorenja.push(key);
+      saveUsed(used);
+      notify(`⚠️ Ostalo je još **${rem}** neobjavljenih odobrenih videa (≈ ${(rem / CFG.termini.length).toFixed(1)} dana). Treba dodati i odobriti nove scenarije.`);
+      break;
+    }
+  }
+  console.log(`Zakazano ${done}/${slots.length} za ${day}; preostalo u redu: ${rem}.`);
+  if (errors.length) {
+    const msg = errors.join('\n');
+    if (done < slots.length) throw new Error(`Zakazano samo ${done}/${slots.length} objava za ${day}.\n${msg}`);
+    notify(`⚠️ Objave za ${day} su zakazane, ali:\n\n${msg}`);
+  }
+}
+
+async function cmdStatus() {
+  const used = loadUsed();
+  const now = Date.now();
+  const lines: string[] = [];
+  for (const e of used.objavljeno) {
+    if (e.status !== 'zakazano' || new Date(e.zakazano).getTime() > now - 20 * 60_000) continue;
+    const p = await buffer.getPost(e.bufferPost);
+    if (p.error || p.status === 'error') {
+      e.status = 'greska';
+      lines.push(`❌ ${e.id} (${e.termin}): Buffer/TikTok nije objavio – ${p.error?.message ?? p.status}`);
+    } else if (p.status === 'sent') {
+      e.status = 'objavljeno';
+      console.log(`✔ ${e.id} objavljen ${p.externalLink ?? ''}`);
+    } else if (new Date(e.zakazano).getTime() < now - 3 * 3600_000) {
+      lines.push(`⚠️ ${e.id} (${e.termin}): još nije objavljen (status ${p.status}).`);
+    }
+  }
+  saveUsed(used);
+  if (lines.length) notify(lines.join('\n'));
+}
+
+async function cmdProvjeri() {
+  let ok = true;
+  const q = loadQueue();
+  const used = loadUsed();
+  console.log(`▶ Red: ${remaining(q, used)} neobjavljenih odobrenih (${q.raskrizja.length} raskrižja, ${q.znakovi.length} znakova odobreno)`);
+  if (!q.znakovi.length) console.log('  ⚠️ Nijedno pitanje o znaku (z01…) nije odobreno – format znakova se ne objavljuje.');
+  console.log('▶ Buffer...');
+  try {
+    const all = await buffer.allChannels();
+    for (const c of all) console.log(`   ${c.service}: ${c.name}${c.isLocked || c.isDisconnected ? ' (zaključan/odspojen)' : ''}`);
+    const ch = await buffer.vozimoChannel(CFG.kanal);
+    const waiting = await buffer.scheduledPosts(ch.id);
+    console.log(`  ✅ objavljuje se na: ${ch.service} ${ch.name} – ${waiting.length} objava čeka u redu`);
+  } catch (e) {
+    console.log(`  ❌ ${(e as Error).message}`);
+    ok = false;
+  }
+  console.log('▶ Cloudinary...');
+  try {
+    await ping();
+    console.log('  ✅ radi');
+  } catch (e) {
+    console.log(`  ❌ ${(e as Error).message}`);
+    ok = false;
+  }
+  console.log(ok ? '\n✅ SVE SPREMNO' : '\n❌ Nešto ne valja – pogledaj gore.');
+  if (!ok) process.exitCode = 1;
+}
+
+function cmdPlan() {
+  const q = loadQueue();
+  const used: Used = structuredClone(loadUsed());
+  let day = localDay(new Date(), TZ);
+  console.log(`Preostalo: ${remaining(q, used)}`);
+  for (let i = 0; i < 12; ) {
+    for (const s of openSlots(day, CFG, used)) {
+      const item = pickNext(q, used, CFG.svaki_n_ti_znak);
+      if (!item || i >= 12) break;
+      console.log(`${day} ${localHm(s.due, TZ)}  ${item.id}  ${item.topic}`);
+      used.objavljeno.push({ ...item, termin: s.termin, zakazano: s.due.toISOString(), opis: '', video: '', bufferPost: '', status: 'zakazano' });
+      i++;
+    }
+    day = localDay(new Date(new Date(`${day}T12:00:00Z`).getTime()), TZ, 1);
+  }
+}
+
+function cmdGreska() {
+  const reason = existsSync(ERROR_FILE) ? readFileSync(ERROR_FILE, 'utf8').trim() : 'greška izvan programa (instalacija, render, git) – pogledaj log';
+  notify(`❌ **${arg('sto', 'Objava')} nije uspjela**\n\n\`\`\`\n${reason.slice(-1500)}\n\`\`\`\n\nLog: ${arg('run-url')}`);
+}
+
+const cmd = process.argv[2];
+const commands: Record<string, () => unknown> = { dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
+if (!cmd || !commands[cmd]) {
+  console.error(`Naredbe: ${Object.keys(commands).join(', ')}`);
+  process.exit(2);
+}
+try {
+  await commands[cmd]!();
+} catch (e) {
+  mkdirSync('out', { recursive: true });
+  writeFileSync(ERROR_FILE, String((e as Error).message ?? e));
+  console.error(e);
+  process.exit(1);
+}

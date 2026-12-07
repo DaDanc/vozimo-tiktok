@@ -69,7 +69,27 @@ npx tsx scripts/render.ts s005 s060 s114 z01            # glas + MP4 u out/ (tre
 
 Na GitHubu: **Actions → Testni render → Run workflow** (upiši ID-jeve) → video je u *Artifacts*.
 
-## Ručni koraci (popunjava se u Fazi 3)
+## Faza 3 – automatsko objavljivanje (Buffer + GitHub Actions)
 
-- TikTok račun **vozimo.eu** – napravljen i povezan s Bufferom ✔
-- Buffer pristup i GitHub secrets – upute u Fazi 3.
+Isti način kao clipper projekt: video se uploada na **Cloudinary** (javni link), pa se zakaže u **Bufferu** preko API-ja, a Buffer ga objavi na TikTok. Sve radi na GitHub Actionsu, bez tvog računala.
+
+- **4 videa dnevno**: 08:30, 12:30, 17:00 i 20:30 (Europe/Zagreb), svaki ±10 min nasumično (`config.json` → `termini`, `odstupanje_minuta`).
+- Workflow **Objavi na TikTok** rano ujutro (≈ 04:17 po zimskom vremenu) napravi sva 4 današnja videa i zakaže ih u Bufferu. Rezervni runovi kasnije ujutro uhvate propušteno (GitHub cron zna kasniti); termin koji je prošao prije više od 60 min se preskače.
+- Objavljuje se **samo na TikTok kanal `vozimo.eu`** (`config.json` → `kanal`). Ako u Bufferu nema točno jednog takvog kanala, ništa se ne objavljuje (nikad „na sve kanale“).
+- **Red:** samo odobreni iz `data/approved.json`, redom od lakših prema težima; **svaki 4. video je znak** (ako ima odobrenih z…); **ista tema nikad dvaput zaredom**; bez ponavljanja – sve objavljeno se zapisuje u `used.json`.
+- **Opis:** kratki tekst + 3–5 hashtagova (#vozačka uvijek, ostali iz `config.json` nasumično). Nema linka – vozimo.eu je samo u biu.
+- **Ništa napola:** video mora proći render, provjeru (1080×1920, ima zvuk, 15–25 s, veličina) i upload prije zakazivanja. Scenarij koji ne uspije se preskače (`used.json` → `preskoceno`) i javlja.
+- **Obavijesti** stižu kao komentar u pinani Issue **📋 Objave vozimo.eu** (GitHub ti šalje mail/obavijest jer te spominje):
+  - ❌ svaka greška workflowa (s razlogom i linkom na log),
+  - ❌ objava koju Buffer/TikTok nije objavio,
+  - ⚠️ kad ostane ≤ 20 neobjavljenih (pa ≤ 10, ≤ 4, 0).
+- Lokalno: `npx tsx scripts/publish.ts plan` ispiše sljedećih 12 objava i termine.
+
+## Ručni koraci
+
+1. **TikTok račun vozimo.eu** – napravljen i povezan s Bufferom ✔ (vozimo.eu u bio).
+2. **Buffer API ključ** – isti kao za clipper može: Buffer → Settings → API → (postojeći ili *Create key*). U GitHubu repoa **vozimo-tiktok**: *Settings → Secrets and variables → Actions → New repository secret* → ime `BUFFER_API_KEY`.
+3. **Cloudinary** – isti račun kao za clipper: Cloudinary Dashboard → *API Environment variable* (`cloudinary://…`) → secret `CLOUDINARY_URL`.
+4. **Provjera:** *Actions → Provjeri postavke → Run workflow* – mora pisati `✅ objavljuje se na: tiktok vozimo.eu` i `✅ SVE SPREMNO`.
+5. **Odobri pitanja o znakovima** (z01–z17) u `review.html` i spremi `data/approved.json` – bez toga se format znakova ne objavljuje.
+6. **Uključi automatsko objavljivanje:** *Settings → Secrets and variables → Actions → Variables → New repository variable* → `OBJAVLJIVANJE` = `da`. (Isključuje se brisanjem varijable.) Prvi dan možeš pokrenuti i ručno: *Actions → Objavi na TikTok → Run workflow*.
