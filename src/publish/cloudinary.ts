@@ -50,10 +50,16 @@ export async function uploadVideo(file: string, publicId: string): Promise<strin
   return body.secure_url;
 }
 
+/** Provjera kao prava objava: potpisani upload male slike (1×1 px). */
 export async function ping(): Promise<void> {
   const { key, secret, cloud } = creds();
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/usage`, {
-    headers: { Authorization: 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64') },
-  });
-  if (!res.ok) throw new Error(`Cloudinary HTTP ${res.status}`);
+  const params = { folder: 'vozimo-tiktok', overwrite: 'true', public_id: 'provjera', timestamp: String(Math.floor(Date.now() / 1000)) };
+  const form = new FormData();
+  for (const [k, v] of Object.entries(params)) form.append(k, v);
+  form.append('api_key', key);
+  form.append('signature', sign(params, secret));
+  form.append('file', 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`, { method: 'POST', body: form });
+  const body = (await res.json().catch(() => ({}))) as { error?: { message: string } };
+  if (!res.ok) throw new Error(`Cloudinary HTTP ${res.status}: ${body.error?.message ?? 'nepoznata greška'} (cloud name duljine ${cloud.length}, API key duljine ${key.length}, samo znamenke: ${/^\d+$/.test(key)})`);
 }
