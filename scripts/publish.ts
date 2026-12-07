@@ -121,8 +121,15 @@ function targetDay(datum: string): string {
 async function cmdDan() {
   const day = targetDay(arg('datum', 'danas'));
   const used = loadUsed();
-  const slots = openSlots(day, CFG, used);
-  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`);
+  // --odmah N --razmak M: N objava odmah, svaka M min nakon prethodne (prva ≈ 10 min nakon prvog rendera)
+  const odmah = Number(arg('odmah', '0'));
+  const razmak = Number(arg('razmak', '10'));
+  const taken = new Set(used.objavljeno.map((e) => e.termin));
+  const slots: { termin: string; due: Date | null }[] = odmah
+    ? Array.from({ length: odmah }, (_, k) => ({ termin: `${day} odmah-${k + 1}`, due: null })).filter((s) => !taken.has(s.termin))
+    : openSlots(day, CFG, used);
+  let firstDue: Date | null = null;
+  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}`);
   if (process.argv.includes('--provjeri')) {
     ghOutput({ treba: slots.length ? '1' : '0', datum: day });
     return;
@@ -134,7 +141,7 @@ async function cmdDan() {
   const errors: string[] = [];
   let done = 0;
   for (const slot of slots) {
-    const due = dueFor(slot.due, new Date());
+    let due = slot.due ? dueFor(slot.due, new Date()) : new Date(0);
     if (!due) {
       errors.push(`Termin ${slot.termin} je prošao – preskočen.`);
       continue;
@@ -159,6 +166,16 @@ async function cmdDan() {
         continue;
       }
       const url = await uploadVideo(file, `${item.id}-${day}`);
+      if (!slot.due) {
+        const k = Number(slot.termin.split('-').pop()) - 1;
+        if (!firstDue) {
+          firstDue = new Date(Date.now() + 10 * 60_000);
+          firstDue.setUTCSeconds(0, 0);
+          firstDue = new Date(firstDue.getTime() - k * razmak * 60_000);
+        }
+        due = new Date(Math.max(firstDue.getTime() + k * razmak * 60_000, Date.now() + 5 * 60_000));
+        due.setUTCSeconds(0, 0);
+      }
       const text = caption(item, CFG, day);
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai);
       used.objavljeno.push({

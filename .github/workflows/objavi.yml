@@ -18,6 +18,12 @@ on:
       datum:
         description: "Za koji dan zakazati objave (danas / sutra / YYYY-MM-DD)"
         default: "danas"
+      odmah:
+        description: "Objavi ODMAH ovoliko videa (0 = normalni termini iz config.json)"
+        default: "0"
+      razmak:
+        description: "Razmak između objava kod 'odmah' (minute)"
+        default: "10"
 
 permissions:
   contents: write
@@ -39,6 +45,8 @@ jobs:
       BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
       CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
       DATUM: ${{ inputs.datum || 'danas' }}
+      ODMAH: ${{ inputs.odmah || '0' }}
+      RAZMAK: ${{ inputs.razmak || '10' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -51,7 +59,7 @@ jobs:
         run: npx tsx scripts/publish.ts status
       - name: Treba li išta zakazati
         id: m
-        run: npx tsx scripts/publish.ts dan --datum "$DATUM" --provjeri
+        run: npx tsx scripts/publish.ts dan --datum "$DATUM" --odmah "$ODMAH" --razmak "$RAZMAK" --provjeri
 
       - uses: actions/setup-python@v6
         if: steps.m.outputs.treba == '1'
@@ -68,7 +76,7 @@ jobs:
         run: npm run check
       - name: Napravi videe i zakaži u Bufferu
         if: steps.m.outputs.treba == '1'
-        run: npx tsx scripts/publish.ts dan --datum "${{ steps.m.outputs.datum }}"
+        run: npx tsx scripts/publish.ts dan --datum "${{ steps.m.outputs.datum }}" --odmah "$ODMAH" --razmak "$RAZMAK"
 
       - name: Spremi used.json
         if: always()
