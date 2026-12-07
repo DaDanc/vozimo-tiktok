@@ -1,5 +1,50 @@
 {
-  "objavljeno": [],
+  "objavljeno": [
+    {
+      "id": "s001",
+      "format": "raskrizje",
+      "topic": "desna-strana",
+      "termin": "2026-12-07 odmah-1",
+      "zakazano": "2026-12-07T20:51:00.000Z",
+      "opis": "Ovo raskrižje zbunjuje puno kandidata 👀\n\n#vozačka #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676072/vozimo-tiktok/s001-2026-12-07.mp4",
+      "bufferPost": "6b1719e9e12f9c7713117f98",
+      "status": "zakazano"
+    },
+    {
+      "id": "s002",
+      "format": "raskrizje",
+      "topic": "hitna",
+      "termin": "2026-12-07 odmah-2",
+      "zakazano": "2026-12-07T21:01:00.000Z",
+      "opis": "Koliko dobro znaš pravila prednosti? 🚘\n\n#vozačka #raskrižje #polaganje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676147/vozimo-tiktok/s002-2026-12-07.mp4",
+      "bufferPost": "6b171a35e12f9c771311a861",
+      "status": "zakazano"
+    },
+    {
+      "id": "s003",
+      "format": "raskrizje",
+      "topic": "desna-strana",
+      "termin": "2026-12-07 odmah-3",
+      "zakazano": "2026-12-07T21:11:00.000Z",
+      "opis": "Znaš li pravilo? Odgovor je na kraju ✅\n\n#vozačka #autoškola #raskrižje #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676219/vozimo-tiktok/s003-2026-12-07.mp4",
+      "bufferPost": "6b171a7df7feee742bc940f5",
+      "status": "zakazano"
+    },
+    {
+      "id": "s004",
+      "format": "raskrizje",
+      "topic": "hitna",
+      "termin": "2026-12-07 odmah-4",
+      "zakazano": "2026-12-07T21:21:00.000Z",
+      "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #propisi #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676295/vozimo-tiktok/s004-2026-12-07.mp4",
+      "bufferPost": "6b171ac9505fea916558ce18",
+      "status": "zakazano"
+    }
+  ],
   "preskoceno": [],
   "upozorenja": []
 }
