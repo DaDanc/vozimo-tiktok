@@ -1,0 +1,1150 @@
+[
+  {
+    "ref": "y-tri#0",
+    "baseId": "y-tri",
+    "topic": "y-raskrizje",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "Y",
+        "arms": [
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 30,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 150,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "motor",
+          "color": "sivi",
+          "arm": "S",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "B",
+          "type": "motor",
+          "color": "bijeli",
+          "arm": "E",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "auto",
+          "color": "narančasti",
+          "arm": "W",
+          "movement": "left",
+          "indicator": "left"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "y-tri#1",
+    "baseId": "y-tri",
+    "topic": "y-raskrizje",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "Y",
+        "arms": [
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 120,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 240,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "ljubičasti",
+          "arm": "E",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "B",
+          "type": "auto",
+          "color": "crveni",
+          "arm": "N",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "kamion",
+          "color": "narančasti",
+          "arm": "S",
+          "movement": "left",
+          "indicator": "left"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "y-tri#2",
+    "baseId": "y-tri",
+    "topic": "y-raskrizje",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "Y",
+        "arms": [
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 210,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 330,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "bicikl",
+          "color": "narančasti",
+          "arm": "N",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "B",
+          "type": "motor",
+          "color": "sivi",
+          "arm": "W",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "bicikl",
+          "color": "ljubičasti",
+          "arm": "E",
+          "movement": "left",
+          "indicator": "left"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "y-tri#3",
+    "baseId": "y-tri",
+    "topic": "y-raskrizje",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "Y",
+        "arms": [
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 300,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 60,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "motor",
+          "color": "zeleni",
+          "arm": "W",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "B",
+          "type": "bicikl",
+          "color": "plavi",
+          "arm": "S",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "bicikl",
+          "color": "narančasti",
+          "arm": "N",
+          "movement": "left",
+          "indicator": "left"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "cetiri-ravno#0",
+    "baseId": "cetiri-ravno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "kamion",
+          "color": "žuti",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "auto",
+          "color": "crveni",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "C",
+          "type": "motor",
+          "color": "sivi",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "D",
+          "type": "auto",
+          "color": "narančasti",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "D",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "D",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "cetiri-ravno#1",
+    "baseId": "cetiri-ravno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "kamion",
+          "color": "ljubičasti",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "bicikl",
+          "color": "bijeli",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "C",
+          "type": "kamion",
+          "color": "sivi",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "D",
+          "type": "auto",
+          "color": "žuti",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "D",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "D",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "cetiri-ravno#2",
+    "baseId": "cetiri-ravno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "crveni",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "kamion",
+          "color": "žuti",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "C",
+          "type": "auto",
+          "color": "sivi",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "D",
+          "type": "motor",
+          "color": "narančasti",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "D",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "D",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "cetiri-ravno#3",
+    "baseId": "cetiri-ravno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "narančasti",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "motor",
+          "color": "crveni",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "C",
+          "type": "auto",
+          "color": "ljubičasti",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "D",
+          "type": "kamion",
+          "color": "plavi",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "D",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "D",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "tri-kruzno#0",
+    "baseId": "tri-kruzno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "narančasti",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "auto",
+          "color": "zeleni",
+          "arm": "E",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "motor",
+          "color": "crveni",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "LEFT_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "tri-kruzno#1",
+    "baseId": "tri-kruzno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "sivi",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "auto",
+          "color": "plavi",
+          "arm": "N",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "auto",
+          "color": "narančasti",
+          "arm": "S",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "LEFT_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "tri-kruzno#2",
+    "baseId": "tri-kruzno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          },
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "zeleni",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "kamion",
+          "color": "bijeli",
+          "arm": "W",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "kamion",
+          "color": "žuti",
+          "arm": "E",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "LEFT_TURN"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "ref": "tri-kruzno#3",
+    "baseId": "tri-kruzno",
+    "topic": "nema-rjesenja",
+    "reason": "Pravila ne daju redoslijed (kružno propuštanje). ZSPC ne propisuje „sporazumijevanje“ – ne objavljuje se dok se ne provjeri.",
+    "expected": "DEADLOCK",
+    "situation": {
+      "intersection": {
+        "type": "cross",
+        "arms": [
+          {
+            "id": "W",
+            "angle": 180,
+            "sign": "none"
+          },
+          {
+            "id": "S",
+            "angle": 270,
+            "sign": "none"
+          },
+          {
+            "id": "E",
+            "angle": 0,
+            "sign": "none"
+          },
+          {
+            "id": "N",
+            "angle": 90,
+            "sign": "none"
+          }
+        ]
+      },
+      "vehicles": [
+        {
+          "id": "A",
+          "type": "auto",
+          "color": "sivi",
+          "arm": "W",
+          "movement": "straight",
+          "indicator": "none"
+        },
+        {
+          "id": "B",
+          "type": "kamion",
+          "color": "zeleni",
+          "arm": "S",
+          "movement": "left",
+          "indicator": "left"
+        },
+        {
+          "id": "C",
+          "type": "kamion",
+          "color": "plavi",
+          "arm": "N",
+          "movement": "straight",
+          "indicator": "none"
+        }
+      ],
+      "pedestrians": []
+    },
+    "engine": {
+      "status": "deadlock",
+      "waiting": [
+        "A",
+        "B",
+        "C"
+      ],
+      "edges": [
+        {
+          "yielder": "A",
+          "to": "B",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "C",
+          "to": "A",
+          "rules": [
+            "RIGHT_HAND"
+          ]
+        },
+        {
+          "yielder": "B",
+          "to": "C",
+          "rules": [
+            "LEFT_TURN"
+          ]
+        }
+      ]
+    }
+  }
+]
