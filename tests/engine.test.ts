@@ -189,8 +189,11 @@ describe('data/scenarios.json', () => {
 });
 
 describe('data/approved.json', () => {
-  it('sadrži samo postojeće scenarije', () => {
-    const ids = new Set((JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as Scenario[]).map((s) => s.id));
+  it('sadrži samo postojeće scenarije i pitanja o znakovima', () => {
+    const ids = new Set([
+      ...(JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as Scenario[]).map((s) => s.id),
+      ...(JSON.parse(readFileSync('data/signs.json', 'utf8')) as { id: string }[]).map((s) => s.id),
+    ]);
     const a = JSON.parse(readFileSync('data/approved.json', 'utf8')) as { approved: string[]; rejected: string[] };
     for (const id of [...a.approved, ...a.rejected]) expect(ids.has(id), id).toBe(true);
   });

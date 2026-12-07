@@ -90,6 +90,12 @@ function notify(body: string) {
 }
 
 // ---------------------------------------------------------------- video
+/** Naslovna slika: početak odbrojavanja – vidi se pitanje, scena, odgovori A/B/C i tajmer "5". */
+function coverMs(item: Item): number {
+  const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline: { countdownStart: number } };
+  return (p.timeline.countdownStart + 0.4) * 1000;
+}
+
 function renderAndVerify(item: Item): string {
   const file = `out/${item.id}.mp4`;
   execFileSync('npx', ['tsx', 'scripts/render.ts', item.id], { stdio: 'inherit' });
@@ -177,7 +183,7 @@ async function cmdDan() {
         due.setUTCSeconds(0, 0);
       }
       const text = caption(item, CFG, day);
-      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai);
+      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
       used.objavljeno.push({
         id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(),
         opis: text, video: url, bufferPost: post.id, status: 'zakazano',

@@ -111,14 +111,15 @@ const CREATE = `mutation($input: CreatePostInput!) {
   }
 }`;
 
-export async function scheduleVideo(channel: Channel, text: string, videoUrl: string, dueAt: Date, aiLabel: boolean) {
+/** `thumbMs` = trenutak u videu (ms) koji TikTok koristi kao naslovnu sliku. */
+export async function scheduleVideo(channel: Channel, text: string, videoUrl: string, dueAt: Date, aiLabel: boolean, thumbMs = 1500) {
   const input: Record<string, unknown> = {
     channelId: channel.id,
     text,
     schedulingType: 'automatic',
     mode: 'customScheduled',
     dueAt: dueAt.toISOString(),
-    assets: [{ video: { url: videoUrl, metadata: { thumbnailOffset: 1500 } } }],
+    assets: [{ video: { url: videoUrl, metadata: { thumbnailOffset: Math.round(thumbMs) } } }],
   };
   const meta = await tiktokMetadata(aiLabel);
   if (meta) input.metadata = meta;
