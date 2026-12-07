@@ -95,7 +95,10 @@ const BgDecor: React.FC<{ t: number }> = ({ t }) => (
 const TopText: React.FC<{ p: VideoProps; t: number }> = ({ p, t }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cap = p.captions.find((c) => t >= c.start && t < c.end);
+  // U kratkim stankama između rečenica (nakon otkrivanja) ostaje zadnji titl, da ne bljesne pitanje.
+  const cap =
+    p.captions.find((c) => t >= c.start && t < c.end) ??
+    (t >= p.timeline.reveal ? p.captions.filter((c) => c.start <= t).at(-1) : undefined);
   let text: string;
   let kind: 'hook' | 'cap' | 'q';
   if (t >= p.timeline.ctaStart) {
