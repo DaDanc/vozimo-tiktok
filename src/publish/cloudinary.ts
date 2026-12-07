@@ -6,9 +6,20 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 function creds() {
-  const u = (process.env.CLOUDINARY_URL ?? '').trim();
+  // tolerantno: dopušta zalijepljeno "CLOUDINARY_URL=...", navodnike, razmake i nove retke
+  const u = (process.env.CLOUDINARY_URL ?? '')
+    .trim()
+    .replace(/^(export\s+)?CLOUDINARY_URL\s*=\s*/i, '')
+    .replace(/^["'<]+|["'>]+$/g, '')
+    .replace(/\s+/g, '');
   const m = u.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
-  if (!m) throw new Error('Nedostaje ili ne valja secret CLOUDINARY_URL (cloudinary://KEY:SECRET@CLOUD).');
+  if (!m) {
+    // dijagnostika bez otkrivanja vrijednosti
+    const hint = !u
+      ? 'secret je prazan'
+      : `duljina ${u.length}, počinje s "cloudinary://": ${u.startsWith('cloudinary://')}, ima ":" ${u.includes(':')}, ima "@": ${u.includes('@')}`;
+    throw new Error(`Ne valja secret CLOUDINARY_URL – treba oblik cloudinary://API_KEY:API_SECRET@CLOUD_NAME (${hint}).`);
+  }
   return { key: m[1]!, secret: m[2]!, cloud: m[3]! };
 }
 
