@@ -6,7 +6,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 function creds() {
-  // tolerantno: dopušta zalijepljeno "CLOUDINARY_URL=...", navodnike, razmake i nove retke
+  // 1) tri odvojena secreta (kako ih Cloudinary konzola prikazuje)
+  const [cn, ak, as] = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'].map((k) => (process.env[k] ?? '').trim());
+  if (cn && ak && as) return { key: ak, secret: as, cloud: cn };
+  // 2) ili jedan CLOUDINARY_URL; tolerantno: dopušta zalijepljeno "CLOUDINARY_URL=...", navodnike, razmake i nove retke
   const u = (process.env.CLOUDINARY_URL ?? '')
     .trim()
     .replace(/^(export\s+)?CLOUDINARY_URL\s*=\s*/i, '')
