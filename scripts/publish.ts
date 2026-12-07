@@ -14,6 +14,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import * as buffer from '../src/publish/buffer.js';
+import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { uploadVideo, ping } from '../src/publish/cloudinary.js';
 import {
   caption,
@@ -40,7 +41,10 @@ const saveUsed = (u: Used) => writeFileSync(USED_FILE, JSON.stringify(u, null, 2
 
 function loadQueue() {
   const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as { id: string; topic: string }[];
-  const signs = JSON.parse(readFileSync('data/signs.json', 'utf8')) as { id: string; code: string }[];
+  // pitanje o znaku ide u red tek kad imamo sliku znaka (SVG ili crtež) – nikad video bez znaka
+  const signs = (JSON.parse(readFileSync('data/signs.json', 'utf8')) as { id: string; code: string }[]).filter(
+    (s) => DRAWN_SIGNS.includes(s.code) || existsSync(`public/signs/${s.code}.svg`),
+  );
   const approved = (JSON.parse(readFileSync('data/approved.json', 'utf8')) as { approved: string[] }).approved;
   return queue(scenarios, signs, approved);
 }

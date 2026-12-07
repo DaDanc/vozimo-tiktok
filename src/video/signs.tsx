@@ -5,6 +5,9 @@ import { staticFile } from 'remotion';
  * Ako postoji public-domain SVG s Wikimedia Commonsa (public/signs/KOD.svg), koristi se on;
  * B02 i C06 crtamo sami prema Pravilniku NN 92/19 jer na Commonsu postoje samo pod CC BY-SA.
  */
+/** Znakovi koje crtamo u kodu (ne treba im SVG). */
+export const DRAWN_SIGNS = ['B01', 'B02', 'C06'];
+
 export const SignGlyph: React.FC<{ code: string; r: number; svgSigns: string[]; mainRoad?: [string, string]; arms?: { id: string; angle: number }[] }> = ({
   code,
   r,

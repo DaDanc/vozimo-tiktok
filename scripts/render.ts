@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Scenario } from '../src/scenarios/schema.js';
 import { buildSignQuestions } from '../src/scenarios/signs.js';
+import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { buildIntersectionProps, buildSignProps, estimateTts, signSpoken, spokenTexts, type TtsResult } from '../src/videoplan/build.js';
 
 const args = process.argv.slice(2);
@@ -36,6 +37,7 @@ for (const id of ids) {
   const sc = scenarios.find((s) => s.id === id);
   const sq = signQs.find((q) => q.id === id);
   if (!sc && !sq) throw new Error(`Nepoznat id ${id}`);
+  if (sq && !DRAWN_SIGNS.includes(sq.code) && !svgSigns.includes(sq.code)) throw new Error(`${id}: nema slike znaka ${sq.code} (public/signs) – ne renderiram.`);
   // Najprije puni govor; ako video prelazi MAX_SEC, kraći izgovor (na ekranu ostaje puno objašnjenje), pa brži govor.
   const attempts: [number, string][] = sc ? [[0, '+5%'], [1, '+5%'], [2, '+5%'], [3, '+5%'], [3, '+15%']] : [[0, '+5%'], [1, '+5%'], [2, '+5%'], [2, '+15%']];
   let props!: ReturnType<typeof buildIntersectionProps>;
