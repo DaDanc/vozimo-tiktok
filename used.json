@@ -9,7 +9,7 @@
       "opis": "Ovo raskrižje zbunjuje puno kandidata 👀\n\n#vozačka #autoškola #propisi",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676072/vozimo-tiktok/s001-2026-12-07.mp4",
       "bufferPost": "6b1719e9e12f9c7713117f98",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "s002",
@@ -20,7 +20,7 @@
       "opis": "Koliko dobro znaš pravila prednosti? 🚘\n\n#vozačka #raskrižje #polaganje #autoškola",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676147/vozimo-tiktok/s002-2026-12-07.mp4",
       "bufferPost": "6b171a35e12f9c771311a861",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "s003",
@@ -31,7 +31,7 @@
       "opis": "Znaš li pravilo? Odgovor je na kraju ✅\n\n#vozačka #autoškola #raskrižje #polaganje",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676219/vozimo-tiktok/s003-2026-12-07.mp4",
       "bufferPost": "6b171a7df7feee742bc940f5",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "s004",
@@ -42,6 +42,50 @@
       "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #propisi #raskrižje",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796676295/vozimo-tiktok/s004-2026-12-07.mp4",
       "bufferPost": "6b171ac9505fea916558ce18",
+      "status": "objavljeno"
+    },
+    {
+      "id": "s005",
+      "format": "raskrizje",
+      "topic": "desna-strana",
+      "termin": "2026-12-08 08:30",
+      "zakazano": "2026-12-08T07:31:00.000Z",
+      "opis": "Znaš li pravilo? Odgovor je na kraju ✅\n\n#vozačka #polaganje #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796713070/vozimo-tiktok/s005-2026-12-08.mp4",
+      "bufferPost": "6b17aa6f94f7f1d40f7abecb",
+      "status": "zakazano"
+    },
+    {
+      "id": "s006",
+      "format": "raskrizje",
+      "topic": "hitna",
+      "termin": "2026-12-08 12:30",
+      "zakazano": "2026-12-08T11:33:00.000Z",
+      "opis": "Provjeri se prije ispita 🚗\n\n#vozačka #autoškola #propisi #polaganje #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796713158/vozimo-tiktok/s006-2026-12-08.mp4",
+      "bufferPost": "6b17aac87206e7ff621172c2",
+      "status": "zakazano"
+    },
+    {
+      "id": "s007",
+      "format": "raskrizje",
+      "topic": "desna-strana",
+      "termin": "2026-12-08 17:00",
+      "zakazano": "2026-12-08T15:54:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #propisi #autoškola #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796713243/vozimo-tiktok/s007-2026-12-08.mp4",
+      "bufferPost": "6b17ab1de9a01f6c1cab306f",
+      "status": "zakazano"
+    },
+    {
+      "id": "z01",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-08 20:30",
+      "zakazano": "2026-12-08T19:34:00.000Z",
+      "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #propisi #prometniznakovi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796713329/vozimo-tiktok/z01-2026-12-08.mp4",
+      "bufferPost": "6b17ab72ee2d0d48821d5d35",
       "status": "zakazano"
     }
   ],
