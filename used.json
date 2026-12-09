@@ -87,8 +87,58 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796713329/vozimo-tiktok/z01-2026-12-08.mp4",
       "bufferPost": "6b17ab72ee2d0d48821d5d35",
       "status": "objavljeno"
+    },
+    {
+      "id": "s009",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-09 08:30",
+      "zakazano": "2026-12-09T07:38:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #propisi #polaganje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796774695/vozimo-tiktok/s009-2026-12-09.mp4",
+      "bufferPost": "6b189b29545de4391397a940",
+      "status": "zakazano"
+    },
+    {
+      "id": "s010",
+      "format": "raskrizje",
+      "topic": "kruzni-tok",
+      "termin": "2026-12-09 12:30",
+      "zakazano": "2026-12-09T11:29:00.000Z",
+      "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #autoškola #propisi #polaganje #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796774825/vozimo-tiktok/s010-2026-12-09.mp4",
+      "bufferPost": "6b189babc3b2b8bca202a122",
+      "status": "zakazano"
+    },
+    {
+      "id": "s011",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-09 17:00",
+      "zakazano": "2026-12-09T15:50:00.000Z",
+      "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #raskrižje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796774917/vozimo-tiktok/s011-2026-12-09.mp4",
+      "bufferPost": "6b189c06a02a31f15ad372c7",
+      "status": "zakazano"
+    },
+    {
+      "id": "z02",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-09 20:30",
+      "zakazano": "2026-12-09T19:26:00.000Z",
+      "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #prometniznakovi #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796775052/vozimo-tiktok/z02-2026-12-09.mp4",
+      "bufferPost": "6b189c8eb49ffbcc705e69a7",
+      "status": "zakazano"
     }
   ],
-  "preskoceno": [],
+  "preskoceno": [
+    {
+      "id": "s008",
+      "razlog": "Command failed: npx tsx scripts/render.ts s008",
+      "kada": "2026-12-09T00:03:17.715Z"
+    }
+  ],
   "upozorenja": []
 }
