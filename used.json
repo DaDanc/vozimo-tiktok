@@ -130,6 +130,50 @@
       "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #prometniznakovi #polaganje",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796775052/vozimo-tiktok/z02-2026-12-09.mp4",
       "bufferPost": "6b189c8eb49ffbcc705e69a7",
+      "status": "objavljeno"
+    },
+    {
+      "id": "s012",
+      "format": "raskrizje",
+      "topic": "kruzni-tok",
+      "termin": "2026-12-10 08:30",
+      "zakazano": "2026-12-10T07:28:00.000Z",
+      "opis": "Provjeri se prije ispita 🚗\n\n#vozačka #raskrižje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796862040/vozimo-tiktok/s012-2026-12-10.mp4",
+      "bufferPost": "6b19f059e0c82bff34fd58df",
+      "status": "zakazano"
+    },
+    {
+      "id": "s013",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-10 12:30",
+      "zakazano": "2026-12-10T11:25:00.000Z",
+      "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #raskrižje #polaganje #propisi #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796862111/vozimo-tiktok/s013-2026-12-10.mp4",
+      "bufferPost": "6b19f0a198a36609c6ce3600",
+      "status": "zakazano"
+    },
+    {
+      "id": "s014",
+      "format": "raskrizje",
+      "topic": "semafor",
+      "termin": "2026-12-10 17:00",
+      "zakazano": "2026-12-10T16:06:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #polaganje #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796862192/vozimo-tiktok/s014-2026-12-10.mp4",
+      "bufferPost": "6b19f0f1e63d8e6a1bceb7c6",
+      "status": "zakazano"
+    },
+    {
+      "id": "z03",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-10 20:30",
+      "zakazano": "2026-12-10T19:36:00.000Z",
+      "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #autoškola #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796862287/vozimo-tiktok/z03-2026-12-10.mp4",
+      "bufferPost": "6b19f150e0c82bff34fd9bc3",
       "status": "zakazano"
     }
   ],
