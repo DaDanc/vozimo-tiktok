@@ -175,6 +175,50 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796862287/vozimo-tiktok/z03-2026-12-10.mp4",
       "bufferPost": "6b19f150e0c82bff34fd9bc3",
       "status": "objavljeno"
+    },
+    {
+      "id": "s015",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-11 08:30",
+      "zakazano": "2026-12-11T07:39:00.000Z",
+      "opis": "Provjeri se prije ispita 🚗\n\n#vozačka #raskrižje #polaganje #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796957543/vozimo-tiktok/s015-2026-12-11.mp4",
+      "bufferPost": "6b1b6569a8083ebd2163ed2c",
+      "status": "zakazano"
+    },
+    {
+      "id": "s016",
+      "format": "raskrizje",
+      "topic": "semafor",
+      "termin": "2026-12-11 12:30",
+      "zakazano": "2026-12-11T11:34:00.000Z",
+      "opis": "Koliko dobro znaš pravila prednosti? 🚘\n\n#vozačka #autoškola #raskrižje #polaganje #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796957632/vozimo-tiktok/s016-2026-12-11.mp4",
+      "bufferPost": "6b1b65c1ac1d802c2bea6dea",
+      "status": "zakazano"
+    },
+    {
+      "id": "s017",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-11 17:00",
+      "zakazano": "2026-12-11T16:09:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #raskrižje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796957713/vozimo-tiktok/s017-2026-12-11.mp4",
+      "bufferPost": "6b1b6612898034b4522f98a9",
+      "status": "zakazano"
+    },
+    {
+      "id": "z04",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-11 20:30",
+      "zakazano": "2026-12-11T19:25:00.000Z",
+      "opis": "Znaš li što znači ovaj znak? 🛑\n\n#vozačka #prometniznakovi #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796957802/vozimo-tiktok/z04-2026-12-11.mp4",
+      "bufferPost": "6b1b666ca46e408d209ad787",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
