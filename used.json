@@ -219,6 +219,50 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1796957802/vozimo-tiktok/z04-2026-12-11.mp4",
       "bufferPost": "6b1b666ca46e408d209ad787",
       "status": "objavljeno"
+    },
+    {
+      "id": "s018",
+      "format": "raskrizje",
+      "topic": "semafor",
+      "termin": "2026-12-13 08:30",
+      "zakazano": "2026-12-13T07:34:00.000Z",
+      "opis": "Ovo raskrižje zbunjuje puno kandidata 👀\n\n#vozačka #raskrižje #propisi #autoškola #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797138771/vozimo-tiktok/s018-2026-12-13.mp4",
+      "bufferPost": "6b1e29544e5641fbcca12dcb",
+      "status": "zakazano"
+    },
+    {
+      "id": "s019",
+      "format": "raskrizje",
+      "topic": "stop",
+      "termin": "2026-12-13 12:30",
+      "zakazano": "2026-12-13T11:23:00.000Z",
+      "opis": "Koliko dobro znaš pravila prednosti? 🚘\n\n#vozačka #autoškola #raskrižje #propisi #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797138819/vozimo-tiktok/s019-2026-12-13.mp4",
+      "bufferPost": "6b1e29855764005428595078",
+      "status": "zakazano"
+    },
+    {
+      "id": "s020",
+      "format": "raskrizje",
+      "topic": "cesta-s-prednoscu",
+      "termin": "2026-12-13 17:00",
+      "zakazano": "2026-12-13T15:50:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #autoškola #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797138867/vozimo-tiktok/s020-2026-12-13.mp4",
+      "bufferPost": "6b1e29b457640054285959b1",
+      "status": "zakazano"
+    },
+    {
+      "id": "z05",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-13 20:30",
+      "zakazano": "2026-12-13T19:40:00.000Z",
+      "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #polaganje #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797138911/vozimo-tiktok/z05-2026-12-13.mp4",
+      "bufferPost": "6b1e29e0bee0e9daaebec303",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
