@@ -307,6 +307,50 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797211200/vozimo-tiktok/z06-2026-12-14.mp4",
       "bufferPost": "6b1f4441bee0e9daae147ee2",
       "status": "objavljeno"
+    },
+    {
+      "id": "s024",
+      "format": "raskrizje",
+      "topic": "cesta-s-prednoscu",
+      "termin": "2026-12-15 08:30",
+      "zakazano": "2026-12-15T07:33:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #propisi #polaganje #autoškola #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291416/vozimo-tiktok/s024-2026-12-15.mp4",
+      "bufferPost": "6b207d998f61f5c2da3e11c0",
+      "status": "zakazano"
+    },
+    {
+      "id": "s025",
+      "format": "raskrizje",
+      "topic": "tramvaj",
+      "termin": "2026-12-15 12:30",
+      "zakazano": "2026-12-15T11:32:00.000Z",
+      "opis": "Imaš 5 sekundi – koji je odgovor? ⏱️\n\n#vozačka #raskrižje #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291470/vozimo-tiktok/s025-2026-12-15.mp4",
+      "bufferPost": "6b207dcfcc9637228438e438",
+      "status": "zakazano"
+    },
+    {
+      "id": "s028",
+      "format": "raskrizje",
+      "topic": "biciklisti",
+      "termin": "2026-12-15 17:00",
+      "zakazano": "2026-12-15T16:10:00.000Z",
+      "opis": "A, B ili C? 🤔\n\n#vozačka #polaganje #autoškola #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291524/vozimo-tiktok/s028-2026-12-15.mp4",
+      "bufferPost": "6b207e068f61f5c2da3e231e",
+      "status": "zakazano"
+    },
+    {
+      "id": "z07",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-15 20:30",
+      "zakazano": "2026-12-15T19:33:00.000Z",
+      "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #polaganje #prometniznakovi #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291592/vozimo-tiktok/z07-2026-12-15.mp4",
+      "bufferPost": "6b207e4aac21d036a8c6841c",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
