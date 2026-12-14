@@ -263,6 +263,50 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797138911/vozimo-tiktok/z05-2026-12-13.mp4",
       "bufferPost": "6b1e29e0bee0e9daaebec303",
       "status": "objavljeno"
+    },
+    {
+      "id": "s021",
+      "format": "raskrizje",
+      "topic": "stop",
+      "termin": "2026-12-14 08:30",
+      "zakazano": "2026-12-14T07:34:00.000Z",
+      "opis": "Koliko dobro znaš pravila prednosti? 🚘\n\n#vozačka #autoškola #polaganje #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797211053/vozimo-tiktok/s021-2026-12-14.mp4",
+      "bufferPost": "6b1f43afcc218f1d97dbdff8",
+      "status": "zakazano"
+    },
+    {
+      "id": "s022",
+      "format": "raskrizje",
+      "topic": "cesta-s-prednoscu",
+      "termin": "2026-12-14 12:30",
+      "zakazano": "2026-12-14T11:34:00.000Z",
+      "opis": "Pitanje s kojim ljudi griješe na ispitu 😅\n\n#vozačka #autoškola #propisi #raskrižje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797211101/vozimo-tiktok/s022-2026-12-14.mp4",
+      "bufferPost": "6b1f43de4e5641fbccf72cc3",
+      "status": "zakazano"
+    },
+    {
+      "id": "s023",
+      "format": "raskrizje",
+      "topic": "stop",
+      "termin": "2026-12-14 17:00",
+      "zakazano": "2026-12-14T15:56:00.000Z",
+      "opis": "Tko prvi prolazi? 🚦 Napiši svoj odgovor!\n\n#vozačka #polaganje #raskrižje #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797211153/vozimo-tiktok/s023-2026-12-14.mp4",
+      "bufferPost": "6b1f4413cc218f1d97dc0d55",
+      "status": "zakazano"
+    },
+    {
+      "id": "z06",
+      "format": "znak",
+      "topic": "znak",
+      "termin": "2026-12-14 20:30",
+      "zakazano": "2026-12-14T19:33:00.000Z",
+      "opis": "Znak koji moraš znati za ispit 📘\n\n#vozačka #polaganje #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797211200/vozimo-tiktok/z06-2026-12-14.mp4",
+      "bufferPost": "6b1f4441bee0e9daae147ee2",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
