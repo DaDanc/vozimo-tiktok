@@ -155,12 +155,14 @@ async function cmdDan() {
     ? Array.from({ length: odmah }, (_, k) => ({ termin: `${day} odmah-${k + 1}`, due: null })).filter((s) => !taken.has(s.termin))
     : openSlots(day, CFG, used);
   let firstDue: Date | null = null;
-  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}`);
+  // „Prati“ termini (Audi, BMW); prošli termini se tiho preskaču
+  const pratiSlots = odmah ? [] : openSlots(day, { ...CFG, termini: CFG.termini_prati ?? [] }, used).filter((s) => dueFor(s.due, new Date()) !== null);
+  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; Prati: ${pratiSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`);
   if (process.argv.includes('--provjeri')) {
-    ghOutput({ treba: slots.length ? '1' : '0', datum: day });
+    ghOutput({ treba: slots.length || pratiSlots.length ? '1' : '0', datum: day });
     return;
   }
-  if (!slots.length) return console.log('Sve objave za taj dan su već zakazane.');
+  if (!slots.length && !pratiSlots.length) return console.log('Sve objave za taj dan su već zakazane.');
 
   const q = loadQueue();
   const channel = await buffer.vozimoChannel(CFG.kanal);
@@ -215,6 +217,49 @@ async function cmdDan() {
       done++;
       break;
     }
+  }
+
+  // „Prati bijeli BMW / žuti Audi“
+  const pratiAll = existsSync('data/prati.json') ? (JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw' }[]) : [];
+  const usedIdsNow = () => new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
+  for (const slot of pratiSlots) {
+    const car = slot.termin.endsWith(CFG.termini_prati![0]!) ? 'audi' : 'bmw';
+    const due = dueFor(slot.due, new Date());
+    if (!due) continue;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const next = pratiAll.find((x) => x.car === car && !usedIdsNow().has(x.id));
+      if (!next) {
+        errors.push(`Nema više „Prati“ videa (${car}) – pokreni npx tsx scripts/prati.ts s većim brojem.`);
+        break;
+      }
+      const item: Item = { id: next.id, format: 'prati', topic: `prati-${car}` };
+      let file: string;
+      try {
+        file = renderAndVerify(item);
+      } catch (e) {
+        const msg = (e as Error).message.slice(0, 400);
+        used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
+        saveUsed(used);
+        errors.push(`${item.id} preskočen: ${msg}`);
+        continue;
+      }
+      const url = await uploadVideo(file, `${item.id}-${day}`);
+      const r = rng(hashStr(`opis-${item.id}`));
+      const tags = ['#vozačka', ...shuffle([...PRATI_TAGOVI], r).slice(0, 3)];
+      const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
+      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
+      const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
+      used.objavljeno.push({ id: item.id, format: 'prati', topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+      saveUsed(used);
+      console.log(`::notice::${item.id} (Prati ${car}) zakazan za ${day} ${localHm(due, TZ)}`);
+      break;
+    }
+  }
+  const pratiLeft = pratiAll.filter((x) => !usedIdsNow().has(x.id)).length;
+  if (pratiAll.length && pratiLeft <= 6 && !used.upozorenja.includes('prati-ostalo-6')) {
+    used.upozorenja.push('prati-ostalo-6');
+    saveUsed(used);
+    notify(`⚠️ Ostalo je još **${pratiLeft}** „Prati“ videa (≈ ${(pratiLeft / 2).toFixed(0)} dana). Treba generirati nove (scripts/prati.ts).`);
   }
 
   // upozorenje kad ponestaje scenarija (jednom po pragu)

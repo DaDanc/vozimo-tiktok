@@ -9,6 +9,8 @@ export interface Config {
   kanal: string;
   vremenska_zona: string;
   termini: string[];
+  /** „Prati“ videi: prvi termin žuti Audi, drugi bijeli BMW */
+  termini_prati?: string[];
   odstupanje_minuta: number;
   svaki_n_ti_znak: number;
   /** redoslijed težina scenarija koji se vrti u krug (npr. 1,2,3,4 · 5,1,2,3 · 4,3,2,1); prazno = od lakših prema težima */
