@@ -83,6 +83,13 @@ export async function vozimoChannel(name: string): Promise<Channel> {
   return c;
 }
 
+/** Instagram kanal (ako postoji): jedini Instagram kanal ili onaj s imenom iz configa; null ako ga nema. */
+export async function instagramChannel(name: string): Promise<Channel | null> {
+  const all = (await allChannels()).filter((c) => c.service.toLowerCase() === 'instagram' && !c.isLocked && !c.isDisconnected);
+  if (all.length === 1) return all[0]!;
+  return all.find((c) => norm(c.name) === norm(name)) ?? null;
+}
+
 /** Postavke za TikTok prema shemi API-ja (polja koja Buffer ne zna se izostavljaju). */
 async function tiktokMetadata(aiLabel: boolean): Promise<Record<string, unknown> | null> {
   try {
@@ -121,8 +128,13 @@ export async function scheduleVideo(channel: Channel, text: string, videoUrl: st
     dueAt: dueAt.toISOString(),
     assets: [{ video: { url: videoUrl, metadata: { thumbnailOffset: Math.round(thumbMs) } } }],
   };
-  const meta = await tiktokMetadata(aiLabel);
-  if (meta) input.metadata = meta;
+  if (channel.service.toLowerCase() === 'instagram') {
+    // Instagram: Reel, prikazan i na profilu (feed)
+    input.metadata = { instagram: { type: 'reel', shouldShareToFeed: true, isAiGenerated: aiLabel } };
+  } else {
+    const meta = await tiktokMetadata(aiLabel);
+    if (meta) input.metadata = meta;
+  }
   const d = await gql<{ createPost: { post?: { id: string; status: string; dueAt: string }; message?: string } }>(CREATE, { input });
   if (!d.createPost.post) throw new BufferError(d.createPost.message ?? JSON.stringify(d.createPost));
   return d.createPost.post;

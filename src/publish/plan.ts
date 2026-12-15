@@ -47,6 +47,8 @@ export interface UsedEntry {
   opis: string;
   video: string;
   bufferPost: string;
+  /** ista objava na Instagramu (Reel), ako je kanal povezan */
+  igPost?: string;
   status: 'zakazano' | 'objavljeno' | 'greska' | 'otkazano';
 }
 

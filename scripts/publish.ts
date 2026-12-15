@@ -121,6 +121,21 @@ function renderAndVerify(item: Item): string {
   return file;
 }
 
+// ---------------------------------------------------------------- Instagram (svaki video ide i tamo kao Reel)
+let igCache: buffer.Channel | null | undefined;
+async function alsoInstagram(text: string, url: string, due: Date, coverAt: number, errors: string[]): Promise<string | undefined> {
+  try {
+    if (igCache === undefined) igCache = await buffer.instagramChannel(CFG.kanal);
+    if (!igCache) return undefined;
+    const post = await buffer.scheduleVideo(igCache, text, url, due, CFG.oznaci_kao_ai, coverAt);
+    console.log(`::notice::Instagram zakazan za ${localHm(due, TZ)}`);
+    return post.id;
+  } catch (e) {
+    errors.push(`Instagram: ${(e as Error).message}`);
+    return undefined;
+  }
+}
+
 // ---------------------------------------------------------------- naredbe
 function targetDay(datum: string): string {
   const now = new Date();
@@ -189,8 +204,9 @@ async function cmdDan() {
       }
       const text = caption(item, CFG, day);
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
+      const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
       used.objavljeno.push({
-        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(),
+        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost,
         ...(CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {}),
         opis: text, video: url, bufferPost: post.id, status: 'zakazano',
       });
@@ -325,7 +341,10 @@ async function cmdObavi() {
     const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
     due.setUTCSeconds(0, 0);
     const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
-    used.objavljeno.push({ id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+    const igErr: string[] = [];
+    const igPost = await alsoInstagram(text, url, due, coverMs(item), igErr);
+    lines.push(...igErr.map((e) => `⚠️ ${e}`));
+    used.objavljeno.push({ igPost, id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
     saveUsed(used);
     lines.push(`📅 ${id} zakazan za ${localHm(due, TZ)}`);
     console.log(`::notice::${id} zakazan za ${localHm(due, TZ)}`);
@@ -334,13 +353,41 @@ async function cmdObavi() {
   notify(lines.join('\n'));
 }
 
+/** Već zakazane/objavljene videe (po ID-ju) zakaži i na Instagramu – bez ponovnog rendera (isti Cloudinary link). */
+async function cmdInstagram() {
+  const ids = arg('ids').split(/[\s,]+/).filter(Boolean);
+  const used = loadUsed();
+  const errors: string[] = [];
+  const lines: string[] = [];
+  let earliest = Date.now() + 5 * 60_000;
+  for (const id of ids) {
+    const e = [...used.objavljeno].reverse().find((x) => x.id === id && x.status !== 'otkazano');
+    if (!e) throw new Error(`${id} nije u used.json`);
+    if (e.igPost) continue;
+    const due = new Date(Math.max(new Date(e.zakazano).getTime(), earliest));
+    due.setUTCSeconds(0, 0);
+    earliest = due.getTime() + 5 * 60_000;
+    let cover = 1500;
+    try {
+      cover = coverMs({ id, format: e.format, topic: e.topic });
+    } catch {
+      /* props nisu lokalno – zadana naslovna */
+    }
+    e.igPost = await alsoInstagram(e.opis, e.video, due, cover, errors);
+    saveUsed(used);
+    if (e.igPost) lines.push(`📸 ${id} na Instagramu u ${localHm(due, TZ)}`);
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+  if (lines.length) notify(lines.join('\n'));
+}
+
 function cmdGreska() {
   const reason = existsSync(ERROR_FILE) ? readFileSync(ERROR_FILE, 'utf8').trim() : 'greška izvan programa (instalacija, render, git) – pogledaj log';
   notify(`❌ **${arg('sto', 'Objava')} nije uspjela**\n\n\`\`\`\n${reason.slice(-1500)}\n\`\`\`\n\nLog: ${arg('run-url')}`);
 }
 
 const cmd = process.argv[2];
-const commands: Record<string, () => unknown> = { objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
+const commands: Record<string, () => unknown> = { instagram: cmdInstagram, objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
 if (!cmd || !commands[cmd]) {
   console.error(`Naredbe: ${Object.keys(commands).join(', ')}`);
   process.exit(2);
