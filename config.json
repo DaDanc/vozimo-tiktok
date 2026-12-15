@@ -3,7 +3,8 @@
   "vremenska_zona": "Europe/Zagreb",
   "termini": ["08:30", "12:30", "17:00", "20:30"],
   "odstupanje_minuta": 10,
-  "svaki_n_ti_znak": 4,
+  "svaki_n_ti_znak": 0,
+  "redoslijed_tezina": [1, 2, 3, 4, 5, 1, 2, 3, 4, 3, 2, 1],
   "upozori_kad_ostane": 20,
   "oznaci_kao_ai": false,
 
