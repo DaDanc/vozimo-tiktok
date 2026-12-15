@@ -110,6 +110,8 @@ export interface PratiData {
   /** ukupna duljina ceste (s) koju treba nacrtati */
   roadEnd: number;
   audio: PratiAudio[];
+  /** trenuci kad bijeli BMW trubi (s) */
+  honks?: number[];
   ctaTitle: string;
   ctaButton: string;
   choices: string[];

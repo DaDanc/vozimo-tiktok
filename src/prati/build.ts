@@ -81,6 +81,9 @@ interface Ctx {
   roadFrom: Record<number, number>;
   roadTo: Record<number, number>;
   heroRev: [number, number][];
+  /** BMW trubi (trenuci u s) */
+  honks: number[];
+  bmw: boolean;
 }
 
 const RAD = Math.PI / 180;
@@ -290,6 +293,7 @@ const obilazi: Seg = (c, variant) => {
   h.go(tail - 520 - h.s, V);
   h.go(300, V * 0.5);
   const tOut = h.t;
+  if (c.bmw) c.honks.push(tOut - 0.6);
   h.go(260, V * 0.5, LEFT_LANE);
   const tIn = h.t;
   h.go(B + len / 2 + 120 - h.s, V * 0.6);
@@ -337,6 +341,7 @@ const pretjecanje: Seg = (c, variant) => {
     h.go(c1, V).go(300, V * 0.5);
     h.go(V * 0.5 * 0.6, V * 0.5); // kratko iza njega
     const t1 = h.t;
+    if (c.bmw) c.honks.push(t1 - 0.5);
     const gap = van(t1) - h.s;
     const D = (gap + 75 + 85 + 110) / (1 - (VV * 2) / (1.8 * V));
     // izlazak ulijevo na prvih 280 px, pa dalje
@@ -569,6 +574,7 @@ const biciklist: Seg = (c, variant) => {
   for (; c1 < 900; c1 += 5) if (bike(t0 + c1 / V) - (h.s + c1) <= 330) break;
   h.go(c1, V);
   const tOut = h.t;
+  if (c.bmw) c.honks.push(tOut - 0.4);
   const x = close ? RIGHT_LANE - 22 : LEFT_LANE + 10;
   h.go(260, V * 0.9, x);
   const D = bike(h.t) - h.s + 75 + 31 + 120;
@@ -605,6 +611,7 @@ const nailazi: Seg = (c, variant) => {
   }
   h.go(c1, V).go(300, V * 0.5);
   const t1 = h.t;
+  if (c.bmw) c.honks.push(t1 - 0.3);
   const VO = V * 0.9;
   if (variant === 'ok') {
     // čeka da prođe auto iz suprotnog smjera, pa pretječe
@@ -1056,7 +1063,7 @@ export type Car = 'audi' | 'bmw';
 export const CARS_INFO: Record<Car, { name: string; color: string; speed: number; segments: number; targets: number[]; hooks: string[] }> = {
   // Audi: oprezan, 1–3 greške; BMW: vozi kao lud, 3–5 grešaka, brži i 5 dionica
   audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 500, segments: 4, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
-  bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 560, segments: 5, targets: [4, 5, 6, 7, 8], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
+  bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 700, segments: 6, targets: [4, 5, 6, 7, 8], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
 };
 export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
 
@@ -1102,6 +1109,8 @@ export function buildPrati(id: string, target: number, car: Car): Built {
       roadFrom: {},
       roadTo: {},
       heroRev: [],
+      honks: [],
+      bmw: car === 'bmw',
     };
     // sve što segment doda bez okvira pripada okviru u kojem je bijeli auto u tom trenutku
     const stamp = <T extends { frame?: number; track?: Pt[] }>(arr: T[]) => {
@@ -1179,6 +1188,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
         features: ctx.features,
         frames: ctx.frames,
         roadEnd: hero.s + 3000,
+        honks: ctx.honks.filter((x) => x > 0.5),
         ctaTitle: 'KOLIKO GREŠAKA?',
         ctaButton: 'NAPIŠI BROJ U KOMENTAR 👇',
         choices: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],

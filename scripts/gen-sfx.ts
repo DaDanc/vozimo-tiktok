@@ -100,8 +100,21 @@ function sirena() {
   return s;
 }
 
+/** Truba auta: dva tona (≈ 410 i 520 Hz), oštra, 0,45 s. */
+function truba() {
+  const n = Math.round(SR * 0.45);
+  const s = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const sq = (f: number) => Math.tanh(4 * Math.sin(2 * Math.PI * f * t));
+    const env = Math.min(1, t / 0.015) * Math.min(1, (0.45 - t) / 0.05);
+    s[i] = (sq(410) * 0.5 + sq(520) * 0.5) * 0.35 * env;
+  }
+  return s;
+}
+
 mkdirSync('public/sfx', { recursive: true });
-for (const [name, fn] of Object.entries({ tick, ding, whoosh, pop, sirena })) writeFileSync(`public/sfx/${name}.wav`, wav(fn()));
+for (const [name, fn] of Object.entries({ tick, ding, whoosh, pop, sirena, truba })) writeFileSync(`public/sfx/${name}.wav`, wav(fn()));
 writeFileSync(
   'public/sfx/LICENSE.txt',
   'Zvučni efekti u ovoj mapi generirani su skriptom scripts/gen-sfx.ts (sinteza, bez uzoraka).\nNema autorskih prava trećih strana – CC0 1.0.\n',
