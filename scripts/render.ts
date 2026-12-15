@@ -77,7 +77,7 @@ function renderKriv(id: string) {
   writeFileSync(`out/${id}/props.json`, JSON.stringify(props));
   console.log(`${id}: ${sec.toFixed(1)} s`);
   if (propsOnly) return;
-  const extra = variant === '3d' ? ['--gl=angle', '--concurrency=1'] : [];
+  const extra = variant === '3d' ? ['--gl=swangle', '--concurrency=1'] : [];
   execFileSync('npx', ['remotion', 'render', 'src/video/index.ts', 'Kriv', `out/${id}.mp4`, `--props=out/${id}/props.json`, '--log=warn', ...extra], {
     stdio: 'inherit',
     shell: process.platform === 'win32',

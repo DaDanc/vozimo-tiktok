@@ -46,6 +46,7 @@ jobs:
           IDS: ${{ inputs.ids }}
         run: npx tsx scripts/render.ts $IDS
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: videi
           path: out/*.mp4
