@@ -1,0 +1,96 @@
+/**
+ * Format „Prati bijeli auto – koliko grešaka?“: props za Remotion (sve izračunato unaprijed u Node skripti).
+ * Svijet: ravna cesta prema gore. `s` = udaljenost uz cestu (raste prema gore), `x` = vodoravno u pikselima kadra (0–1080).
+ */
+
+/** Ključni trenutak kretanja: između dva ključa `s` ide kubnom Hermiteovom krivuljom (glatka brzina), `x` glatko (smoothstep). */
+export interface Key {
+  t: number;
+  s: number;
+  /** brzina uz cestu (px/s, + = prema gore) */
+  v: number;
+  x: number;
+}
+
+export interface Blink {
+  from: number;
+  to: number;
+  side: 'left' | 'right' | 'both';
+}
+
+export interface Actor {
+  id: string;
+  kind: 'auto' | 'bus' | 'kombi' | 'pjesak';
+  color: string;
+  len: number;
+  wid: number;
+  keys: Key[];
+  blinks: Blink[];
+  /** smjer kad vozilo stoji (0 = prema gore, 90 = udesno) */
+  heading: number;
+  /** glavni (bijeli) auto */
+  hero?: boolean;
+  /** od kada se crta (npr. putnik koji izlazi iz auta) */
+  visibleFrom?: number;
+}
+
+export type Feature =
+  | { type: 'crosswalk'; s: number; sign: boolean }
+  | { type: 'stopline'; s: number }
+  | { type: 'light'; s: number; changes: { t: number; color: 'red' | 'yellow' | 'green' | 'redyellow' }[] }
+  /** autobusno stajalište obilježeno na kolniku (desna traka) */
+  | { type: 'busstop'; s0: number; s1: number }
+  /** ugibalište (stajalište izvan kolnika, u nogostupu) */
+  | { type: 'busbay'; s0: number; s1: number }
+  /** isprekidana → puna središnja crta na dijelu [s0, s1] */
+  | { type: 'solid'; s0: number; s1: number };
+
+export interface PratiWord {
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface PratiAudio {
+  key: 'hook' | 'cta';
+  src: string | null;
+  text: string;
+  start: number;
+  duration: number;
+  words: PratiWord[];
+}
+
+export interface PratiData {
+  id: string;
+  fps: number;
+  durationInFrames: number;
+  title: string;
+  badge: string;
+  /** kraj vožnje = početak završnog ekrana (s) */
+  endStart: number;
+  actors: Actor[];
+  features: Feature[];
+  /** ukupna duljina ceste (s) koju treba nacrtati */
+  roadEnd: number;
+  audio: PratiAudio[];
+  ctaTitle: string;
+  ctaButton: string;
+  choices: string[];
+}
+
+export interface PratiProps extends PratiData {
+  [key: string]: unknown;
+}
+
+export const W = 1080;
+export const H = 1920;
+/** središte ceste, širina trake */
+export const ROAD_C = 540;
+export const LANE_W = 140;
+export const ROAD_L = ROAD_C - LANE_W;
+export const ROAD_R = ROAD_C + LANE_W;
+export const WALK_W = 120;
+export const RIGHT_LANE = ROAD_C + LANE_W / 2;
+export const LEFT_LANE = ROAD_C - LANE_W / 2;
+/** gdje je bijeli auto na ekranu (y) */
+export const HERO_Y = 1360;
