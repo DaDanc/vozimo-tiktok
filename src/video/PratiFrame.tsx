@@ -3,10 +3,10 @@
  * `t` = vrijeme u sekundama, `pop(start)` = 0→1 animacija pojavljivanja (Remotion spring ili jednostavna krivulja).
  */
 import { actorAt, blinkAt, cameraAngle, frameToWorld, lightAt, worldAt } from './prati-motion';
-import type { Actor, Feature, Frame, PratiProps } from './prati-types';
+import type { Actor, Feature, Frame, PratiAudio, PratiProps } from './prati-types';
 import { H, HERO_Y, LANE_W, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
 
-const C = { bg: '#0b1a2e', block: ['#13294a', '#173257', '#112440'], roof: '#1d3d66', walk: '#b9c3d0', curb: '#e2e8f0', road: '#2a313d', light: '#7dd3fc', dark: '#0f2a4a' };
+export const C = { bg: '#0b1a2e', block: ['#13294a', '#173257', '#112440'], roof: '#1d3d66', walk: '#b9c3d0', curb: '#e2e8f0', road: '#2a313d', light: '#7dd3fc', dark: '#0f2a4a' };
 /** povećanje svijeta oko bijelog auta */
 const Z = 1.5;
 const hash = (n: number) => {
@@ -15,7 +15,7 @@ const hash = (n: number) => {
 };
 
 /** vozimo.eu logo (ikona + tekst, kao na bannerima profila). */
-const Logo: React.FC<{ y: number; logoFont: string }> = ({ y, logoFont }) => (
+export const Logo: React.FC<{ y: number; logoFont: string }> = ({ y, logoFont }) => (
   <g transform={`translate(${W / 2 - 205}, ${y - 44})`}>
     <g transform="scale(0.88)">
       <path d="M8 14h24l24 72H40Z" fill="#60A5FA" stroke="#60A5FA" strokeWidth={4} strokeLinejoin="round" />
@@ -49,57 +49,7 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
 
   return (
     <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ fontFamily: font }}>
-      <defs>
-        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#081a33" stopOpacity={0.97} />
-          <stop offset="0.65" stopColor="#081a33" stopOpacity={0.75} />
-          <stop offset="1" stopColor="#081a33" stopOpacity={0} />
-        </linearGradient>
-        <filter id="noise" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" />
-          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 -0.2" />
-        </filter>
-        <pattern id="asphalt" width="256" height="256" patternUnits="userSpaceOnUse">
-          <rect width="256" height="256" filter="url(#noise)" opacity={0.22} />
-        </pattern>
-        <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">
-          <rect width="60" height="60" fill="#c3ccd8" />
-          <path d="M0 0H60M0 0V60" stroke="#a7b2c1" strokeWidth={2} />
-        </pattern>
-        <linearGradient id="carShade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#000" stopOpacity={0.35} />
-          <stop offset="0.22" stopColor="#fff" stopOpacity={0.18} />
-          <stop offset="0.5" stopColor="#fff" stopOpacity={0.32} />
-          <stop offset="0.78" stopColor="#fff" stopOpacity={0.12} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.35} />
-        </linearGradient>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#334155" />
-          <stop offset="0.45" stopColor="#0f172a" />
-          <stop offset="0.5" stopColor="#64748b" />
-          <stop offset="0.56" stopColor="#0f172a" />
-          <stop offset="1" stopColor="#1e293b" />
-        </linearGradient>
-        <radialGradient id="tree" cx="40%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#4ade80" />
-          <stop offset="0.6" stopColor="#2f7d4a" />
-          <stop offset="1" stopColor="#1f5a35" />
-        </radialGradient>
-        <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3b4a5e" />
-          <stop offset="1" stopColor="#273344" />
-        </linearGradient>
- <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#fffbe6" stopOpacity={0.95} />
-          <stop offset="1" stopColor="#fffbe6" stopOpacity={0} />
-        </linearGradient>
-        <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="8" />
-        </filter>
-        <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity="0.45" />
-        </filter>
-      </defs>
+      <WorldDefs />
       <rect width={W} height={H} fill={C.bg} />
       <g transform={`translate(${W / 2} ${HERO_Y}) scale(${Z}) rotate(${-camAng}) translate(${-hw.x} ${hw.y})`}>
         <rect x={hw.x - 3000} y={-hw.y - 3000} width={6000} height={6000} fill="#24452f" />
@@ -138,7 +88,7 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
         ))}
         {p.features.filter((f) => f.type === 'roundabout').map((f, i) => (
           <InFrame key={`rb${i}`} f={fw(f)}>
-            <Roundabout cy={-fs(f)} r={(f as { r: number }).r} />
+            <Roundabout cy={-fs(f)} r={(f as { r: number }).r} lanes={(f as { lanes?: number }).lanes} />
           </InFrame>
         ))}
         {p.features.filter((f) => f.type === 'parking' && featNear(f)).map((f, i) => (
@@ -190,13 +140,68 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
   );
 };
 
+/** Zajednički SVG gradijenti, uzorci i filteri (asfalt, pločnik, sjene, stakla...). */
+export const WorldDefs: React.FC = () => (
+      <defs>
+        <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#081a33" stopOpacity={0.97} />
+          <stop offset="0.65" stopColor="#081a33" stopOpacity={0.75} />
+          <stop offset="1" stopColor="#081a33" stopOpacity={0} />
+        </linearGradient>
+        <filter id="noise" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 -0.2" />
+        </filter>
+        <pattern id="asphalt" width="256" height="256" patternUnits="userSpaceOnUse">
+          <rect width="256" height="256" filter="url(#noise)" opacity={0.22} />
+        </pattern>
+        <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">
+          <rect width="60" height="60" fill="#c3ccd8" />
+          <path d="M0 0H60M0 0V60" stroke="#a7b2c1" strokeWidth={2} />
+        </pattern>
+        <linearGradient id="carShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity={0.35} />
+          <stop offset="0.22" stopColor="#fff" stopOpacity={0.18} />
+          <stop offset="0.5" stopColor="#fff" stopOpacity={0.32} />
+          <stop offset="0.78" stopColor="#fff" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.35} />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#334155" />
+          <stop offset="0.45" stopColor="#0f172a" />
+          <stop offset="0.5" stopColor="#64748b" />
+          <stop offset="0.56" stopColor="#0f172a" />
+          <stop offset="1" stopColor="#1e293b" />
+        </linearGradient>
+        <radialGradient id="tree" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0.6" stopColor="#2f7d4a" />
+          <stop offset="1" stopColor="#1f5a35" />
+        </radialGradient>
+        <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3b4a5e" />
+          <stop offset="1" stopColor="#273344" />
+        </linearGradient>
+ <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#fffbe6" stopOpacity={0.95} />
+          <stop offset="1" stopColor="#fffbe6" stopOpacity={0} />
+        </linearGradient>
+        <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
+        <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity="0.45" />
+        </filter>
+      </defs>
+);
+
 /** Lokalne koordinate okvira (x, -s) → svijet. */
-const InFrame: React.FC<{ f: Frame; children: React.ReactNode }> = ({ f, children }) => (
+export const InFrame: React.FC<{ f: Frame; children: React.ReactNode }> = ({ f, children }) => (
   <g transform={`translate(${f.ox} ${-f.oy}) rotate(${f.a}) translate(${-ROAD_C} ${f.s0})`}>{children}</g>
 );
 
 /** Kolnik dijela ceste [s0, s1]: asfalt, tragovi kotača, rubnjaci, rubne i središnja crta. */
-const RoadBody: React.FC<{ s0: number; s1: number }> = ({ s0, s1 }) => {
+export const RoadBody: React.FC<{ s0: number; s1: number }> = ({ s0, s1 }) => {
   const y = -s1;
   const hh = s1 - s0;
   return (
@@ -217,13 +222,14 @@ const RoadBody: React.FC<{ s0: number; s1: number }> = ({ s0, s1 }) => {
   );
 };
 
-const Roundabout: React.FC<{ cy: number; r: number }> = ({ cy, r }) => (
+export const Roundabout: React.FC<{ cy: number; r: number; lanes?: number }> = ({ cy, r, lanes }) => (
   <g>
     <circle cx={ROAD_C} cy={cy} r={r} fill={C.road} />
     <circle cx={ROAD_C} cy={cy} r={r} fill="url(#asphalt)" />
     <circle cx={ROAD_C} cy={cy} r={r - 18} fill="none" stroke="#e5e7eb" strokeWidth={5} opacity={0.7} />
-    <circle cx={ROAD_C} cy={cy} r={158} fill="#e2e8f0" />
-    <circle cx={ROAD_C} cy={cy} r={148} fill="#2f6b40" />
+    {lanes === 2 && <circle cx={ROAD_C} cy={cy} r={(r + 170) / 2} fill="none" stroke="#f8fafc" strokeWidth={8} strokeDasharray="60 46" />}
+    <circle cx={ROAD_C} cy={cy} r={lanes === 2 ? 178 : 158} fill="#e2e8f0" />
+    <circle cx={ROAD_C} cy={cy} r={lanes === 2 ? 168 : 148} fill="#2f6b40" />
     <circle cx={ROAD_C} cy={cy} r={110} fill="url(#tree)" opacity={0.85} />
     <circle cx={ROAD_C - 40} cy={cy - 30} r={34} fill="url(#tree)" />
     <circle cx={ROAD_C + 45} cy={cy + 25} r={40} fill="url(#tree)" />
@@ -264,7 +270,7 @@ const Parking: React.FC<{ f: Extract<Feature, { type: 'parking' }> }> = ({ f }) 
 };
 
 /** Zgrade i drveće na mreži u svijetu, samo gdje nema ceste, kružnog toka ni parkirališta. */
-const City: React.FC<{ p: PratiProps; hx: number; hy: number }> = ({ p, hx, hy }) => {
+export const City: React.FC<{ p: Pick<PratiProps, "features" | "frames">; hx: number; hy: number }> = ({ p, hx, hy }) => {
   const rects: [number, number, number, number][] = [];
   const circles: [number, number, number][] = [];
   for (const f of p.features) {
@@ -337,7 +343,7 @@ const City: React.FC<{ p: PratiProps; hx: number; hy: number }> = ({ p, hx, hy }
   return <g>{els}</g>;
 };
 
-const FeatureEl: React.FC<{ f: Feature; t: number; Y: (s: number) => number; visible: (a: number, b?: number) => boolean; font: string }> = ({ f, t, Y, visible }) => {
+export const FeatureEl: React.FC<{ f: Feature; t: number; Y: (s: number) => number; visible: (a: number, b?: number) => boolean; font: string }> = ({ f, t, Y, visible }) => {
   if (f.type === 'crosswalk') {
     if (!visible(f.s - 100, f.s + 200)) return null;
     const stripes = [];
@@ -428,7 +434,7 @@ const Sign: React.FC<{ x: number; y: number; kind: 'ped' | 'bus' }> = ({ x, y, k
   </g>
 );
 
-const ActorEl: React.FC<{ a: Actor; t: number; frames: Frame[]; near: (x: number, y: number, r?: number) => boolean }> = ({ a, t, frames, near }) => {
+export const ActorEl: React.FC<{ a: Actor; t: number; frames: Frame[]; near: (x: number, y: number, r?: number) => boolean }> = ({ a, t, frames, near }) => {
   if ((a.visibleFrom !== undefined && t < a.visibleFrom) || (a.visibleTo !== undefined && t > a.visibleTo)) return null;
   const st = actorAt(a, t);
   const w = worldAt(a, t, frames);
@@ -581,7 +587,7 @@ const ModelDetails: React.FC<{ model: 'audi' | 'bmw'; L: number; Wd: number; bra
 };
 
 /** Titl govora (riječ po riječ, trenutna rečenica). */
-const Subtitle: React.FC<{ a: PratiProps['audio'][number]; t: number }> = ({ a, t }) => {
+export const Subtitle: React.FC<{ a: PratiAudio; t: number }> = ({ a, t }) => {
   const lt = t - a.start;
   if (lt < 0 || lt > a.duration + 0.4) return null;
   // podijeli na rečenice

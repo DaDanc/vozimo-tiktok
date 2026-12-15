@@ -75,7 +75,7 @@ type FeatureBase =
   /** prometni znak na desnoj strani ceste */
   | { type: 'sign'; s: number; code: 'B01' | 'B02' | 'C02' | 'kruzni' }
   /** kružni tok sa središtem na s (polumjer kolnika) */
-  | { type: 'roundabout'; s: number; r: number }
+  | { type: 'roundabout'; s: number; r: number; lanes?: number }
   /** parkiralište: pravokutnik [s0, s1] × [x0, x1] s mjestima okomito na prolaz */
   | { type: 'parking'; s0: number; s1: number; x0: number; x1: number; spaces: { s: number; side: 1 | -1; invalid?: boolean }[] };
 

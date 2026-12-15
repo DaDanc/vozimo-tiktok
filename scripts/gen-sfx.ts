@@ -113,8 +113,27 @@ function truba() {
   return s;
 }
 
+/** Sudar: tupi udarac + lomljenje (šum s brzim padom) + zveckanje stakla, 1,1 s. */
+function sudar() {
+  const n = Math.round(SR * 1.1);
+  const s = new Float32Array(n);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  let lp = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const thump = Math.sin(2 * Math.PI * (70 - 30 * t) * t) * Math.exp(-t * 9);
+    const r = rnd();
+    lp += (r - lp) * 0.25;
+    const crunch = lp * Math.exp(-t * 6) * 1.6;
+    const glass = t > 0.06 ? r * Math.exp(-(t - 0.06) * 5) * 0.25 * (Math.sin(2 * Math.PI * 3200 * t) > 0.6 ? 1 : 0.2) : 0;
+    s[i] = Math.tanh((thump * 0.9 + crunch + glass) * 1.4) * 0.6 * Math.min(1, t / 0.002);
+  }
+  return s;
+}
+
 mkdirSync('public/sfx', { recursive: true });
-for (const [name, fn] of Object.entries({ tick, ding, whoosh, pop, sirena, truba })) writeFileSync(`public/sfx/${name}.wav`, wav(fn()));
+for (const [name, fn] of Object.entries({ tick, ding, whoosh, pop, sirena, truba, sudar })) writeFileSync(`public/sfx/${name}.wav`, wav(fn()));
 writeFileSync(
   'public/sfx/LICENSE.txt',
   'Zvučni efekti u ovoj mapi generirani su skriptom scripts/gen-sfx.ts (sinteza, bez uzoraka).\nNema autorskih prava trećih strana – CC0 1.0.\n',

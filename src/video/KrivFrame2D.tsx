@@ -1,0 +1,156 @@
+/** „Tko je kriv?“ – 2D prikaz odozgo (čisti React, bez Remotiona). */
+import type { Arrow, Badge, Cam2D, KrivProps } from './kriv-types';
+import { ActorEl, C, City, InFrame, Logo, RoadBody, Roundabout, Subtitle, WorldDefs } from './PratiFrame';
+import { worldAt } from './prati-motion';
+import type { Feature, Pt } from './prati-types';
+import { H, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
+import { badgeColor, KrivOverlay, simTime } from './kriv-common';
+
+const smooth = (u: number) => u * u * (3 - 2 * u);
+function camAt(keys: Cam2D[], t: number): Cam2D {
+  if (t <= keys[0]!.t) return keys[0]!;
+  for (let i = 1; i < keys.length; i++) {
+    const a = keys[i - 1]!;
+    const b = keys[i]!;
+    if (t <= b.t) {
+      const u = smooth((t - a.t) / (b.t - a.t || 1));
+      return { t, x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, zoom: a.zoom + (b.zoom - a.zoom) * u, rot: a.rot + (b.rot - a.rot) * u };
+    }
+  }
+  return keys[keys.length - 1]!;
+}
+
+const CY = 1000; // središte kadra (y)
+
+export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logoFont?: string; pop: (s: number) => number }> = ({ p, t, font, logoFont, pop }) => {
+  const sim = simTime(p.timeMap, t);
+  let cam = camAt(p.cam2d, t);
+  // trzaj kamere pri sudaru
+  const dc = t - p.crashAt;
+  if (dc > 0 && dc < 0.5) {
+    const k = (1 - dc / 0.5) * 14;
+    cam = { ...cam, x: cam.x + Math.sin(t * 90) * k, y: cam.y + Math.cos(t * 77) * k };
+  }
+  const rot = cam.rot;
+  const project = (wx: number, wy: number): Pt => {
+    const x = wx - cam.x;
+    const y = -(wy - cam.y);
+    const r = (rot * Math.PI) / 180;
+    return [W / 2 + cam.zoom * (x * Math.cos(r) - y * Math.sin(r)), CY + cam.zoom * (x * Math.sin(r) + y * Math.cos(r))];
+  };
+  const near = (x: number, y: number, r = 2600) => Math.hypot(x - cam.x, y - cam.y) < r / Math.min(1, cam.zoom);
+  const fw = (f: Feature) => p.frames[f.frame ?? 0]!;
+  const roads = p.features.filter((f): f is Extract<Feature, { type: 'road' }> & { frame?: number } => f.type === 'road');
+  const rb = p.features.filter((f) => f.type === 'roundabout') as (Extract<Feature, { type: 'roundabout' }> & { frame?: number })[];
+  const rewinding = t >= p.rewind[0] && t < p.rewind[1];
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ fontFamily: font }}>
+      <WorldDefs />
+      <defs>
+        <marker id="headG" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#22c55e" />
+        </marker>
+        <marker id="headR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 Z" fill="#ef4444" />
+        </marker>
+      </defs>
+      <rect width={W} height={H} fill={C.bg} />
+      <g transform={`translate(${W / 2} ${CY}) scale(${cam.zoom}) rotate(${rot}) translate(${-cam.x} ${cam.y})`}>
+        <rect x={cam.x - 4000} y={-cam.y - 4000} width={8000} height={8000} fill="#24452f" />
+        <City p={p} hx={cam.x} hy={cam.y} />
+        {roads.map((r, i) => (
+          <InFrame key={`w${i}`} f={fw(r)}>
+            <rect x={ROAD_L - WALK_W} y={-r.s1} width={WALK_W * 2 + ROAD_R - ROAD_L} height={r.s1 - r.s0} fill="url(#tiles)" />
+          </InFrame>
+        ))}
+        {rb.map((f, i) => (
+          <InFrame key={`rw${i}`} f={fw(f)}>
+            <circle cx={ROAD_C} cy={-f.s} r={f.r + 115} fill="url(#tiles)" />
+          </InFrame>
+        ))}
+        {roads.map((r, i) => (
+          <InFrame key={`r${i}`} f={fw(r)}>
+            <RoadBody s0={r.s0} s1={r.s1} />
+          </InFrame>
+        ))}
+        {rb.map((f, i) => (
+          <InFrame key={`rb${i}`} f={fw(f)}>
+            <Roundabout cy={-f.s} r={f.r} lanes={f.lanes} />
+          </InFrame>
+        ))}
+        {p.arrows.map((a, i) => (
+          <ArrowEl key={i} a={a} t={t} />
+        ))}
+        {p.actors.map((a) => (
+          <ActorEl key={a.id} a={a} t={sim} frames={p.frames} near={near} />
+        ))}
+        {/* iskre pri sudaru */}
+        {dc > 0 && dc < 0.9 && (() => {
+          const b = p.actors[1]!;
+          const w = worldAt(b, sim, p.frames);
+          const hx = Math.sin((w.heading * Math.PI) / 180);
+          const hy = Math.cos((w.heading * Math.PI) / 180);
+          const cx = w.x + hx * 75;
+          const cy = -(w.y + hy * 75);
+          const k = dc / 0.9;
+          return (
+            <g opacity={1 - k}>
+              {Array.from({ length: 10 }, (_, i) => {
+                const ang = (i / 10) * Math.PI * 2;
+                return <line key={i} x1={cx} y1={cy} x2={cx + Math.cos(ang) * (30 + 90 * k)} y2={cy + Math.sin(ang) * (30 + 90 * k)} stroke="#fde047" strokeWidth={8} strokeLinecap="round" />;
+              })}
+              <circle cx={cx} cy={cy} r={40 + 60 * k} fill="#fff7ed" opacity={0.6} />
+            </g>
+          );
+        })()}
+      </g>
+      {p.badges.map((b, i) => (
+        <BadgeEl key={i} b={b} t={t} pop={pop} project={project} />
+      ))}
+      <KrivOverlay p={p} t={t} font={font} logoFont={logoFont} pop={pop} rewinding={rewinding} LogoEl={Logo} SubtitleEl={Subtitle} />
+    </svg>
+  );
+};
+
+/** Strelica po putanji koja se postupno iscrta. */
+const ArrowEl: React.FC<{ a: Arrow; t: number }> = ({ a, t }) => {
+  if (t < a.from || t > a.to) return null;
+  const k = Math.min(1, (t - a.from) / 0.8);
+  const n = Math.max(2, Math.ceil(a.pts.length * k));
+  const pts = a.pts.slice(0, n);
+  const d = pts.map((q, i) => `${i ? 'L' : 'M'}${q[0]},${-q[1]}`).join(' ');
+  const col = a.color === 'green' ? '#22c55e' : '#ef4444';
+  return (
+    <g>
+      <path d={d} fill="none" stroke="#000" strokeOpacity={0.35} strokeWidth={46} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke={col}
+        strokeOpacity={0.85}
+        strokeWidth={34}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={a.dashed ? '70 40' : undefined}
+        markerEnd={`url(#head${a.color === 'green' ? 'G' : 'R'})`}
+      />
+    </g>
+  );
+};
+
+const BadgeEl: React.FC<{ b: Badge; t: number; pop: (s: number) => number; project: (x: number, y: number) => Pt }> = ({ b, t, pop, project }) => {
+  if (t < b.from || t > b.to) return null;
+  const [x, y] = b.at ? project(b.at[0], b.at[1]) : [W / 2, 760];
+  const big = b.text === '?';
+  const fs = big ? 200 : 70;
+  const w = big ? 220 : Math.max(220, b.text.length * 44 + 70);
+  const { bg, fg } = badgeColor(b.color);
+  return (
+    <g transform={`translate(${x}, ${y - (b.at && !big ? 150 : 0)}) rotate(-3) scale(${pop(b.from)})`}>
+      <rect x={-w / 2} y={-(fs * 0.8)} width={w} height={fs * 1.25} rx={22} fill={bg} filter="url(#sh)" />
+      <text y={fs * 0.32} fontSize={fs} fontWeight={800} fill={fg} textAnchor="middle">
+        {b.text}
+      </text>
+    </g>
+  );
+};

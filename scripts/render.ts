@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import type { Scenario } from '../src/scenarios/schema.js';
 import { buildSignQuestions } from '../src/scenarios/signs.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
+import { buildKriv, estimateLine, SCENARIJI } from '../src/kriv/build.js';
 import { buildPrati, withAudio, estimate as estimatePrati } from '../src/prati/build.js';
 import { buildIntersectionProps, buildSignProps, estimateTts, signSpoken, spokenTexts, type TtsResult } from '../src/videoplan/build.js';
 
@@ -57,7 +58,37 @@ function renderPrati(id: string) {
   });
 }
 
+/** Format „Tko je kriv?“: k001-2d / k001-3d (glas po TTS_VOICE, preporuka hr-HR-SreckoNeural). */
+function renderKriv(id: string) {
+  const [sid, variant] = id.split('-') as [string, '2d' | '3d'];
+  const sc = SCENARIJI[sid];
+  if (!sc || (variant !== '2d' && variant !== '3d')) throw new Error(`Nepoznat id ${id} (npr. k001-2d, k001-3d)`);
+  const texts = Object.fromEntries(sc.lines.map((l, i) => [`l${i}`, l]));
+  const t = noTts ? null : tts(sid, texts, '+0%');
+  const audio = sc.lines.map((l, i) => {
+    if (!t) return estimateLine(l);
+    const r = t[`l${i}`]!;
+    return { src: r.file, text: l, duration: r.duration, words: r.words };
+  });
+  const props = buildKriv(sc, variant, audio.map((a) => a.duration), audio);
+  const sec = props.durationInFrames / props.fps;
+  if (sec > 60) throw new Error(`${id}: ${sec.toFixed(1)} s > 60 s`);
+  mkdirSync(`out/${id}`, { recursive: true });
+  writeFileSync(`out/${id}/props.json`, JSON.stringify(props));
+  console.log(`${id}: ${sec.toFixed(1)} s`);
+  if (propsOnly) return;
+  const extra = variant === '3d' ? ['--gl=angle', '--concurrency=1'] : [];
+  execFileSync('npx', ['remotion', 'render', 'src/video/index.ts', 'Kriv', `out/${id}.mp4`, `--props=out/${id}/props.json`, '--log=warn', ...extra], {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+}
+
 for (const id of ids) {
+  if (/^k\d+-[23]d$/.test(id)) {
+    renderKriv(id);
+    continue;
+  }
   if (/^[ab]\d+$/.test(id)) {
     renderPrati(id);
     continue;
