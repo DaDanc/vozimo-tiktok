@@ -20,7 +20,7 @@ export interface Blink {
 
 export interface Actor {
   id: string;
-  kind: 'auto' | 'bus' | 'kombi' | 'pjesak';
+  kind: 'auto' | 'bus' | 'kombi' | 'pjesak' | 'bicikl' | 'hitna' | 'djeca';
   color: string;
   len: number;
   wid: number;
@@ -34,6 +34,8 @@ export interface Actor {
   model?: 'audi' | 'bmw';
   /** od kada se crta (npr. putnik koji izlazi iz auta) */
   visibleFrom?: number;
+  /** do kada postoji (npr. hitna koja ode naprijed) */
+  visibleTo?: number;
 }
 
 export type Feature =

@@ -265,7 +265,7 @@ const Sign: React.FC<{ x: number; y: number; kind: 'ped' | 'bus' }> = ({ x, y, k
 );
 
 const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ a, t, Y }) => {
-  if (a.visibleFrom !== undefined && t < a.visibleFrom) return null;
+  if ((a.visibleFrom !== undefined && t < a.visibleFrom) || (a.visibleTo !== undefined && t > a.visibleTo)) return null;
   const st = actorAt(a, t);
   const y = Y(st.s);
   if (y < -400 || y > H + 400) return null;
@@ -281,13 +281,28 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
       </g>
     );
   }
+  if (a.kind === 'bicikl') {
+    const pedal = Math.sin(t * 12) * 5;
+    return (
+      <g transform={`translate(${st.x}, ${y}) rotate(${st.heading})`}>
+        <ellipse cx={4} cy={8} rx={16} ry={34} fill="#000" opacity={0.3} filter="url(#blur8)" />
+        <rect x={-3} y={-L / 2} width={6} height={L} rx={3} fill="#111827" />
+        <rect x={-14} y={-L / 2 + 12} width={28} height={4} rx={2} fill="#374151" />
+        <ellipse cx={-8} cy={pedal} rx={4} ry={7} fill="#1f2937" />
+        <ellipse cx={8} cy={-pedal} rx={4} ry={7} fill="#1f2937" />
+        <ellipse cx={0} cy={2} rx={14} ry={11} fill={a.color} />
+        <circle cx={0} cy={-6} r={9} fill="#e11d48" stroke="#fff" strokeWidth={2} />
+      </g>
+    );
+  }
   // kočnice: usporava ili stoji
   const prev = actorAt(a, t - 0.06);
   const braking = Math.abs(st.v) < Math.abs(prev.v) - 2 || (Math.abs(st.v) < 1 && t > (a.keys[0]?.t ?? 0) + 0.1 && a.kind !== 'bus');
   const blink = blinkAt(a, t);
   const blinkOn = blink && Math.floor(t / 0.33) % 2 === 0;
-  const isBus = a.kind === 'bus';
-  const isVan = a.kind === 'kombi';
+  const isBus = a.kind === 'bus' || a.kind === 'djeca';
+  const isVan = a.kind === 'kombi' || a.kind === 'hitna';
+  const siren = a.kind === 'hitna' && Math.floor(t * 6) % 2 === 0;
   const corners: [number, number][] = [
     [-Wd / 2 + 4, -L / 2 + 8],
     [Wd / 2 - 4, -L / 2 + 8],
@@ -321,6 +336,23 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
           <rect x={-Wd / 2 - 7} y={-L / 2 + 50} width={9} height={7} rx={3} fill={a.color} stroke="#0f172a" strokeWidth={2} />
           <rect x={Wd / 2 - 2} y={-L / 2 + 50} width={9} height={7} rx={3} fill={a.color} stroke="#0f172a" strokeWidth={2} />
         </>
+      )}
+      {a.kind === 'hitna' && (
+        <g>
+          <rect x={-Wd / 2} y={-10} width={Wd} height={14} fill="#dc2626" />
+          <rect x={-8} y={-L / 2 + 48} width={16} height={34} fill="#dc2626" />
+          <rect x={-22} y={-8 - 4} width={44} height={8} fill="#dc2626" opacity={0} />
+          <rect x={-Wd / 2 + 8} y={-L / 2 + 38} width={Wd - 16} height={10} rx={4} fill={siren ? '#3b82f6' : '#1e3a8a'} />
+          <circle cx={siren ? -Wd / 2 + 14 : Wd / 2 - 14} cy={-L / 2 + 43} r={42} fill="#3b82f6" opacity={0.45} />
+        </g>
+      )}
+      {a.kind === 'djeca' && (
+        <g transform={`translate(0, ${L / 2 - 34})`}>
+          <rect x={-22} y={-22} width={44} height={44} rx={4} fill="#facc15" stroke="#111827" strokeWidth={3} />
+          <circle cx={-8} cy={-8} r={5} fill="#111827" />
+          <circle cx={8} cy={-6} r={4} fill="#111827" />
+          <path d="M-8,-3 L-8,10 M8,-2 L8,10 M-14,2 L14,2" stroke="#111827" strokeWidth={4} strokeLinecap="round" />
+        </g>
       )}
       {a.model && <ModelDetails model={a.model} L={L} Wd={Wd} braking={braking} />}
       {/* prednja i stražnja svjetla */}

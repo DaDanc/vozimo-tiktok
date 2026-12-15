@@ -37,7 +37,11 @@ export function actorAt(a: Pick<Actor, 'keys' | 'heading'>, t: number): { s: num
   const vx = ((q.x - p.x) * 6 * u * (1 - u)) / dt;
   const speed = Math.hypot(v, vx);
   let heading = a.heading;
-  if (speed > 8) heading = (Math.atan2(vx, v) * 180) / Math.PI;
+  if (speed > 8) {
+    // stvarni auto se pri prestrojavanju zakrene puno manje nego što bi dala putanja – prigušeno
+    const raw = (Math.atan2(vx, v) * 180) / Math.PI;
+    heading = Math.abs(raw) <= 90 ? raw * 0.45 : 180 + (((raw + 360) % 360) - 180) * 0.45;
+  }
   // pješaci i vozila koja voze unatrag ne okreću se – smjer im je zadan
   return { s, x, v, heading };
 }

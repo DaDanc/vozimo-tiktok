@@ -71,8 +71,8 @@ const vehicle = (id: string, kind: Actor['kind'], color: string, m: Mover, headi
   id,
   kind,
   color,
-  len: kind === 'bus' ? 330 : kind === 'kombi' ? 170 : 150,
-  wid: kind === 'bus' ? 96 : kind === 'kombi' ? 86 : 78,
+  len: kind === 'bus' || kind === 'djeca' ? 330 : kind === 'kombi' || kind === 'hitna' ? 170 : kind === 'bicikl' ? 62 : 150,
+  wid: kind === 'bus' || kind === 'djeca' ? 96 : kind === 'kombi' || kind === 'hitna' ? 86 : kind === 'bicikl' ? 24 : 78,
   keys: m.keys,
   blinks: m.blinks,
   heading,
@@ -116,7 +116,7 @@ type Seg = (c: Ctx, variant: string) => Step;
 /** Semafor s pješačkim prijelazom. */
 const semafor: Seg = (c, variant) => {
   const h = c.hero;
-  const L = h.s + 1000; // crta zaustavljanja
+  const L = h.s + 850; // crta zaustavljanja
   c.features.push({ type: 'stopline', s: L }, { type: 'crosswalk', s: L + 14, sign: false });
   const stopAt = L - 75 - 18;
   if (variant === 'ok') {
@@ -155,7 +155,7 @@ const semafor: Seg = (c, variant) => {
 /** Pješački prijelaz bez semafora. */
 const pjesacki: Seg = (c, variant) => {
   const h = c.hero;
-  const C = h.s + 1000;
+  const C = h.s + 850;
   c.features.push({ type: 'crosswalk', s: C, sign: true });
   const stopAt = C - 75 - 26;
   if (variant === 'ok') {
@@ -197,7 +197,7 @@ const obilazi: Seg = (c, variant) => {
   const h = c.hero;
   const isBus = variant.startsWith('bus');
   const ok = variant.endsWith('ok');
-  const B = h.s + 1100; // središte vozila koje stoji
+  const B = h.s + 950; // središte vozila koje stoji
   const len = isBus ? 330 : 170;
   const m = new Mover(0, B, 0, isBus ? RIGHT_LANE : ROAD_R - 47);
   const a = vehicle(`v${c.n}`, isBus ? 'bus' : 'kombi', isBus ? '#dc2626' : '#e5e7eb', m);
@@ -282,7 +282,7 @@ const pretjecanje: Seg = (c, variant) => {
     };
   }
   // obišao vozilo koje je stalo da propusti pješaka
-  const C = h.s + 1300;
+  const C = h.s + 1350;
   c.features.push({ type: 'crosswalk', s: C, sign: true });
   const vanStop = C - 85 - 26;
   const sA = vanStop - 85 - 75 - 140; // iza kombija
@@ -320,7 +320,7 @@ const pretjecanje: Seg = (c, variant) => {
 /** Zadnja dionica: zaustavljanje uz rub (putnik izlazi). */
 const zaustavlja: Seg = (c, variant) => {
   const h = c.hero;
-  const P = h.s + 1050; // gdje stane (središte auta)
+  const P = h.s + 900; // gdje stane (središte auta)
   if (variant === 'bus') c.features.push({ type: 'busstop', s0: P - 230, s1: P + 200 });
   if (variant === 'prijelaz') c.features.push({ type: 'crosswalk', s: P + 75 + 30, sign: true });
   h.go(P - 420 - h.s, V);
@@ -352,7 +352,7 @@ const zaustavlja: Seg = (c, variant) => {
 /** Zadnja dionica: autobus izlazi iz ugibališta. */
 const busIzlazi: Seg = (c, variant) => {
   const h = c.hero;
-  const B = h.s + 1250; // središte autobusa u ugibalištu
+  const B = h.s + 1100; // središte autobusa u ugibalištu
   c.features.push({ type: 'busbay', s0: B - 300, s1: B + 260 });
   const bx = ROAD_R + 52;
   const m = new Mover(0, B, 0, bx);
@@ -388,11 +388,225 @@ const busIzlazi: Seg = (c, variant) => {
   };
 };
 
+
+/** Hitna s rotirkom dolazi odostraga. */
+const hitna: Seg = (c, variant) => {
+  const h = c.hero;
+  const t0 = h.t;
+  const VA = V * 1.45;
+  if (variant === 'ok') {
+    // makne se udesno i uspori, hitna prođe lijevom trakom
+    h.go(250, V);
+    const tSee = h.t;
+    h.go(380, V * 0.35, CURB_X + 6);
+    h.blink('right', tSee - 0.3, h.t + 0.2);
+    h.go(160, V * 0.35);
+    const tSlow = h.t;
+    // hitna: kreće iza kadra, prolazi lijevom trakom
+    const m = new Mover(t0, h.keys.find((k) => k.t >= t0)!.s - 700, VA, RIGHT_LANE);
+    m.go(VA * (tSee + 0.2 - t0), VA).go(300, VA, LEFT_LANE);
+    m.go(VA * (tSlow + 1.2 - m.t), VA);
+    const back = Math.max(tSlow, m.t - 0.4);
+    h.go(Math.max(60, (V * 0.35) * (back - h.t)), V * 0.35);
+    const tBack = h.t;
+    h.go(320, V * 0.8, RIGHT_LANE).go(250, V);
+    h.blink('left', tBack - 0.5, h.t - 0.3);
+    c.actors.push({ ...vehicle(`v${c.n}`, 'hitna', '#f8fafc', m), visibleTo: m.t + 1.5 });
+    return { key: 'propustio-hitnu', mistake: false, trick: false, text: 'Maknuo se udesno i propustio hitnu s uključenim rotirkama.', article: 'čl. 152. ZSPC' };
+  }
+  // ne propušta: hitna visi iza njega pa ga obiđe
+  const D = 1500;
+  h.go(D, V);
+  const m = new Mover(t0, h.keys.find((k) => k.t >= t0)!.s - 700, VA, RIGHT_LANE);
+  const sHero = (t: number) => h.keys[0] && t; // placeholder (ne koristi se)
+  void sHero;
+  // dostigne ga i ide iza njega na 260 px
+  const catchT = (700 - 260) / (VA - V);
+  m.go(VA * catchT, V);
+  m.go(V * 1.1, V); // 1,1 s iza njega
+  m.go(320, V * 1.4, LEFT_LANE).go(V * 1.4 * 1.2, VA * 1.1);
+  if (h.t < m.t) h.go(V * (m.t - h.t + 0.2), V);
+  c.actors.push({ ...vehicle(`v${c.n}`, 'hitna', '#f8fafc', m), visibleTo: m.t + 1.5 });
+  return { key: 'nije-propustio-hitnu', mistake: true, trick: false, text: 'Nije se maknuo hitnoj s uključenim rotirkama – vozila ih moraju propustiti.', article: 'čl. 152. ZSPC' };
+};
+
+/** Autobus kojim se prevoze djeca stoji uz rub, sva četiri žmigavca; djeca izlaze. */
+const djeca: Seg = (c, variant) => {
+  const h = c.hero;
+  const B = h.s + 900;
+  const m = new Mover(0, B, 0, ROAD_R - 50);
+  m.blink('both', 0, 999);
+  const a = vehicle(`v${c.n}`, 'djeca', '#f59e0b', m);
+  c.actors.push(a);
+  const tail = B - 165;
+  if (variant === 'ok') {
+    h.go(tail - 120 - 75 - 420 - h.s, V);
+    const tb = h.t;
+    h.go(420, 0);
+    // djeca izlaze dok on čeka
+    for (let i = 0; i < 3; i++)
+      c.actors.push(ped(`d${c.n}${i}`, pick(SHIRTS, c.r), walk(B - 60 + i * 30, ROAD_R + 24, tb + 0.4 + i * 0.5, [[WALK_R + 20 + i * 12, 0]]), 90, tb + 0.4 + i * 0.5));
+    h.wait(tb + 2.6 - h.t);
+    const tGo = h.t;
+    h.go(200, V * 0.4, LEFT_LANE).go(B + 165 + 140 - h.s, V * 0.6);
+    const tBack = h.t;
+    h.go(260, V * 0.85, RIGHT_LANE).go(250, V);
+    h.blink('left', tGo - 0.6, tGo + 0.5);
+    h.blink('right', tBack - 0.4, tBack + 0.6);
+    a.blinks = [{ side: 'both', from: 0, to: tb + 2.4 }];
+    return { key: 'stao-iza-djecjeg-busa', mistake: false, trick: false, text: 'Zaustavio se iza autobusa iz kojeg su izlazila djeca i pričekao.', article: 'čl. 41. st. 4. ZSPC' };
+  }
+  // polako i sa žmigavcem obiđe – izgleda pristojno, ali je prekršaj
+  h.go(tail - 520 - h.s, V).go(300, V * 0.4);
+  const tOut = h.t;
+  for (let i = 0; i < 3; i++)
+    c.actors.push(ped(`d${c.n}${i}`, pick(SHIRTS, c.r), walk(B - 60 + i * 30, ROAD_R + 24, tOut - 1.2 + i * 0.5, [[WALK_R + 20 + i * 12, 0]]), 90, tOut - 1.2 + i * 0.5));
+  h.go(220, V * 0.4, LEFT_LANE).go(B + 165 + 140 - h.s, V * 0.45);
+  const tBack = h.t;
+  h.go(260, V * 0.8, RIGHT_LANE).go(250, V);
+  h.blink('left', tOut - 0.8, tOut + 0.6);
+  h.blink('right', tBack - 0.4, tBack + 0.6);
+  return {
+    key: 'obisao-djecji-bus',
+    mistake: true,
+    trick: false,
+    text: 'Obišao je autobus koji prevozi djecu dok djeca izlaze (uključena sva četiri žmigavca) – mora stati i čekati, makar polako i sa žmigavcem.',
+    article: 'čl. 41. st. 4. ZSPC',
+  };
+};
+
+/** Biciklist uz desni rub. */
+const biciklist: Seg = (c, variant) => {
+  const h = c.hero;
+  const t0 = h.t;
+  const VB = V * 0.33;
+  const b0 = h.s + 700;
+  const bike = (t: number) => b0 + VB * (t - t0);
+  const close = variant === 'blizu';
+  // dostigni ga
+  let c1 = 0;
+  for (; c1 < 900; c1 += 5) if (bike(t0 + c1 / V) - (h.s + c1) <= 330) break;
+  h.go(c1, V);
+  const tOut = h.t;
+  const x = close ? RIGHT_LANE - 22 : LEFT_LANE + 10;
+  h.go(260, V * 0.9, x);
+  const D = bike(h.t) - h.s + 75 + 31 + 120;
+  h.go(D / (1 - (VB * 2) / (1.9 * V)) * 0.9, V);
+  const tBack = h.t;
+  h.go(260, V, RIGHT_LANE).go(200, V);
+  if (!close) h.blink('left', tOut - 0.7, tOut + 0.4);
+  const m = new Mover(t0, b0, VB, ROAD_R - 30);
+  m.go(VB * (h.t + 2 - t0), VB);
+  void tBack;
+  c.actors.push({ ...vehicle(`v${c.n}`, 'bicikl', pick(SHIRTS, c.r), m), visibleTo: h.t + 1.5 });
+  return close
+    ? {
+        key: 'pretekao-biciklista-preblizu',
+        mistake: true,
+        trick: false,
+        text: 'Pretekao je biciklista bez izlaska iz svoje trake, na pola metra od njega – time ga ugrožava.',
+        article: 'čl. 66. st. 2. ZSPC',
+      }
+    : { key: 'pretekao-biciklista', mistake: false, trick: false, text: 'Pretekao je biciklista sa žmigavcem i s dovoljno razmaka.', article: 'čl. 66. ZSPC' };
+};
+
+/** Pretjecanje dok iz suprotnog smjera dolazi auto. */
+const nailazi: Seg = (c, variant) => {
+  const h = c.hero;
+  const t0 = h.t;
+  const VV = V * 0.4;
+  const vanS0 = h.s + 520;
+  const van = (t: number) => vanS0 + VV * (t - t0);
+  let c1 = 0;
+  for (; c1 < 800; c1 += 5) {
+    const T = c1 / V + (2 * 300) / (1.5 * V);
+    if (van(t0 + T) - (h.s + c1 + 300) <= 330) break;
+  }
+  h.go(c1, V).go(300, V * 0.5);
+  const t1 = h.t;
+  const VO = V * 0.9;
+  if (variant === 'ok') {
+    // čeka da prođe auto iz suprotnog smjera, pa pretječe
+    const oS = h.s + 950;
+    h.go(V * 0.5 * 1.6, V * 0.5);
+    const o = new Mover(t0, oS + VO * (t1 - t0), -VO, LEFT_LANE);
+    o.go(-VO * 6, -VO);
+    c.actors.push({ ...vehicle(`o${c.n}`, 'auto', pick(CARS, c.r), o, 180), visibleTo: o.t + 1.5 });
+    const tPass = t1 + (oS - h.s + 400) / (VO + V * 0.5);
+    if (h.t < tPass) h.go(V * 0.5 * (tPass - h.t), V * 0.5);
+    const t2 = h.t;
+    const gap = van(t2) - h.s;
+    const D = (gap + 270) / (1 - (VV * 2) / (1.8 * V));
+    h.go(280, V * 0.8, LEFT_LANE);
+    h.go(D - 280, 1.3 * V);
+    h.go(300, 1.1 * V, RIGHT_LANE).go(300, V);
+    h.blink('left', t2 - 0.8, t2 + 0.6);
+    h.blink('right', h.t - 1.1, h.t - 0.4);
+  } else {
+    // krene pretjecati – auto iz suprotnog smjera mora naglo kočiti
+    const t2 = h.t;
+    const gap = van(t2) - h.s;
+    const D = (gap + 270) / (1 - (VV * 2) / (1.8 * V));
+    h.go(280, V * 0.8, LEFT_LANE);
+    h.go(D - 280, 1.3 * V);
+    const tRet = h.t;
+    h.go(300, 1.1 * V, RIGHT_LANE).go(300, V);
+    h.blink('left', t2 - 0.8, t2 + 0.6);
+    // auto iz suprotnog smjera: stane 140 px ispred mjesta gdje se BMW vraća
+    const stopS = h.keys.find((k) => k.t >= tRet)!.s + 75 + 75 + 160;
+    const brakeT = tRet - 0.6;
+    const o = new Mover(t0, stopS + 280 + VO * (brakeT - t0), -VO, LEFT_LANE);
+    o.go(-VO * (brakeT - t0), -VO).go(-280, 0);
+    o.wait(1.0).go(-300, -VO * 0.8);
+    c.actors.push({ ...vehicle(`o${c.n}`, 'auto', pick(CARS, c.r), o, 180), visibleTo: o.t + 1.5 });
+  }
+  // sporo vozilo poslije skrene k rubu i stane
+  const m = new Mover(t0, vanS0, VV, RIGHT_LANE);
+  const tPark = h.t + 0.5;
+  m.go(VV * (tPark - t0), VV).go(260, 0, ROAD_R - 47);
+  m.blink('right', tPark - 0.6, 999);
+  c.actors.push(vehicle(`v${c.n}`, 'kombi', pick(CARS, c.r), m));
+  return variant === 'ok'
+    ? { key: 'pricekao-pa-pretekao', mistake: false, trick: false, text: 'Pričekao je da prođe auto iz suprotnog smjera, pa tek onda pretjecao.', article: 'čl. 66. st. 1. ZSPC' }
+    : {
+        key: 'pretjecao-a-nailazi-auto',
+        mistake: true,
+        trick: false,
+        text: 'Pretjecao je iako je iz suprotnog smjera dolazio auto koji je zbog njega morao kočiti.',
+        article: 'čl. 66. st. 1. ZSPC',
+      };
+};
+
+/** Pješak prelazi izvan prijelaza – auto stane. */
+const izvanPrijelaza: Seg = (c) => {
+  const h = c.hero;
+  const P = h.s + 850;
+  const stopAt = P - 75 - 120;
+  h.go(stopAt - 420 - h.s, V);
+  const tb = h.t;
+  h.go(420, 0);
+  c.actors.push(ped(`p${c.n}`, pick(SHIRTS, c.r), walk(P, WALK_R, tb - 0.4, [[WALK_L, 0]]), -90));
+  const go = tb - 0.4 + (WALK_R - 520) / 125 + 0.3;
+  h.wait(Math.max(0.4, go - h.t)).go(420, V);
+  return {
+    key: 'stao-pjesaku-izvan-prijelaza',
+    mistake: false,
+    trick: true,
+    text: 'Stao je pješaku koji prelazi izvan prijelaza. Pješak griješi, ali vozač ga ne smije ugroziti – zaustavljanje je ispravno.',
+    article: 'čl. 43. ZSPC',
+  };
+};
+
 const MIDDLE: { seg: Seg; variants: string[] }[] = [
   { seg: semafor, variants: ['ok', 'zuto', 'crveno'] },
   { seg: pjesacki, variants: ['ok', 'nije', 'ceka'] },
   { seg: obilazi, variants: ['bus-ok', 'bus-bez', 'kombi-ok', 'kombi-bez'] },
   { seg: pretjecanje, variants: ['ok', 'pred-prijelazom'] },
+  { seg: hitna, variants: ['ok', 'nije'] },
+  { seg: djeca, variants: ['ok', 'obisao'] },
+  { seg: biciklist, variants: ['ok', 'blizu'] },
+  { seg: nailazi, variants: ['ok', 'nailazi'] },
+  { seg: izvanPrijelaza, variants: ['ok'] },
 ];
 const LAST: { seg: Seg; variants: string[] }[] = [
   { seg: zaustavlja, variants: ['ok', 'bus', 'prijelaz'] },
@@ -400,10 +614,11 @@ const LAST: { seg: Seg; variants: string[] }[] = [
 ];
 const isMistake = (v: string) => !['ok', 'zuto', 'bus-ok', 'kombi-ok', 'ceka'].includes(v);
 
+
 export type Car = 'audi' | 'bmw';
 export const CARS_INFO: Record<Car, { name: string; color: string; speed: number; segments: number; targets: number[]; hooks: string[] }> = {
   // Audi: oprezan, 1–3 greške; BMW: vozi kao lud, 3–5 grešaka, brži i 5 dionica
-  audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 480, segments: 4, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
+  audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 500, segments: 5, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
   bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 560, segments: 5, targets: [3, 4, 5], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
 };
 export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
@@ -430,10 +645,15 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     hero.go(250, V);
     const ctx: Ctx = { hero, actors: [], features: [], r, n: 0 };
     const steps: Step[] = [];
-    [...mids, last].forEach((m, i) => {
-      ctx.n = i;
-      steps.push(m.seg(ctx, variants[i]!));
-    });
+    try {
+      [...mids, last].forEach((m, i) => {
+        ctx.n = i;
+        steps.push(m.seg(ctx, variants[i]!));
+      });
+    } catch (e) {
+      if (process.env.PRATI_DEBUG) console.error(`${id}: ${(e as Error).message}`);
+      continue; // ova kombinacija se ne da složiti – probaj drugu
+    }
     // barem jedna „zamka“ (izgleda kao greška, a nije) kad ima mjesta
     if (target < info.segments && !steps.some((s) => s.trick)) continue;
     const endStart = (steps.at(-1)!.key.startsWith('zaustavio') ? hero.t - 0.6 : hero.t - 0.2);
@@ -477,7 +697,7 @@ export function collision(actors: Actor[], until: number): string | null {
         const a = actors[i]!;
         const b = actors[j]!;
         if (a.kind === 'pjesak' && b.kind === 'pjesak') continue;
-        if ((a.visibleFrom ?? 0) > t || (b.visibleFrom ?? 0) > t) continue;
+        if ((a.visibleFrom ?? 0) > t || (b.visibleFrom ?? 0) > t || (a.visibleTo ?? 1e9) < t || (b.visibleTo ?? 1e9) < t) continue;
         const pa = actorAt(a, t);
         const pb = actorAt(b, t);
         if (Math.abs(pa.s - pb.s) > 500) continue;
