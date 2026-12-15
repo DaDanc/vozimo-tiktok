@@ -12,8 +12,19 @@ const TARGETS = { audi: [2, 1, 3, 1, 2, 3], bmw: [4, 3, 5, 4, 5, 3] } as const;
 const out = Array.from({ length: N }, (_, i) => {
   const car = i % 2 ? 'bmw' : 'audi';
   const k = Math.floor(i / 2);
-  const id = `${car[0]}${String(k + 1).padStart(3, '0')}`;
-  const b = buildPrati(id, TARGETS[car][k % 6]!, car);
+  // a001/b001 su objavljeni sa starijom verzijom generatora – nova serija kreće od 002
+  const id = `${car[0]}${String(k + 2).padStart(3, '0')}`;
+  const want = TARGETS[car][k % 6]!;
+  let b;
+  for (const t of [want, want - 1, want + 1]) {
+    try {
+      b = buildPrati(id, t, car);
+      break;
+    } catch {
+      /* probaj susjedni broj grešaka */
+    }
+  }
+  if (!b) throw new Error(`${id}: ne mogu složiti vožnju`);
   return { id, car, mistakes: b.scenario.mistakes, steps: b.scenario.steps, answer: answerText(b.scenario) };
 });
 writeFileSync('data/prati.json', JSON.stringify(out, null, 1) + '\n');

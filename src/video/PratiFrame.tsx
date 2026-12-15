@@ -2,8 +2,8 @@
  * Crtanje jednog kadra formata „Prati bijeli auto“ – čisti React (bez Remotiona), da se može pregledati i bez rendera.
  * `t` = vrijeme u sekundama, `pop(start)` = 0→1 animacija pojavljivanja (Remotion spring ili jednostavna krivulja).
  */
-import { actorAt, blinkAt, lightAt } from './prati-motion';
-import type { Actor, Feature, PratiProps } from './prati-types';
+import { actorAt, blinkAt, frameToWorld, lightAt, worldAt } from './prati-motion';
+import type { Actor, Feature, Frame, PratiProps } from './prati-types';
 import { H, HERO_Y, LANE_W, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
 
 const C = { bg: '#0b1a2e', block: ['#13294a', '#173257', '#112440'], roof: '#1d3d66', walk: '#b9c3d0', curb: '#e2e8f0', road: '#2a313d', light: '#7dd3fc', dark: '#0f2a4a' };
@@ -31,11 +31,25 @@ const Logo: React.FC<{ y: number; logoFont: string }> = ({ y, logoFont }) => (
 
 export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logoFont?: string; pop: (start: number) => number }> = ({ p, t, font, logoFont, pop }) => {
   const hero = p.actors.find((a) => a.hero)!;
-  const cam = actorAt(hero, Math.min(t, p.endStart)).s;
-  const Y = (s: number) => HERO_Y - (s - cam);
-  const sTop = cam + HERO_Y / Z + 200; // najdalje što se vidi
-  const sBot = cam - (H - HERO_Y) / Z - 200;
-  const visible = (s0: number, s1 = s0) => s1 > sBot && s0 < sTop;
+  const tc = Math.min(t, p.endStart);
+  const hw = worldAt(hero, tc, p.frames);
+  // kamera prati smjer auta (izglađeno), auto je uvijek okrenut prema gore
+  let sx = 0;
+  let sy = 0;
+  for (let k = -4; k <= 4; k++) {
+    const h = worldAt(hero, Math.max(0, tc + k * 0.1), p.frames).heading * (Math.PI / 180);
+    sx += Math.sin(h);
+    sy += Math.cos(h);
+  }
+  const camAng = (Math.atan2(sx, sy) * 180) / Math.PI;
+  const near = (wx: number, wy: number, r = 2300) => Math.hypot(wx - hw.x, wy - hw.y) < r;
+  const fw = (f: Feature) => p.frames[f.frame ?? 0]!;
+  const fs = (f: Feature) => ('s' in f ? f.s : 's0' in f ? (f.s0 + f.s1) / 2 : 0);
+  const featNear = (f: Feature) => {
+    const [x, y] = frameToWorld(fw(f), ROAD_C, fs(f));
+    return near(x, y, f.type === 'parking' ? 3000 : 2300);
+  };
+  const roads = p.features.filter((f): f is Extract<Feature, { type: 'road' }> & { frame?: number } => f.type === 'road');
   const endT = t - p.endStart;
   const hookOn = p.audio.find((a) => a.key === 'hook');
   const glow = t < 3 ? 0.5 + 0.5 * Math.sin(t * 6) : 0;
@@ -90,54 +104,69 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
         </filter>
       </defs>
       <rect width={W} height={H} fill={C.bg} />
-      <g transform={`translate(${W / 2} ${HERO_Y}) scale(${Z}) translate(${-W / 2} ${-HERO_Y})`}>
-      <City cam={cam} Y={Y} sTop={sTop} sBot={sBot} />
-      {/* nogostupi i kolnik */}
-      <g transform={`translate(0 ${cam % 60})`}>
-        <rect x={ROAD_L - WALK_W} y={-H} width={WALK_W} height={3 * H} fill="url(#tiles)" />
-        <rect x={ROAD_R} y={-H} width={WALK_W} height={3 * H} fill="url(#tiles)" />
-      </g>
-      <rect x={ROAD_L} y={-H} width={ROAD_R - ROAD_L} height={3 * H} fill={C.road} />
-      <g transform={`translate(0 ${cam % 256})`}>
-        <rect x={ROAD_L} y={-H} width={ROAD_R - ROAD_L} height={3 * H} fill="url(#asphalt)" />
-      </g>
-      {/* tamniji tragovi kotača */}
-      {[ROAD_C + 38, ROAD_C + LANE_W - 38, ROAD_C - 38, ROAD_C - LANE_W + 38].map((x) => (
-        <rect key={x} x={x - 14} y={-H} width={28} height={3 * H} fill="#000" opacity={0.08} />
-      ))}
-      {p.features.filter((f) => f.type === 'busbay' && visible(f.s0, f.s1)).map((f, i) => {
-        const b = f as Extract<Feature, { type: 'busbay' }>;
-        const x2 = ROAD_R + 112;
-        return (
-          <polygon
-            key={`bay${i}`}
-            points={`${ROAD_R},${Y(b.s0)} ${x2},${Y(b.s0 + 90)} ${x2},${Y(b.s1 - 90)} ${ROAD_R},${Y(b.s1)}`}
-            fill={C.road}
-          />
-        );
-      })}
-      <rect x={ROAD_L} y={-H} width={10} height={3 * H} fill="#000" opacity={0.25} />
-      <rect x={ROAD_R - 10} y={-H} width={10} height={3 * H} fill="#000" opacity={0.25} />
-      <line x1={ROAD_L - 5} y1={-H} x2={ROAD_L - 5} y2={2 * H} stroke={C.curb} strokeWidth={10} />
-      <line x1={ROAD_R + 5} y1={-H} x2={ROAD_R + 5} y2={2 * H} stroke={C.curb} strokeWidth={10} />
-      <line x1={ROAD_L + 18} y1={-H} x2={ROAD_L + 18} y2={2 * H} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
-      <line x1={ROAD_R - 18} y1={-H} x2={ROAD_R - 18} y2={2 * H} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
-      {/* središnja isprekidana crta (pomiče se s kamerom) */}
-      <line x1={ROAD_C} y1={-H} x2={ROAD_C} y2={2 * H} stroke="#f8fafc" strokeWidth={9} strokeDasharray="70 55" strokeDashoffset={-((cam % 125) + 125) % 125} />
-      {p.features.map((f, i) => (
-        <FeatureEl key={i} f={f} t={t} Y={Y} visible={visible} font={font} />
-      ))}
-      {p.actors
-        .filter((a) => !a.hero)
-        .sort((a, b) => (a.kind === 'pjesak' ? -1 : 0) - (b.kind === 'pjesak' ? -1 : 0))
-        .map((a) => (
-          <ActorEl key={a.id} a={a} t={t} Y={Y} />
+      <g transform={`translate(${W / 2} ${HERO_Y}) scale(${Z}) rotate(${-camAng}) translate(${-hw.x} ${hw.y})`}>
+        <rect x={hw.x - 3000} y={-hw.y - 3000} width={6000} height={6000} fill="#24452f" />
+        <City p={p} hx={hw.x} hy={hw.y} />
+        {/* nogostupi */}
+        {roads.map((r, i) => (
+          <InFrame key={`w${i}`} f={fw(r)}>
+            <rect x={ROAD_L - WALK_W} y={-r.s1} width={WALK_W * 2 + ROAD_R - ROAD_L} height={r.s1 - r.s0} fill="url(#tiles)" />
+          </InFrame>
         ))}
-      {glow > 0 && (() => {
-        const h = actorAt(hero, t);
-        return <ellipse cx={h.x} cy={Y(h.s)} rx={70} ry={110} fill="none" stroke="#fde047" strokeWidth={6} opacity={0.35 + 0.5 * glow} />;
-      })()}
-      <ActorEl a={hero} t={t} Y={Y} />
+        {p.features.filter((f) => f.type === 'roundabout').map((f, i) => (
+          <InFrame key={`rw${i}`} f={fw(f)}>
+            <circle cx={ROAD_C} cy={-fs(f)} r={(f as { r: number }).r + 115} fill="url(#tiles)" />
+          </InFrame>
+        ))}
+        {/* kolnici */}
+        {roads.map((r, i) => (
+          <InFrame key={`r${i}`} f={fw(r)}>
+            <RoadBody s0={r.s0} s1={r.s1} />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => f.type === 'busbay' && featNear(f)).map((f, i) => {
+          const b = f as Extract<Feature, { type: 'busbay' }>;
+          const x2 = ROAD_R + 112;
+          return (
+            <InFrame key={`bay${i}`} f={fw(f)}>
+              <polygon points={`${ROAD_R},${-b.s0} ${x2},${-(b.s0 + 90)} ${x2},${-(b.s1 - 90)} ${ROAD_R},${-b.s1}`} fill={C.road} />
+            </InFrame>
+          );
+        })}
+        {p.features.filter((f) => f.type === 'junction').map((f, i) => (
+          <InFrame key={`j${i}`} f={fw(f)}>
+            <rect x={ROAD_L - 10} y={-fs(f) - 152} width={ROAD_R - ROAD_L + 20} height={304} fill={C.road} />
+            <rect x={ROAD_L - 10} y={-fs(f) - 152} width={ROAD_R - ROAD_L + 20} height={304} fill="url(#asphalt)" />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => f.type === 'roundabout').map((f, i) => (
+          <InFrame key={`rb${i}`} f={fw(f)}>
+            <Roundabout cy={-fs(f)} r={(f as { r: number }).r} />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => f.type === 'parking' && featNear(f)).map((f, i) => (
+          <InFrame key={`pk${i}`} f={fw(f)}>
+            <Parking f={f as Extract<Feature, { type: 'parking' }>} />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => !['road', 'junction', 'roundabout', 'parking', 'busbay'].includes(f.type) && featNear(f)).map((f, i) => (
+          <InFrame key={`f${i}`} f={fw(f)}>
+            <FeatureEl f={f} t={t} Y={(v) => -v} visible={() => true} font={font} />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => f.type === 'busbay' && featNear(f)).map((f, i) => (
+          <InFrame key={`bs${i}`} f={fw(f)}>
+            <FeatureEl f={f} t={t} Y={(v) => -v} visible={() => true} font={font} />
+          </InFrame>
+        ))}
+        {p.actors
+          .filter((a) => !a.hero)
+          .sort((a, b) => (a.kind === 'pjesak' ? -1 : 0) - (b.kind === 'pjesak' ? -1 : 0))
+          .map((a) => (
+            <ActorEl key={a.id} a={a} t={t} frames={p.frames} near={near} />
+          ))}
+        {glow > 0 && <ellipse cx={hw.x} cy={-hw.y} rx={70} ry={110} transform={`rotate(${hw.heading} ${hw.x} ${-hw.y})`} fill="none" stroke="#fde047" strokeWidth={6} opacity={0.35 + 0.5 * glow} />}
+        <ActorEl a={hero} t={t} frames={p.frames} near={near} />
       </g>
       {/* naslov */}
       <rect width={W} height={600} fill="url(#top)" />
@@ -157,38 +186,149 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
   );
 };
 
-const City: React.FC<{ cam: number; Y: (s: number) => number; sTop: number; sBot: number }> = ({ Y, sTop, sBot }) => {
-  const els: React.ReactNode[] = [];
+/** Lokalne koordinate okvira (x, -s) → svijet. */
+const InFrame: React.FC<{ f: Frame; children: React.ReactNode }> = ({ f, children }) => (
+  <g transform={`translate(${f.ox} ${-f.oy}) rotate(${f.a}) translate(${-ROAD_C} ${f.s0})`}>{children}</g>
+);
+
+/** Kolnik dijela ceste [s0, s1]: asfalt, tragovi kotača, rubnjaci, rubne i središnja crta. */
+const RoadBody: React.FC<{ s0: number; s1: number }> = ({ s0, s1 }) => {
+  const y = -s1;
+  const hh = s1 - s0;
+  return (
+    <g>
+      <rect x={ROAD_L} y={y} width={ROAD_R - ROAD_L} height={hh} fill={C.road} />
+      <rect x={ROAD_L} y={y} width={ROAD_R - ROAD_L} height={hh} fill="url(#asphalt)" />
+      {[ROAD_C + 38, ROAD_C + LANE_W - 38, ROAD_C - 38, ROAD_C - LANE_W + 38].map((x) => (
+        <rect key={x} x={x - 14} y={y} width={28} height={hh} fill="#000" opacity={0.08} />
+      ))}
+      <rect x={ROAD_L} y={y} width={10} height={hh} fill="#000" opacity={0.25} />
+      <rect x={ROAD_R - 10} y={y} width={10} height={hh} fill="#000" opacity={0.25} />
+      <line x1={ROAD_L - 5} y1={y} x2={ROAD_L - 5} y2={-s0} stroke={C.curb} strokeWidth={10} />
+      <line x1={ROAD_R + 5} y1={y} x2={ROAD_R + 5} y2={-s0} stroke={C.curb} strokeWidth={10} />
+      <line x1={ROAD_L + 18} y1={y} x2={ROAD_L + 18} y2={-s0} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
+      <line x1={ROAD_R - 18} y1={y} x2={ROAD_R - 18} y2={-s0} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
+      <line x1={ROAD_C} y1={-s0} x2={ROAD_C} y2={y} stroke="#f8fafc" strokeWidth={9} strokeDasharray="70 55" />
+    </g>
+  );
+};
+
+const Roundabout: React.FC<{ cy: number; r: number }> = ({ cy, r }) => (
+  <g>
+    <circle cx={ROAD_C} cy={cy} r={r} fill={C.road} />
+    <circle cx={ROAD_C} cy={cy} r={r} fill="url(#asphalt)" />
+    <circle cx={ROAD_C} cy={cy} r={r - 18} fill="none" stroke="#e5e7eb" strokeWidth={5} opacity={0.7} />
+    <circle cx={ROAD_C} cy={cy} r={158} fill="#e2e8f0" />
+    <circle cx={ROAD_C} cy={cy} r={148} fill="#2f6b40" />
+    <circle cx={ROAD_C} cy={cy} r={110} fill="url(#tree)" opacity={0.85} />
+    <circle cx={ROAD_C - 40} cy={cy - 30} r={34} fill="url(#tree)" />
+    <circle cx={ROAD_C + 45} cy={cy + 25} r={40} fill="url(#tree)" />
+  </g>
+);
+
+/** Parkiralište: asfalt, crte mjesta, mjesto za osobe s invaliditetom (plavo). */
+const Parking: React.FC<{ f: Extract<Feature, { type: 'parking' }> }> = ({ f }) => {
+  const D = 235;
+  return (
+    <g>
+      <rect x={f.x0 - 12} y={-f.s1 - 12} width={f.x1 - f.x0 + 24} height={f.s1 - f.s0 + 12} fill={C.curb} />
+      <rect x={f.x0} y={-f.s1} width={f.x1 - f.x0} height={f.s1 - f.s0} fill={C.road} />
+      <rect x={f.x0} y={-f.s1} width={f.x1 - f.x0} height={f.s1 - f.s0} fill="url(#asphalt)" />
+      {f.spaces.map((sp, i) => {
+        const x0 = sp.side === 1 ? ROAD_R : ROAD_L - D;
+        const y0 = -(sp.s + 62.5);
+        return (
+          <g key={i}>
+            {sp.invalid && (
+              <>
+                <rect x={x0} y={y0} width={D} height={125} fill="#1d4ed8" opacity={0.85} />
+                <g transform={`translate(${x0 + D / 2}, ${y0 + 62}) rotate(${sp.side * 90})`} fill="#fff" stroke="#fff">
+                  <circle cx={-4} cy={-26} r={8} stroke="none" />
+                  <path d="M-4,-14 L-4,10 L14,10 L22,30" fill="none" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M-4,-2 L12,-2" fill="none" strokeWidth={7} strokeLinecap="round" />
+                  <path d="M-14,4 A22,22 0 1,0 18,24" fill="none" strokeWidth={6} />
+                </g>
+              </>
+            )}
+            <line x1={x0} y1={y0} x2={x0 + D} y2={y0} stroke="#f8fafc" strokeWidth={6} />
+            <line x1={x0} y1={y0 + 125} x2={x0 + D} y2={y0 + 125} stroke="#f8fafc" strokeWidth={6} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Zgrade i drveće na mreži u svijetu, samo gdje nema ceste, kružnog toka ni parkirališta. */
+const City: React.FC<{ p: PratiProps; hx: number; hy: number }> = ({ p, hx, hy }) => {
+  const rects: [number, number, number, number][] = [];
+  const circles: [number, number, number][] = [];
+  for (const f of p.features) {
+    const fr = p.frames[f.frame ?? 0]!;
+    const box = (x0: number, x1: number, s0: number, s1: number) => {
+      const pts = [frameToWorld(fr, x0, s0), frameToWorld(fr, x1, s0), frameToWorld(fr, x0, s1), frameToWorld(fr, x1, s1)];
+      rects.push([Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))]);
+    };
+    if (f.type === 'road') box(ROAD_L - WALK_W - 30, ROAD_R + WALK_W + 30, f.s0, f.s1);
+    if (f.type === 'busbay') box(ROAD_R, ROAD_R + 150, f.s0, f.s1);
+    if (f.type === 'parking') box(f.x0 - 40, f.x1 + 40, f.s0 - 40, f.s1 + 40);
+    if (f.type === 'roundabout') {
+      const [x, y] = frameToWorld(fr, ROAD_C, f.s);
+      circles.push([x, y, f.r + 160]);
+    }
+  }
   const step = 380;
-  for (let k = Math.floor(sBot / step); k * step < sTop; k++) {
-    for (const side of [0, 1]) {
-      const r = hash(k * 2 + side);
-      const r2 = hash(k * 7 + side * 3 + 1);
-      // travnjak uz nogostup
-      const gx0 = side ? ROAD_R + WALK_W : -300;
-      const gx1 = side ? W + 300 : ROAD_L - WALK_W;
-      els.push(<rect key={`g${k}${side}`} x={gx0} y={Y((k + 1) * step)} width={gx1 - gx0} height={step + 1} fill="#24452f" />);
-      const x0 = side ? ROAD_R + WALK_W + 46 : -300;
-      const x1 = side ? W + 300 : ROAD_L - WALK_W - 46;
-      const y1 = Y(k * step + 40);
-      const y0 = Y((k + 1) * step - 20);
-      // sjena zgrade, zgrada, krov s detaljima
-      els.push(<rect key={`s${k}${side}`} x={x0 + (side ? -16 : 16)} y={y0 + 22} width={x1 - x0} height={y1 - y0} fill="#000" opacity={0.35} filter="url(#blur8)" />);
-      els.push(<rect key={`b${k}${side}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill={C.block[Math.floor(r * 3)]} />);
-      els.push(<rect key={`r${k}${side}`} x={x0 + 14} y={y0 + 14} width={x1 - x0 - 28} height={y1 - y0 - 28} rx={4} fill="url(#roof)" />);
-      for (let u = 0; u < 3; u++) {
-        const ux = side ? x0 + 50 + u * 70 : x1 - 80 - u * 70;
-        els.push(<rect key={`ac${k}${side}${u}`} x={ux} y={y0 + 50 + r2 * 120 + u * 30} width={44} height={34} rx={4} fill="#94a3b8" stroke="#475569" strokeWidth={3} />);
+  const els: React.ReactNode[] = [];
+  const i0 = Math.floor((hx - 1900) / step);
+  const j0 = Math.floor((hy - 1900) / step);
+  for (let i = i0; i < i0 + 11; i++)
+    for (let j = j0; j < j0 + 11; j++) {
+      const x0 = i * step + 30;
+      const y0 = j * step + 30;
+      const x1 = x0 + step - 60;
+      const y1 = y0 + step - 60;
+      const hit =
+        rects.some(([a, b, c, d]) => x1 > a && x0 < c && y1 > b && y0 < d) ||
+        circles.some(([cx, cy, r]) => Math.hypot(Math.max(x0, Math.min(cx, x1)) - cx, Math.max(y0, Math.min(cy, y1)) - cy) < r);
+      const r = hash(i * 7919 + j * 104729);
+      if (hit) {
+        // uz cestu ostaje travnjak – možda drvo
+        continue;
       }
-      // drveće
-      for (const off of [90, 260]) {
-        if (hash(k * 13 + side * 5 + off) < 0.3) continue;
-        const tx = side ? ROAD_R + WALK_W + 22 : ROAD_L - WALK_W - 22;
-        const ty = Y(k * step + off);
-        els.push(<circle key={`ts${k}${side}${off}`} cx={tx + 10} cy={ty + 12} r={40} fill="#000" opacity={0.35} filter="url(#blur8)" />);
-        els.push(<circle key={`t${k}${side}${off}`} cx={tx} cy={ty} r={38} fill="url(#tree)" />);
+      const sy0 = -y1;
+      els.push(<rect key={`s${i},${j}`} x={x0 + 16} y={sy0 + 22} width={x1 - x0} height={y1 - y0} fill="#000" opacity={0.35} filter="url(#blur8)" />);
+      els.push(<rect key={`b${i},${j}`} x={x0} y={sy0} width={x1 - x0} height={y1 - y0} rx={6} fill={C.block[Math.floor(r * 3)]} />);
+      els.push(<rect key={`r${i},${j}`} x={x0 + 14} y={sy0 + 14} width={x1 - x0 - 28} height={y1 - y0 - 28} rx={4} fill="url(#roof)" />);
+      for (let u = 0; u < 2; u++)
+        els.push(<rect key={`ac${i},${j},${u}`} x={x0 + 50 + u * 90} y={sy0 + 50 + hash(i + j * 3 + u) * 150} width={44} height={34} rx={4} fill="#94a3b8" stroke="#475569" strokeWidth={3} />);
+      if (r > 0.55) {
+        const tx = x0 - 15;
+        const ty = sy0 + 60 + r * 200;
+        els.push(<circle key={`ts${i},${j}`} cx={tx + 10} cy={ty + 12} r={40} fill="#000" opacity={0.35} filter="url(#blur8)" />);
+        els.push(<circle key={`t${i},${j}`} cx={tx} cy={ty} r={36} fill="url(#tree)" />);
       }
     }
+  // drveće uz ceste (na travi između ceste i zgrada)
+  for (const f of p.features) {
+    if (f.type !== 'road') continue;
+    const fr = p.frames[f.frame ?? 0]!;
+    for (let sv = Math.ceil(f.s0 / 260) * 260; sv < f.s1; sv += 260)
+      for (const side of [-1, 1]) {
+        if (hash(sv * 0.37 + side * 11 + (f.frame ?? 0) * 3.1) < 0.45) continue;
+        const [x, y] = frameToWorld(fr, ROAD_C + side * (ROAD_R - ROAD_C + WALK_W + 26), sv);
+        if (Math.hypot(x - hx, y - hy) > 2000) continue;
+        if (rects.some(([a, b, c, d]) => x > a + 1 && x < c - 1 && y > b + 1 && y < d - 1 && !(c - a > 400 && d - b > 400 && false))) {
+          // na drugoj cesti – preskoči
+          const onOther = p.features.some((g) => g !== f && g.type === 'road' && (() => {
+            const gf = p.frames[g.frame ?? 0]!;
+            const pts = [frameToWorld(gf, ROAD_L - WALK_W, g.s0), frameToWorld(gf, ROAD_R + WALK_W, g.s1)];
+            return x > Math.min(pts[0]![0], pts[1]![0]) && x < Math.max(pts[0]![0], pts[1]![0]) && y > Math.min(pts[0]![1], pts[1]![1]) && y < Math.max(pts[0]![1], pts[1]![1]);
+          })());
+          if (onOther) continue;
+        }
+        els.push(<circle key={`rt${f.frame}${sv}${side}`} cx={x + 10} cy={-y + 12} r={40} fill="#000" opacity={0.35} filter="url(#blur8)" />);
+        els.push(<circle key={`rtt${f.frame}${sv}${side}`} cx={x} cy={-y} r={36} fill="url(#tree)" />);
+      }
   }
   return <g>{els}</g>;
 };
@@ -207,7 +347,7 @@ const FeatureEl: React.FC<{ f: Feature; t: number; Y: (s: number) => number; vis
   }
   if (f.type === 'stopline') {
     if (!visible(f.s)) return null;
-    return <rect x={ROAD_C + 6} y={Y(f.s) - 7} width={LANE_W - 12} height={14} fill="#f8fafc" />;
+    return <line x1={ROAD_C + 6} y1={Y(f.s)} x2={ROAD_R - 6} y2={Y(f.s)} stroke="#f8fafc" strokeWidth={f.dashed ? 12 : 16} strokeDasharray={f.dashed ? '24 16' : undefined} />;
   }
   if (f.type === 'light') {
     if (!visible(f.s - 100, f.s + 100)) return null;
@@ -239,6 +379,26 @@ const FeatureEl: React.FC<{ f: Feature; t: number; Y: (s: number) => number; vis
       </g>
     );
   }
+  if (f.type === 'sign') {
+    const x = ROAD_R + 62;
+    const y = Y(f.s);
+    if (f.code === 'B02')
+      return (
+        <g transform={`translate(${x}, ${y})`} filter="url(#sh)">
+          <polygon points="-14,-34 14,-34 34,-14 34,14 14,34 -14,34 -34,14 -34,-14" fill="#dc2626" stroke="#fff" strokeWidth={4} />
+          <text y={9} fontSize={22} fontWeight={800} fill="#fff" textAnchor="middle">
+            STOP
+          </text>
+        </g>
+      );
+    if (f.code === 'B01')
+      return (
+        <g transform={`translate(${x}, ${y})`} filter="url(#sh)">
+          <polygon points="-36,-26 36,-26 0,34" fill="#fff" stroke="#dc2626" strokeWidth={8} strokeLinejoin="round" />
+        </g>
+      );
+    return <Sign x={x} y={y} kind="ped" />;
+  }
   if (f.type === 'busbay') {
     if (!visible(f.s0, f.s1)) return null;
     return <Sign x={ROAD_R + 142} y={Y(f.s1) + 70} kind="bus" />;
@@ -264,16 +424,17 @@ const Sign: React.FC<{ x: number; y: number; kind: 'ped' | 'bus' }> = ({ x, y, k
   </g>
 );
 
-const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ a, t, Y }) => {
+const ActorEl: React.FC<{ a: Actor; t: number; frames: Frame[]; near: (x: number, y: number, r?: number) => boolean }> = ({ a, t, frames, near }) => {
   if ((a.visibleFrom !== undefined && t < a.visibleFrom) || (a.visibleTo !== undefined && t > a.visibleTo)) return null;
   const st = actorAt(a, t);
-  const y = Y(st.s);
-  if (y < -400 || y > H + 400) return null;
+  const w = worldAt(a, t, frames);
+  if (!near(w.x, w.y, 1900)) return null;
+  const reversing = !!a.rev?.some(([p, q]) => t >= p && t < q) && Math.abs(st.v) > 1;
   const { len: L, wid: Wd } = a;
   if (a.kind === 'pjesak') {
     const phase = Math.sin(t * 10) * (st.v !== 0 || actorAt(a, t + 0.05).x !== st.x ? 6 : 0);
     return (
-      <g transform={`translate(${st.x}, ${y}) rotate(${st.heading})`} filter="url(#sh)">
+      <g transform={`translate(${w.x}, ${-w.y}) rotate(${w.heading})`} filter="url(#sh)">
         <ellipse cx={-9} cy={phase} rx={6} ry={9} fill="#1f2937" />
         <ellipse cx={9} cy={-phase} rx={6} ry={9} fill="#1f2937" />
         <ellipse rx={Wd / 2} ry={12} fill={a.color} />
@@ -284,7 +445,7 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
   if (a.kind === 'bicikl') {
     const pedal = Math.sin(t * 12) * 5;
     return (
-      <g transform={`translate(${st.x}, ${y}) rotate(${st.heading})`}>
+      <g transform={`translate(${w.x}, ${-w.y}) rotate(${w.heading})`}>
         <ellipse cx={4} cy={8} rx={16} ry={34} fill="#000" opacity={0.3} filter="url(#blur8)" />
         <rect x={-3} y={-L / 2} width={6} height={L} rx={3} fill="#111827" />
         <rect x={-14} y={-L / 2 + 12} width={28} height={4} rx={2} fill="#374151" />
@@ -311,7 +472,7 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
   ];
   const lit = corners.filter(([cx]) => (blink === 'both' ? true : blink === 'left' ? cx < 0 : cx > 0));
   return (
-    <g transform={`translate(${st.x}, ${y}) rotate(${st.heading})`}>
+    <g transform={`translate(${w.x}, ${-w.y}) rotate(${w.heading})`}>
       <rect x={-Wd / 2 + 6} y={-L / 2 + 14} width={Wd} height={L} rx={22} fill="#000" opacity={0.45} filter="url(#blur8)" />
       <rect x={-Wd / 2} y={-L / 2} width={Wd} height={L} rx={isBus ? 12 : isVan ? 12 : 22} fill={a.color} stroke="#0f172a" strokeWidth={2.5} />
       <rect x={-Wd / 2} y={-L / 2} width={Wd} height={L} rx={isBus ? 12 : isVan ? 12 : 22} fill="url(#carShade)" />
@@ -358,7 +519,8 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
       {/* prednja i stražnja svjetla */}
       <rect x={-Wd / 2 + 6} y={-L / 2 + 2} width={16} height={6} rx={3} fill="#fef9c3" />
       <rect x={Wd / 2 - 22} y={-L / 2 + 2} width={16} height={6} rx={3} fill="#fef9c3" />
-      <rect x={-Wd / 2 + 6} y={L / 2 - 8} width={16} height={6} rx={3} fill={braking ? '#ff1f1f' : '#7f1d1d'} />
+      {reversing && <circle cx={0} cy={L / 2 + 6} r={26} fill="#fff" opacity={0.3} />}
+      <rect x={-Wd / 2 + 6} y={L / 2 - 8} width={16} height={6} rx={3} fill={reversing ? '#ffffff' : braking ? '#ff1f1f' : '#7f1d1d'} />
       <rect x={Wd / 2 - 22} y={L / 2 - 8} width={16} height={6} rx={3} fill={braking ? '#ff1f1f' : '#7f1d1d'} />
       {braking && (
         <>

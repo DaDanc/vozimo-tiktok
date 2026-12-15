@@ -2,7 +2,7 @@
  * Kretanje u formatu „Prati bijeli auto“ – dijele ga Node skripta (izgradnja, provjere) i Remotion (crtanje).
  * Bez importa s ekstenzijama da radi i u webpacku.
  */
-import type { Actor, Feature, Key } from './prati-types';
+import type { Actor, Feature, Frame, Key, Pt } from './prati-types';
 
 const smooth = (u: number) => u * u * (3 - 2 * u);
 
@@ -71,6 +71,87 @@ export function bodyCircles(a: Actor, t: number): { s: number; x: number; r: num
   for (let i = 0; i < n; i++) {
     const k = -a.len / 2 + r + ((a.len - 2 * r) * i) / (n - 1);
     out.push({ s: s + hs * k, x: x + hx * k, r });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- svijet (okviri, putanje)
+
+const RC = 540; // ROAD_C (bez importa vrijednosti radi kružnih ovisnosti)
+const cumCache = new WeakMap<Pt[], number[]>();
+export function trackCum(track: Pt[]): number[] {
+  let c = cumCache.get(track);
+  if (!c) {
+    c = [0];
+    for (let i = 1; i < track.length; i++) c.push(c[i - 1]! + Math.hypot(track[i]![0] - track[i - 1]![0], track[i]![1] - track[i - 1]![1]));
+    cumCache.set(track, c);
+  }
+  return c;
+}
+
+/** Točka i smjer (stupnjevi od sjevera, u smjeru kazaljke) na putanji za duljinu s; izvan putanje se produžuje ravno. */
+export function trackAt(track: Pt[], s: number): { x: number; y: number; ang: number } {
+  const c = trackCum(track);
+  const n = track.length;
+  let i = 1;
+  if (s <= 0) i = 1;
+  else if (s >= c[n - 1]!) i = n - 1;
+  else while (i < n - 1 && c[i]! < s) i++;
+  const a = track[i - 1]!;
+  const b = track[i]!;
+  const seg = c[i]! - c[i - 1]! || 1;
+  const f = (s - c[i - 1]!) / seg;
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI };
+}
+
+/** Glatki smjer putanje (za kameru). */
+export function trackAngle(track: Pt[], s: number): number {
+  const p = trackAt(track, s - 90);
+  const q = trackAt(track, s + 90);
+  return (Math.atan2(q.x - p.x, q.y - p.y) * 180) / Math.PI;
+}
+
+export function frameToWorld(f: Frame, x: number, s: number): Pt {
+  const r = (f.a * Math.PI) / 180;
+  const d = s - f.s0;
+  const u = x - RC;
+  return [f.ox + d * Math.sin(r) + u * Math.cos(r), f.oy + d * Math.cos(r) - u * Math.sin(r)];
+}
+
+/** Položaj glumca u svijetu i smjer (stupnjevi od sjevera). */
+export function worldAt(a: Actor, t: number, frames: Frame[]): { x: number; y: number; heading: number; v: number } {
+  const st = actorAt(a, t);
+  let heading: number;
+  let x: number;
+  let y: number;
+  if (a.track) {
+    const p = trackAt(a.track, st.s);
+    const r = (p.ang * Math.PI) / 180;
+    const u = st.x - RC;
+    x = p.x + u * Math.cos(r);
+    y = p.y - u * Math.sin(r);
+    heading = p.ang + (a.kind === 'pjesak' ? a.heading : st.heading);
+  } else {
+    const f = frames[a.frame ?? 0]!;
+    [x, y] = frameToWorld(f, st.x, st.s);
+    heading = f.a + st.heading;
+  }
+  if (a.rev?.some(([p, q]) => t >= p && t < q)) heading += 180;
+  return { x, y, heading, v: st.v };
+}
+
+/** Krugovi tijela u svijetu (provjera sudara). */
+export function worldCircles(a: Actor, t: number, frames: Frame[]): { x: number; y: number; r: number }[] {
+  const w = worldAt(a, t, frames);
+  if (a.kind === 'pjesak') return [{ x: w.x, y: w.y, r: a.wid / 2 }];
+  const r = a.wid / 2;
+  const n = Math.max(2, Math.ceil(a.len / a.wid) + 1);
+  const hx = Math.sin((w.heading * Math.PI) / 180);
+  const hy = Math.cos((w.heading * Math.PI) / 180);
+  const out: { x: number; y: number; r: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const k = -a.len / 2 + r + ((a.len - 2 * r) * i) / (n - 1);
+    out.push({ x: w.x + hx * k, y: w.y + hy * k, r });
   }
   return out;
 }

@@ -18,6 +18,21 @@ export interface Blink {
   side: 'left' | 'right' | 'both';
 }
 
+export type Pt = [number, number];
+
+/**
+ * Okvir ceste: lokalne koordinate (x = vodoravno kao u kadru, središte ceste ROAD_C; s = uz cestu) → svijet.
+ * Svijet: (wx, wy), wy prema gore; `a` = smjer ceste u stupnjevima (0 = sjever, 90 = istok), `s0` = s u ishodištu.
+ */
+export interface Frame {
+  ox: number;
+  oy: number;
+  a: number;
+  s0: number;
+  /** parkiralište (ne crta se kao cesta) */
+  lot?: boolean;
+}
+
 export interface Actor {
   id: string;
   kind: 'auto' | 'bus' | 'kombi' | 'pjesak' | 'bicikl' | 'hitna' | 'djeca';
@@ -32,22 +47,39 @@ export interface Actor {
   hero?: boolean;
   /** izgled glavnog auta */
   model?: 'audi' | 'bmw';
+  /** okvir u kojem vrijede ključevi (zadano 0); ili `track` – putanja u svijetu po kojoj ide `s` (skretanja) */
+  frame?: number;
+  track?: Pt[];
+  /** intervali vožnje unatrag (auto okrenut suprotno od smjera putanje) */
+  rev?: [number, number][];
   /** od kada se crta (npr. putnik koji izlazi iz auta) */
   visibleFrom?: number;
   /** do kada postoji (npr. hitna koja ode naprijed) */
   visibleTo?: number;
 }
 
-export type Feature =
+type FeatureBase =
   | { type: 'crosswalk'; s: number; sign: boolean }
-  | { type: 'stopline'; s: number }
+  | { type: 'stopline'; s: number; dashed?: boolean }
   | { type: 'light'; s: number; changes: { t: number; color: 'red' | 'yellow' | 'green' | 'redyellow' }[] }
   /** autobusno stajalište obilježeno na kolniku (desna traka) */
   | { type: 'busstop'; s0: number; s1: number }
   /** ugibalište (stajalište izvan kolnika, u nogostupu) */
   | { type: 'busbay'; s0: number; s1: number }
   /** isprekidana → puna središnja crta na dijelu [s0, s1] */
-  | { type: 'solid'; s0: number; s1: number };
+  | { type: 'solid'; s0: number; s1: number }
+  /** dio ceste (dvije trake, nogostupi) */
+  | { type: 'road'; s0: number; s1: number }
+  /** raskrižje: asfalt preko križanja, središte na s */
+  | { type: 'junction'; s: number }
+  /** prometni znak na desnoj strani ceste */
+  | { type: 'sign'; s: number; code: 'B01' | 'B02' | 'C02' | 'kruzni' }
+  /** kružni tok sa središtem na s (polumjer kolnika) */
+  | { type: 'roundabout'; s: number; r: number }
+  /** parkiralište: pravokutnik [s0, s1] × [x0, x1] s mjestima okomito na prolaz */
+  | { type: 'parking'; s0: number; s1: number; x0: number; x1: number; spaces: { s: number; side: 1 | -1; invalid?: boolean }[] };
+
+export type Feature = FeatureBase & { frame?: number };
 
 export interface PratiWord {
   text: string;
@@ -74,6 +106,7 @@ export interface PratiData {
   endStart: number;
   actors: Actor[];
   features: Feature[];
+  frames: Frame[];
   /** ukupna duljina ceste (s) koju treba nacrtati */
   roadEnd: number;
   audio: PratiAudio[];
