@@ -11,6 +11,8 @@ export interface Config {
   termini: string[];
   odstupanje_minuta: number;
   svaki_n_ti_znak: number;
+  /** redoslijed težina scenarija koji se vrti u krug (npr. 1,2,3,4 · 5,1,2,3 · 4,3,2,1); prazno = od lakših prema težima */
+  redoslijed_tezina?: number[];
   upozori_kad_ostane: number;
   oznaci_kao_ai: boolean;
   opisi_raskrizje: string[];
@@ -28,12 +30,16 @@ export interface Item {
   id: string;
   format: Format;
   topic: string;
+  /** težina scenarija 1–5 (samo raskrižja) */
+  difficulty?: number;
 }
 
 export interface UsedEntry {
   id: string;
   format: Format;
   topic: string;
+  /** korak u redoslijedu težina (redoslijed_tezina) za koji je video odabran */
+  tezina?: number;
   /** planirani termin "YYYY-MM-DD HH:MM" (prije nasumičnog odstupanja) */
   termin: string;
   /** stvarno vrijeme objave (ISO, UTC) */
@@ -52,13 +58,15 @@ export interface Used {
 
 /** Red čekanja: odobreni scenariji (redom od lakših prema težima) i odobrena pitanja o znakovima. */
 export function queue(
-  scenarios: { id: string; topic: string }[],
+  scenarios: { id: string; topic: string; difficulty?: number }[],
   signs: { id: string; code: string }[],
   approved: string[],
 ): { raskrizja: Item[]; znakovi: Item[] } {
   const ok = new Set(approved);
   return {
-    raskrizja: scenarios.filter((s) => ok.has(s.id)).map((s) => ({ id: s.id, format: 'raskrizje', topic: s.topic })),
+    raskrizja: scenarios
+      .filter((s) => ok.has(s.id))
+      .map((s) => ({ id: s.id, format: 'raskrizje', topic: s.topic, difficulty: s.difficulty })),
     znakovi: signs.filter((s) => ok.has(s.id)).map((s) => ({ id: s.id, format: 'znak', topic: 'znak' })),
   };
 }
@@ -71,19 +79,43 @@ export function remaining(q: { raskrizja: Item[]; znakovi: Item[] }, used: Used)
 }
 
 /**
- * Sljedeći video. Svaki `n`-ti (po redu objave) je znak, ako ima neobjavljenih odobrenih znakova.
- * Ista tema nikad dvaput zaredom; `exclude` = ID-jevi koji su u ovom runu već propali.
+ * Koja je težina na redu: korak u `order` = broj dosadašnjih objava odabranih po redoslijedu težina.
+ * Vraća null ako redoslijed nije zadan.
  */
-export function pickNext(q: { raskrizja: Item[]; znakovi: Item[] }, used: Used, n: number, exclude: string[] = []): Item | null {
+export function nextDifficulty(used: Used, order: number[] = []): number | null {
+  if (!order.length) return null;
+  const k = used.objavljeno.filter((e) => e.tezina != null).length;
+  return order[k % order.length]!;
+}
+
+/**
+ * Sljedeći video. Svaki `n`-ti (po redu objave) je znak, ako ima neobjavljenih odobrenih znakova (n = 0 → bez znakova
+ * po rasporedu). Ako je zadan `order` (redoslijed težina), bira se raskrižje tražene težine; kad te težine ponestane,
+ * najbliža (pri jednakoj udaljenosti lakša). Ista tema nikad dvaput zaredom; `exclude` = ID-jevi koji su u ovom runu
+ * već propali.
+ */
+export function pickNext(
+  q: { raskrizja: Item[]; znakovi: Item[] },
+  used: Used,
+  n: number,
+  exclude: string[] = [],
+  order: number[] = [],
+): Item | null {
   const u = usedIds(used);
   for (const x of exclude) u.add(x);
   const last = used.objavljeno.at(-1)?.topic;
   const signTurn = n > 0 && (used.objavljeno.length + 1) % n === 0;
   const free = (list: Item[]) => list.filter((i) => !u.has(i.id) && i.topic !== last);
   const signs = free(q.znakovi);
-  const inter = free(q.raskrizja);
+  let inter = free(q.raskrizja);
   if (signTurn && signs.length) return signs[0]!;
-  return inter[0] ?? signs[0] ?? null;
+  const want = nextDifficulty(used, order);
+  if (want != null && inter.length) {
+    const dist = (i: Item) => Math.abs((i.difficulty ?? want) - want) * 2 + ((i.difficulty ?? want) > want ? 1 : 0);
+    const best = Math.min(...inter.map(dist));
+    inter = inter.filter((i) => dist(i) === best);
+  }
+  return inter[0] ?? (n > 0 ? signs[0] : undefined) ?? null;
 }
 
 // ---------------------------------------------------------------- vrijeme (vremenska zona)
