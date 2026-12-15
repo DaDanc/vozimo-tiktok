@@ -393,7 +393,7 @@ export const HOOK_SPOKEN = [
   'Prati bijeli auto i broji greške. Oprez, neke stvari samo izgledaju kao greška.',
   'Koliko grešaka napravi bijeli auto? Gledaj pažljivo, i žmigavce.',
 ];
-export const CTA_SPOKEN = ['Koliko si grešaka izbrojao? Napiši broj u komentar!', 'Koliko grešaka? Napiši broj u komentar!'];
+export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
 
 export interface Built {
   scenario: PratiScenario;
@@ -422,7 +422,7 @@ export function buildPrati(id: string, target: number): Built {
     // barem jedna „zamka“ (izgleda kao greška, a nije) kad ima mjesta
     if (target < 4 && !steps.some((s) => s.trick)) continue;
     const endStart = (steps.at(-1)!.key.startsWith('zaustavio') ? hero.t - 0.6 : hero.t - 0.2);
-    if (endStart > 20.5) continue; // cijeli video ≤ 25 s
+    if (endStart > 19.6) continue; // cijeli video ≤ 25 s (kraj ≈ 5 s)
     const heroActor: Actor = { ...vehicle('hero', 'auto', '#f8fafc', hero), hero: true };
     const actors = [...ctx.actors, heroActor];
     const crash = collision(actors, endStart);
@@ -485,15 +485,15 @@ export function answerText(sc: PratiScenario): string {
 export function withAudio(b: Built, hook: Omit<PratiAudio, 'key' | 'start'>, cta: Omit<PratiAudio, 'key' | 'start'>): PratiProps {
   const audio: PratiAudio[] = [
     { key: 'hook', start: 0.35, ...hook },
-    { key: 'cta', start: b.props.endStart + 0.5, ...cta },
+    { key: 'cta', start: b.props.endStart + 0.4, ...cta },
   ];
-  const end = Math.max(b.props.endStart + 3.2, b.props.endStart + 0.5 + cta.duration + 1.0);
+  const end = Math.max(b.props.endStart + 3.2, b.props.endStart + 0.4 + cta.duration + 0.6);
   return { ...b.props, audio, durationInFrames: Math.ceil(end * FPS) };
 }
 
 /** Procjena trajanja govora bez TTS-a (lokalni pregled). */
 export function estimate(text: string): Omit<PratiAudio, 'key' | 'start'> {
   const words = text.split(/\s+/);
-  const per = 0.36;
+  const per = 0.62; // edge-tts hr-HR ≈ 0,5–0,66 s po riječi
   return { src: null, text, duration: words.length * per, words: words.map((w, i) => ({ text: w, start: i * per, end: (i + 1) * per })) };
 }
