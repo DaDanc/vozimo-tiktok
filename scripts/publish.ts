@@ -343,6 +343,10 @@ async function cmdProvjeri() {
     const ch = await buffer.vozimoChannel(CFG.kanal);
     const waiting = await buffer.scheduledPosts(ch.id);
     console.log(`  ✅ objavljuje se na: ${ch.service} ${ch.name} – ${waiting.length} objava čeka u redu`);
+    const ig = await buffer.instagramChannel(CFG.kanal);
+    const fb = await buffer.facebookChannel(CFG.kanal);
+    console.log(`  ${ig ? '✅' : '–'} Instagram: ${ig ? ig.name : 'nije spojen'}`);
+    console.log(`  ${fb ? '✅' : '–'} Facebook: ${fb ? fb.name : 'nije spojen'}`);
   } catch (e) {
     console.log(`  ❌ ${(e as Error).message}`);
     ok = false;
