@@ -89,6 +89,10 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
           <stop offset="0" stopColor="#3b4a5e" />
           <stop offset="1" stopColor="#273344" />
         </linearGradient>
+ <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#fffbe6" stopOpacity={0.95} />
+          <stop offset="1" stopColor="#fffbe6" stopOpacity={0} />
+        </linearGradient>
         <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
@@ -159,6 +163,13 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
             <ActorEl key={a.id} a={a} t={t} frames={p.frames} near={near} />
           ))}
         {glow > 0 && <ellipse cx={hw.x} cy={-hw.y} rx={70} ry={110} transform={`rotate(${hw.heading} ${hw.x} ${-hw.y})`} fill="none" stroke="#fde047" strokeWidth={6} opacity={0.35 + 0.5 * glow} />}
+        {(p.flashes ?? []).some((f) => t >= f && t < f + 0.16) && (
+          <g transform={`translate(${hw.x} ${-hw.y}) rotate(${hw.heading})`}>
+            {[-26, 26].map((dx) => (
+              <polygon key={dx} points={`${dx - 10},-75 ${dx + 10},-75 ${dx * 2.2 + 70},-430 ${dx * 2.2 - 70},-430`} fill="url(#beam)" />
+            ))}
+          </g>
+        )}
         <ActorEl a={hero} t={t} frames={p.frames} near={near} />
       </g>
       {/* naslov */}

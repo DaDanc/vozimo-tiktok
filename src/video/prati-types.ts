@@ -112,6 +112,8 @@ export interface PratiData {
   audio: PratiAudio[];
   /** trenuci kad bijeli BMW trubi (s) */
   honks?: number[];
+  /** trenuci kad bijeli BMW blica dugim svjetlima (s) */
+  flashes?: number[];
   ctaTitle: string;
   ctaButton: string;
   choices: string[];

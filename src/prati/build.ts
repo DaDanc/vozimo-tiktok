@@ -83,6 +83,8 @@ interface Ctx {
   heroRev: [number, number][];
   /** BMW trubi (trenuci u s) */
   honks: number[];
+  /** BMW blica dugim svjetlima (trenuci u s) */
+  flashes: number[];
   bmw: boolean;
 }
 
@@ -323,6 +325,32 @@ const obilazi: Seg = (c, variant) => {
       };
 };
 
+/**
+ * Dolazak iza sporog vozila (položaj van(t), brzina VV). Obični vozač uspori na pristojan razmak;
+ * BMW dojuri, naglo zakoči i „nabije se u dupe“ (≈ pola metra), zablica dugim svjetlima i zatrubi.
+ * Vraća brzinu kojom ostaje iza vozila.
+ */
+function approachSlow(c: Ctx, van: (t: number) => number, VV: number): number {
+  const h = c.hero;
+  const bmw = c.bmw;
+  const db = bmw ? 240 : 300;
+  const vFollow = bmw ? VV : V * 0.5;
+  const gapT = bmw ? 75 + 85 + 18 : 330;
+  let c1 = 0;
+  for (; c1 < 900; c1 += 5) {
+    const T = c1 / V + (2 * db) / (V + vFollow);
+    if (van(h.t + T) - (h.s + c1 + db) <= gapT) break;
+  }
+  h.go(c1, V).go(db, vFollow);
+  if (bmw) {
+    const t1 = h.t;
+    c.flashes.push(t1 + 0.05, t1 + 0.35, t1 + 0.65);
+    c.honks.push(t1 + 0.75);
+    h.go(vFollow * 1.1, vFollow);
+  } else h.go(vFollow * 0.6, vFollow);
+  return vFollow;
+}
+
 /** Pretjecanje. */
 const pretjecanje: Seg = (c, variant) => {
   const h = c.hero;
@@ -333,23 +361,17 @@ const pretjecanje: Seg = (c, variant) => {
     const vanS0 = h.s + 520;
     const van = (t: number) => vanS0 + VV * (t - t0);
     // približavanje: krstari do udaljenosti, pa uspori na 0.5V (prilagodba numerički)
-    let c1 = 0;
-    for (; c1 < 800; c1 += 5) {
-      const T = c1 / V + (2 * 300) / (1.5 * V);
-      if (van(t0 + T) - (h.s + c1 + 300) <= 330) break;
-    }
-    h.go(c1, V).go(300, V * 0.5);
-    h.go(V * 0.5 * 0.6, V * 0.5); // kratko iza njega
+    const vF = approachSlow(c, van, VV);
     const t1 = h.t;
-    if (c.bmw) c.honks.push(t1 - 0.5);
+    const vTop = c.bmw ? 1.75 * V : 1.3 * V;
     const gap = van(t1) - h.s;
-    const D = (gap + 75 + 85 + 110) / (1 - (VV * 2) / (1.8 * V));
+    const D = (gap + 75 + 85 + (c.bmw ? 70 : 110)) / (1 - (VV * 2) / (vF + vTop));
     // izlazak ulijevo na prvih 280 px, pa dalje
-    const vMid = V * 0.5 + ((1.3 * V - V * 0.5) * 280) / D;
+    const vMid = vF + ((vTop - vF) * 280) / D;
     h.go(280, vMid, LEFT_LANE);
     const tOut = h.t;
-    h.go(D - 280, 1.3 * V);
-    h.go(300, 1.1 * V, RIGHT_LANE);
+    h.go(D - 280, vTop);
+    h.go(300, c.bmw ? 1.4 * V : 1.1 * V, RIGHT_LANE);
     h.go(300, V);
     h.blink('left', t1 - 0.8, tOut + 0.3);
     // kombi nakon pretjecanja skrene k rubu i stane (da ne sustigne kasnije)
@@ -576,7 +598,7 @@ const biciklist: Seg = (c, variant) => {
   const tOut = h.t;
   if (c.bmw) c.honks.push(tOut - 0.4);
   const x = close ? RIGHT_LANE - 22 : LEFT_LANE + 10;
-  h.go(260, V * 0.9, x);
+  h.go(260, c.bmw ? V * 1.15 : V * 0.9, x);
   const D = bike(h.t) - h.s + 75 + 31 + 120;
   h.go(D / (1 - (VB * 2) / (1.9 * V)) * 0.9, V);
   const tBack = h.t;
@@ -604,41 +626,36 @@ const nailazi: Seg = (c, variant) => {
   const VV = V * 0.4;
   const vanS0 = h.s + 520;
   const van = (t: number) => vanS0 + VV * (t - t0);
-  let c1 = 0;
-  for (; c1 < 800; c1 += 5) {
-    const T = c1 / V + (2 * 300) / (1.5 * V);
-    if (van(t0 + T) - (h.s + c1 + 300) <= 330) break;
-  }
-  h.go(c1, V).go(300, V * 0.5);
+  const vF = approachSlow(c, van, VV);
   const t1 = h.t;
-  if (c.bmw) c.honks.push(t1 - 0.3);
+  const vTop = c.bmw ? 1.75 * V : 1.3 * V;
   const VO = V * 0.9;
   if (variant === 'ok') {
     // čeka da prođe auto iz suprotnog smjera, pa pretječe
     const oS = h.s + 950;
-    h.go(V * 0.5 * 1.6, V * 0.5);
+    h.go(vF * 1.6, vF);
     const o = new Mover(t0, oS + VO * (t1 - t0), -VO, LEFT_LANE);
     o.go(-VO * 6, -VO);
     c.actors.push({ ...vehicle(`o${c.n}`, 'auto', pick(CARS, c.r), o, 180), visibleTo: o.t + 1.5 });
-    const tPass = t1 + (oS - h.s + 400) / (VO + V * 0.5);
-    if (h.t < tPass) h.go(V * 0.5 * (tPass - h.t), V * 0.5);
+    const tPass = t1 + (oS - h.s + 400) / (VO + vF);
+    if (h.t < tPass) h.go(vF * (tPass - h.t), vF);
     const t2 = h.t;
     const gap = van(t2) - h.s;
-    const D = (gap + 270) / (1 - (VV * 2) / (1.8 * V));
+    const D = (gap + 270) / (1 - (VV * 2) / (vF + vTop));
     h.go(280, V * 0.8, LEFT_LANE);
-    h.go(D - 280, 1.3 * V);
-    h.go(300, 1.1 * V, RIGHT_LANE).go(300, V);
+    h.go(D - 280, vTop);
+    h.go(300, c.bmw ? 1.4 * V : 1.1 * V, RIGHT_LANE).go(300, V);
     h.blink('left', t2 - 0.8, t2 + 0.6);
     h.blink('right', h.t - 1.1, h.t - 0.4);
   } else {
     // krene pretjecati – auto iz suprotnog smjera mora naglo kočiti
     const t2 = h.t;
     const gap = van(t2) - h.s;
-    const D = (gap + 270) / (1 - (VV * 2) / (1.8 * V));
+    const D = (gap + 270) / (1 - (VV * 2) / (vF + vTop));
     h.go(280, V * 0.8, LEFT_LANE);
-    h.go(D - 280, 1.3 * V);
+    h.go(D - 280, vTop);
     const tRet = h.t;
-    h.go(300, 1.1 * V, RIGHT_LANE).go(300, V);
+    h.go(300, c.bmw ? 1.4 * V : 1.1 * V, RIGHT_LANE).go(300, V);
     h.blink('left', t2 - 0.8, t2 + 0.6);
     // auto iz suprotnog smjera: stane 140 px ispred mjesta gdje se BMW vraća
     const stopS = h.keys.find((k) => k.t >= tRet)!.s + 75 + 75 + 160;
@@ -1110,6 +1127,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
       roadTo: {},
       heroRev: [],
       honks: [],
+      flashes: [],
       bmw: car === 'bmw',
     };
     // sve što segment doda bez okvira pripada okviru u kojem je bijeli auto u tom trenutku
@@ -1189,6 +1207,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
         frames: ctx.frames,
         roadEnd: hero.s + 3000,
         honks: ctx.honks.filter((x) => x > 0.5),
+        flashes: ctx.flashes,
         ctaTitle: 'KOLIKO GREŠAKA?',
         ctaButton: 'NAPIŠI BROJ U KOMENTAR 👇',
         choices: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
