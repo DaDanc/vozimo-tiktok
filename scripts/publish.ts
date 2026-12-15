@@ -96,8 +96,8 @@ function notify(body: string) {
 /** Naslovna slika: početak odbrojavanja – vidi se pitanje, scena, odgovori A/B/C i tajmer "5". */
 function coverMs(item: Item): number {
   const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline?: { countdownStart: number }; endStart?: number };
-  // Prati bijeli BMW: naslovna = završni ekran „Koliko grešaka? 0 1 2 3 4+“
-  if (p.endStart !== undefined) return (p.endStart + 1.6) * 1000;
+  // Prati bijeli BMW: naslovna = početak (logo, „PRATI BIJELI BMW“, „KOLIKO GREŠAKA NAPRAVI?“ i istaknuti auto)
+  if (p.endStart !== undefined) return 2300;
   return (p.timeline!.countdownStart + 0.4) * 1000;
 }
 
