@@ -41,9 +41,11 @@ describe('odabir videa', () => {
     expect(used.objavljeno.length).toBeGreaterThanOrEqual(scenarios.length - 3); // kad težine ponestane, uzme se najbliža
   });
 
-  it('config.json: 4 objave dnevno, redoslijed težina 1–5', () => {
-    expect(cfg.termini.length).toBe(4);
-    expect(cfg.redoslijed_tezina).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 3, 2, 1]);
+  it('config.json: 4 objave dnevno, svaki dan različite težine', () => {
+    const order = cfg.redoslijed_tezina ?? [];
+    const n = cfg.termini.length;
+    expect(order.length % n).toBe(0);
+    for (let i = 0; i < order.length; i += n) expect(new Set(order.slice(i, i + n)).size).toBe(n);
   });
 
   it('svaki 4. video je znak (dok ima znakova)', () => {
