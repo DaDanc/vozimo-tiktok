@@ -40,7 +40,7 @@ const loadUsed = (): Used => JSON.parse(readFileSync(USED_FILE, 'utf8'));
 const saveUsed = (u: Used) => writeFileSync(USED_FILE, JSON.stringify(u, null, 2) + '\n');
 
 function loadQueue() {
-  const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as { id: string; topic: string }[];
+  const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8')) as { id: string; topic: string; difficulty: number }[];
   // pitanje o znaku ide u red tek kad imamo sliku znaka (SVG ili crtež) – nikad video bez znaka
   const signs = (JSON.parse(readFileSync('data/signs.json', 'utf8')) as { id: string; code: string }[]).filter(
     (s) => DRAWN_SIGNS.includes(s.code) || existsSync(`public/signs/${s.code}.svg`),
@@ -154,7 +154,7 @@ async function cmdDan() {
     }
     const failedHere: string[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
-      const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere);
+      const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere, CFG.redoslijed_tezina);
       if (!item) {
         errors.push(remaining(q, used) ? 'Nema scenarija koji ne ponavlja temu prethodnog videa.' : 'Nema više neobjavljenih odobrenih scenarija!');
         break;
@@ -186,6 +186,7 @@ async function cmdDan() {
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
       used.objavljeno.push({
         id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(),
+        ...(CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {}),
         opis: text, video: url, bufferPost: post.id, status: 'zakazano',
       });
       saveUsed(used);
@@ -271,10 +272,11 @@ function cmdPlan() {
   console.log(`Preostalo: ${remaining(q, used)}`);
   for (let i = 0; i < 12; ) {
     for (const s of openSlots(day, CFG, used)) {
-      const item = pickNext(q, used, CFG.svaki_n_ti_znak);
+      const item = pickNext(q, used, CFG.svaki_n_ti_znak, [], CFG.redoslijed_tezina);
       if (!item || i >= 12) break;
-      console.log(`${day} ${localHm(s.due, TZ)}  ${item.id}  ${item.topic}`);
-      used.objavljeno.push({ ...item, termin: s.termin, zakazano: s.due.toISOString(), opis: '', video: '', bufferPost: '', status: 'zakazano' });
+      console.log(`${day} ${localHm(s.due, TZ)}  ${item.id}  težina ${item.difficulty ?? '–'}  ${item.topic}`);
+      const tezina = CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {};
+      used.objavljeno.push({ ...item, ...tezina, termin: s.termin, zakazano: s.due.toISOString(), opis: '', video: '', bufferPost: '', status: 'zakazano' });
       i++;
     }
     day = localDay(new Date(new Date(`${day}T12:00:00Z`).getTime()), TZ, 1);
