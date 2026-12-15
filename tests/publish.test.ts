@@ -8,13 +8,14 @@ const signs = JSON.parse(readFileSync('data/signs.json', 'utf8'));
 const allIds = [...scenarios.map((s: { id: string }) => s.id), ...signs.map((s: { id: string }) => s.id)];
 const empty = (): Used => ({ objavljeno: [], preskoceno: [], upozorenja: [] });
 
-function simulate(approved: string[]) {
+function simulate(approved: string[], n = 4, order: number[] = []) {
   const q = queue(scenarios, signs, approved);
   const used = empty();
   for (;;) {
-    const it = pickNext(q, used, cfg.svaki_n_ti_znak);
+    const it = pickNext(q, used, n, [], order);
     if (!it) break;
-    used.objavljeno.push({ ...it, termin: '', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+    const tezina = order.length && it.format === 'raskrizje' ? { tezina: it.difficulty } : {};
+    used.objavljeno.push({ ...it, ...tezina, termin: '', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
   }
   return { q, used };
 }
@@ -26,6 +27,23 @@ describe('odabir videa', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (let i = 1; i < used.objavljeno.length; i++) expect(used.objavljeno[i]!.topic).not.toBe(used.objavljeno[i - 1]!.topic);
     expect(remaining(q, used)).toBeLessThanOrEqual(3); // na samom kraju može ostati tema koja bi se ponovila
+  });
+
+  it('redoslijed težina 1234 · 5123 · 4321 se vrti u krug (dok ima svake težine)', () => {
+    const order = [1, 2, 3, 4, 5, 1, 2, 3, 4, 3, 2, 1];
+    const { used } = simulate(allIds, 0, order);
+    expect(used.objavljeno.every((e) => e.format === 'raskrizje')).toBe(true);
+    const got = used.objavljeno.slice(0, 24).map((e) => e.tezina);
+    expect(got).toEqual([...order, ...order]);
+    const ids = used.objavljeno.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (let i = 1; i < used.objavljeno.length; i++) expect(used.objavljeno[i]!.topic).not.toBe(used.objavljeno[i - 1]!.topic);
+    expect(used.objavljeno.length).toBeGreaterThanOrEqual(scenarios.length - 3); // kad težine ponestane, uzme se najbliža
+  });
+
+  it('config.json: 4 objave dnevno, redoslijed težina 1–5', () => {
+    expect(cfg.termini.length).toBe(4);
+    expect(cfg.redoslijed_tezina).toEqual([1, 2, 3, 4, 5, 1, 2, 3, 4, 3, 2, 1]);
   });
 
   it('svaki 4. video je znak (dok ima znakova)', () => {
