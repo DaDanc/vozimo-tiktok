@@ -51,6 +51,8 @@ export interface UsedEntry {
   bufferPost: string;
   /** ista objava na Instagramu (Reel), ako je kanal povezan */
   igPost?: string;
+  /** ista objava na Facebook stranici (Reel), ako je spojena */
+  fbPost?: string;
   status: 'zakazano' | 'objavljeno' | 'greska' | 'otkazano';
 }
 

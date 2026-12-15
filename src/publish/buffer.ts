@@ -90,6 +90,13 @@ export async function instagramChannel(name: string): Promise<Channel | null> {
   return all.find((c) => norm(c.name) === norm(name)) ?? null;
 }
 
+/** Facebook stranica (ako je spojena): jedina Facebook stranica ili ona s imenom iz configa; null ako je nema. */
+export async function facebookChannel(name: string): Promise<Channel | null> {
+  const all = (await allChannels()).filter((c) => c.service.toLowerCase() === 'facebook' && !c.isLocked && !c.isDisconnected);
+  if (all.length === 1) return all[0]!;
+  return all.find((c) => norm(c.name) === norm(name)) ?? null;
+}
+
 /** Postavke za TikTok prema shemi API-ja (polja koja Buffer ne zna se izostavljaju). */
 async function tiktokMetadata(aiLabel: boolean): Promise<Record<string, unknown> | null> {
   try {
@@ -128,7 +135,10 @@ export async function scheduleVideo(channel: Channel, text: string, videoUrl: st
     dueAt: dueAt.toISOString(),
     assets: [{ video: { url: videoUrl, metadata: { thumbnailOffset: Math.round(thumbMs) } } }],
   };
-  if (channel.service.toLowerCase() === 'instagram') {
+  if (channel.service.toLowerCase() === 'facebook') {
+    // Facebook stranica: Reel
+    input.metadata = { facebook: { type: 'reel' } };
+  } else if (channel.service.toLowerCase() === 'instagram') {
     // Instagram: Reel, prikazan i na profilu (feed)
     input.metadata = { instagram: { type: 'reel', shouldShareToFeed: true, isAiGenerated: aiLabel } };
   } else {

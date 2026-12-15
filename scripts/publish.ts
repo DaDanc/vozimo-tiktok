@@ -136,6 +136,21 @@ async function alsoInstagram(text: string, url: string, due: Date, coverAt: numb
   }
 }
 
+let fbCache: buffer.Channel | null | undefined;
+/** Isti video i na Facebook stranicu (Reel), ako je spojena u Bufferu. */
+async function alsoFacebook(text: string, url: string, due: Date, coverAt: number, errors: string[]): Promise<string | undefined> {
+  try {
+    if (fbCache === undefined) fbCache = await buffer.facebookChannel(CFG.kanal);
+    if (!fbCache) return undefined;
+    const post = await buffer.scheduleVideo(fbCache, text, url, due, CFG.oznaci_kao_ai, coverAt);
+    console.log(`::notice::Facebook zakazan za ${localHm(due, TZ)}`);
+    return post.id;
+  } catch (e) {
+    errors.push(`Facebook: ${(e as Error).message}`);
+    return undefined;
+  }
+}
+
 // ---------------------------------------------------------------- naredbe
 function targetDay(datum: string): string {
   const now = new Date();
@@ -213,8 +228,9 @@ async function cmdDan() {
       const text = caption(item, CFG, day);
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
       const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
+      const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
       used.objavljeno.push({
-        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost,
+        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost,
         ...(CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {}),
         opis: text, video: url, bufferPost: post.id, status: 'zakazano',
       });
@@ -259,7 +275,8 @@ async function cmdDan() {
       const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
       const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
-      used.objavljeno.push({ id: item.id, format: 'prati', topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+      const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
+      used.objavljeno.push({ id: item.id, format: 'prati', topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
       saveUsed(used);
       console.log(`::notice::${item.id} (Prati ${car}) zakazan za ${day} ${localHm(due, TZ)}`);
       if (pratiFill.some((s) => s.termin === slot.termin)) done++;
@@ -399,8 +416,9 @@ async function cmdObavi() {
     const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
     const igErr: string[] = [];
     const igPost = await alsoInstagram(text, url, due, coverMs(item), igErr);
+    const fbPost = await alsoFacebook(text, url, due, coverMs(item), igErr);
     lines.push(...igErr.map((e) => `⚠️ ${e}`));
-    used.objavljeno.push({ igPost, id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+    used.objavljeno.push({ igPost, fbPost, id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
     saveUsed(used);
     lines.push(`📅 ${id} zakazan za ${localHm(due, TZ)}`);
     console.log(`::notice::${id} zakazan za ${localHm(due, TZ)}`);
