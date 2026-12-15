@@ -621,20 +621,27 @@ const EndCard: React.FC<{ p: PratiProps; t: number; pop: (start: number) => numb
           {p.ctaTitle}
         </text>
         {p.choices.map((c, i) => {
-          const bw = 168;
-          const gap = 22;
-          const x = W / 2 - (p.choices.length * bw + (p.choices.length - 1) * gap) / 2 + i * (bw + gap) + bw / 2;
-          const k = pop(e + 0.35 + i * 0.12);
+          const rows = p.choices.length > 6 ? 2 : 1;
+          const perRow = Math.ceil(p.choices.length / rows);
+          const row = Math.floor(i / perRow);
+          const inRow = row === rows - 1 ? p.choices.length - perRow * (rows - 1) : perRow;
+          const col = i - row * perRow;
+          const bw = rows > 1 ? 136 : 168;
+          const bh = rows > 1 ? 128 : 160;
+          const gap = 18;
+          const x = W / 2 - (inRow * bw + (inRow - 1) * gap) / 2 + col * (bw + gap) + bw / 2;
+          const y = rows > 1 ? 860 + row * (bh + 22) : 900;
+          const k = pop(e + 0.35 + i * 0.07);
           return (
-            <g key={c} transform={`translate(${x}, 900) scale(${k})`}>
-              <rect x={-bw / 2} y={-80} width={bw} height={160} rx={26} fill="#11396b" stroke={C.light} strokeWidth={6} />
-              <text y={30} fontSize={86} fontWeight={800} fill="#fff" textAnchor="middle">
+            <g key={c} transform={`translate(${x}, ${y}) scale(${k})`}>
+              <rect x={-bw / 2} y={-bh / 2} width={bw} height={bh} rx={24} fill="#11396b" stroke={C.light} strokeWidth={6} />
+              <text y={bh * 0.19} fontSize={rows > 1 ? 70 : 86} fontWeight={800} fill="#fff" textAnchor="middle">
                 {c}
               </text>
             </g>
           );
         })}
-        <g transform={`translate(${W / 2}, 1130) rotate(-2.5) scale(${pop(e + 1.0)})`}>
+        <g transform={`translate(${W / 2}, ${p.choices.length > 6 ? 1200 : 1130}) rotate(-2.5) scale(${pop(e + 1.0)})`}>
           <rect x={-480} y={-58} width={960} height={110} rx={18} fill={C.light} />
           <text y={20} fontSize={54} fontWeight={800} fill={C.dark} textAnchor="middle">
             {p.ctaButton}

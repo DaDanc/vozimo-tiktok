@@ -7,8 +7,8 @@ import { answerText, buildPrati } from '../src/prati/build.js';
 
 const N = Number(process.argv[2] ?? 30);
 // raspored točnih odgovora (0–4) da se ne ponavlja isti broj
-// a… = žuti Audi (1–3 greške), b… = bijeli BMW (3–5 grešaka), naizmjence
-const TARGETS = { audi: [2, 1, 3, 1, 2, 3], bmw: [4, 3, 5, 4, 5, 3] } as const;
+// a… = žuti Audi (1–3 greške), b… = bijeli BMW (4–10 grešaka), naizmjence
+const TARGETS = { audi: [2, 1, 3, 1, 2, 3], bmw: [5, 4, 7, 6, 8, 5] } as const;
 const out = Array.from({ length: N }, (_, i) => {
   const car = i % 2 ? 'bmw' : 'audi';
   const k = Math.floor(i / 2);

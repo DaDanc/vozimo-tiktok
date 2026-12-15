@@ -54,7 +54,14 @@ class Mover {
     this.keys.push({ t: this.t, s: this.s, v: 0, x: this.x });
     return this;
   }
+  /** BMW ponekad „zaboravi“ žmigavac: tada se pokazivač ne pali, a propust se broji kao greška */
+  noBlink = false;
+  missed = 0;
   blink(side: Blink['side'], from: number, to: number) {
+    if (this.noBlink && side !== 'both') {
+      this.missed++;
+      return;
+    }
     this.blinks.push({ side, from, to });
   }
 }
@@ -1032,6 +1039,15 @@ const LAST: { seg: Seg; variants: string[] }[] = [
   { seg: busIzlazi, variants: ['ok', 'nije'] },
   { seg: parking, variants: ['ok', 'invalid', 'preko', 'unatrag'] },
 ];
+const NOBLINK_OK: Seg[] = [skretanjeLijevo, skretanjeDesno, parking, nailazi, djeca, hitna];
+const NOBLINK_LABEL = new Map<Seg, string>([
+  [skretanjeLijevo, 'skretanja ulijevo'],
+  [skretanjeDesno, 'skretanja udesno'],
+  [parking, 'ulaska na parkiralište i parkiranja'],
+  [nailazi, 'pretjecanja'],
+  [djeca, 'obilaženja autobusa'],
+  [hitna, 'micanja udesno'],
+]);
 const isMistake = (v: string) => !['ok', 'zuto', 'bus-ok', 'kombi-ok', 'ceka', 'stop-ok', 'b01', 'lijeva', 'unatrag'].includes(v);
 
 
@@ -1039,7 +1055,7 @@ export type Car = 'audi' | 'bmw';
 export const CARS_INFO: Record<Car, { name: string; color: string; speed: number; segments: number; targets: number[]; hooks: string[] }> = {
   // Audi: oprezan, 1–3 greške; BMW: vozi kao lud, 3–5 grešaka, brži i 5 dionica
   audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 500, segments: 4, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
-  bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 560, segments: 5, targets: [3, 4, 5], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
+  bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 560, segments: 5, targets: [4, 5, 6, 7, 8], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
 };
 export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
 
@@ -1068,8 +1084,8 @@ export function buildPrati(id: string, target: number, car: Car): Built {
       last = { seg: all[list.at(-1)![0]]!, variants: [] };
       variants = list.map(([, v]) => v);
     }
-    const k = variants.filter(isMistake).length;
-    if (k !== target && !process.env.PRATI_FORCE) continue;
+    // brzi filtar: osnovne greške ne smiju premašiti cilj (žmigavci mogu samo dodati)
+    if (variants.filter(isMistake).length > target && !process.env.PRATI_FORCE) continue;
     const hero = new Mover(0, 0, V, RIGHT_LANE);
     hero.go(250, V);
     const ctx: Ctx = {
@@ -1099,14 +1115,29 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     try {
       [...mids, last].forEach((m, i) => {
         ctx.n = i;
-        steps.push(m.seg(ctx, variants[i]!));
+        // BMW: u nekim manevrima bez žmigavca (samo gdje tekst dionice ne govori o žmigavcu)
+        hero.noBlink = car === 'bmw' && NOBLINK_OK.includes(m.seg) && r() < 0.6;
+        hero.missed = 0;
+        const st = m.seg(ctx, variants[i]!);
+        steps.push(st);
+        if (hero.missed > 0)
+          steps.push({
+            key: `${st.key}-bez-zmigavca`,
+            mistake: true,
+            trick: false,
+            text: `Kod ${NOBLINK_LABEL.get(m.seg) ?? 'tog manevra'} nije uključio žmigavac.`,
+            article: 'čl. 44. ZSPC',
+          });
+        hero.noBlink = false;
       });
     } catch (e) {
       if (process.env.PRATI_DEBUG) console.error(`${id}: ${(e as Error).message}`);
       continue; // ova kombinacija se ne da složiti – probaj drugu
     }
+    const k = steps.filter((x) => x.mistake).length;
+    if (k !== target && !process.env.PRATI_FORCE) continue;
     // barem jedna „zamka“ (izgleda kao greška, a nije) kad ima mjesta
-    if (target < info.segments && !steps.some((s) => s.trick) && !process.env.PRATI_FORCE) continue;
+    if (target < 4 && !steps.some((s) => s.trick) && !process.env.PRATI_FORCE) continue;
     const endStart = hero.v === 0 ? hero.t - 0.6 : hero.t - 0.2;
     if (endStart > 19.6 && !process.env.PRATI_FORCE) continue; // cijeli video ≤ 25 s (kraj ≈ 5 s)
     // ceste po kojima vozi bijeli auto
@@ -1149,7 +1180,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
         roadEnd: hero.s + 3000,
         ctaTitle: 'KOLIKO GREŠAKA?',
         ctaButton: 'NAPIŠI BROJ U KOMENTAR 👇',
-        choices: ['0', '1', '2', '3', '4+'],
+        choices: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
       },
     };
   }

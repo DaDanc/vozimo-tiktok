@@ -48,7 +48,7 @@ export const Prati: React.FC<PratiProps> = (p) => {
         <Audio src={staticFile('sfx/whoosh.wav')} volume={0.5} />
       </Sequence>
       {p.choices.map((_, i) => (
-        <Sequence key={i} from={F(p.endStart + 0.35 + i * 0.12)} durationInFrames={F(0.4)}>
+        <Sequence key={i} from={F(p.endStart + 0.35 + i * 0.07)} durationInFrames={F(0.4)}>
           <Audio src={staticFile('sfx/pop.wav')} volume={0.45} />
         </Sequence>
       ))}
