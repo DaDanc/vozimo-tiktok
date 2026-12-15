@@ -459,13 +459,41 @@ async function cmdInstagram() {
   if (lines.length) notify(lines.join('\n'));
 }
 
+/** Već objavljene videe (po ID-ju) objavi i na Facebook stranici – bez ponovnog rendera. --razmak M (min) između objava. */
+async function cmdFacebook() {
+  const ids = arg('ids').split(/[\s,]+/).filter(Boolean);
+  const razmak = Number(arg('razmak', '30'));
+  const used = loadUsed();
+  const errors: string[] = [];
+  const lines: string[] = [];
+  let due = new Date(Date.now() + 5 * 60_000);
+  for (const id of ids) {
+    const e = [...used.objavljeno].reverse().find((x) => x.id === id && x.status !== 'otkazano');
+    if (!e) throw new Error(`${id} nije u used.json`);
+    if (e.fbPost) continue;
+    due.setUTCSeconds(0, 0);
+    let cover = 2300;
+    try {
+      cover = coverMs({ id, format: e.format, topic: e.topic });
+    } catch {
+      /* props nisu lokalno – zadana naslovna */
+    }
+    e.fbPost = await alsoFacebook(e.opis, e.video, due, cover, errors);
+    saveUsed(used);
+    if (e.fbPost) lines.push(`📘 ${id} na Facebooku u ${localHm(due, TZ)}`);
+    due = new Date(due.getTime() + razmak * 60_000);
+  }
+  if (errors.length) throw new Error(errors.join('\n'));
+  if (lines.length) notify(lines.join('\n'));
+}
+
 function cmdGreska() {
   const reason = existsSync(ERROR_FILE) ? readFileSync(ERROR_FILE, 'utf8').trim() : 'greška izvan programa (instalacija, render, git) – pogledaj log';
   notify(`❌ **${arg('sto', 'Objava')} nije uspjela**\n\n\`\`\`\n${reason.slice(-1500)}\n\`\`\`\n\nLog: ${arg('run-url')}`);
 }
 
 const cmd = process.argv[2];
-const commands: Record<string, () => unknown> = { instagram: cmdInstagram, objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
+const commands: Record<string, () => unknown> = { facebook: cmdFacebook, instagram: cmdInstagram, objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
 if (!cmd || !commands[cmd]) {
   console.error(`Naredbe: ${Object.keys(commands).join(', ')}`);
   process.exit(2);
