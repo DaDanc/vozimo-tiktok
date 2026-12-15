@@ -29,7 +29,7 @@ const Logo: React.FC<{ y: number; logoFont: string }> = ({ y, logoFont }) => (
   </g>
 );
 
-export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logoFont?: string; pop: (start: number) => number }> = ({ p, t, font, logoFont = font, pop }) => {
+export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logoFont?: string; pop: (start: number) => number }> = ({ p, t, font, logoFont, pop }) => {
   const hero = p.actors.find((a) => a.hero)!;
   const cam = actorAt(hero, Math.min(t, p.endStart)).s;
   const Y = (s: number) => HERO_Y - (s - cam);
@@ -48,6 +48,43 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
           <stop offset="0.65" stopColor="#081a33" stopOpacity={0.75} />
           <stop offset="1" stopColor="#081a33" stopOpacity={0} />
         </linearGradient>
+        <filter id="noise" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" />
+          <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 -0.2" />
+        </filter>
+        <pattern id="asphalt" width="256" height="256" patternUnits="userSpaceOnUse">
+          <rect width="256" height="256" filter="url(#noise)" opacity={0.22} />
+        </pattern>
+        <pattern id="tiles" width="60" height="60" patternUnits="userSpaceOnUse">
+          <rect width="60" height="60" fill="#c3ccd8" />
+          <path d="M0 0H60M0 0V60" stroke="#a7b2c1" strokeWidth={2} />
+        </pattern>
+        <linearGradient id="carShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity={0.35} />
+          <stop offset="0.22" stopColor="#fff" stopOpacity={0.18} />
+          <stop offset="0.5" stopColor="#fff" stopOpacity={0.32} />
+          <stop offset="0.78" stopColor="#fff" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.35} />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#334155" />
+          <stop offset="0.45" stopColor="#0f172a" />
+          <stop offset="0.5" stopColor="#64748b" />
+          <stop offset="0.56" stopColor="#0f172a" />
+          <stop offset="1" stopColor="#1e293b" />
+        </linearGradient>
+        <radialGradient id="tree" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#4ade80" />
+          <stop offset="0.6" stopColor="#2f7d4a" />
+          <stop offset="1" stopColor="#1f5a35" />
+        </radialGradient>
+        <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3b4a5e" />
+          <stop offset="1" stopColor="#273344" />
+        </linearGradient>
+        <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
         <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#000" floodOpacity="0.45" />
         </filter>
@@ -56,9 +93,18 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
       <g transform={`translate(${W / 2} ${HERO_Y}) scale(${Z}) translate(${-W / 2} ${-HERO_Y})`}>
       <City cam={cam} Y={Y} sTop={sTop} sBot={sBot} />
       {/* nogostupi i kolnik */}
-      <rect x={ROAD_L - WALK_W} y={-H} width={WALK_W} height={3 * H} fill={C.walk} />
-      <rect x={ROAD_R} y={-H} width={WALK_W} height={3 * H} fill={C.walk} />
+      <g transform={`translate(0 ${cam % 60})`}>
+        <rect x={ROAD_L - WALK_W} y={-H} width={WALK_W} height={3 * H} fill="url(#tiles)" />
+        <rect x={ROAD_R} y={-H} width={WALK_W} height={3 * H} fill="url(#tiles)" />
+      </g>
       <rect x={ROAD_L} y={-H} width={ROAD_R - ROAD_L} height={3 * H} fill={C.road} />
+      <g transform={`translate(0 ${cam % 256})`}>
+        <rect x={ROAD_L} y={-H} width={ROAD_R - ROAD_L} height={3 * H} fill="url(#asphalt)" />
+      </g>
+      {/* tamniji tragovi kotača */}
+      {[ROAD_C + 38, ROAD_C + LANE_W - 38, ROAD_C - 38, ROAD_C - LANE_W + 38].map((x) => (
+        <rect key={x} x={x - 14} y={-H} width={28} height={3 * H} fill="#000" opacity={0.08} />
+      ))}
       {p.features.filter((f) => f.type === 'busbay' && visible(f.s0, f.s1)).map((f, i) => {
         const b = f as Extract<Feature, { type: 'busbay' }>;
         const x2 = ROAD_R + 112;
@@ -70,8 +116,12 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
           />
         );
       })}
-      <line x1={ROAD_L + 3} y1={-H} x2={ROAD_L + 3} y2={2 * H} stroke={C.curb} strokeWidth={6} />
-      <line x1={ROAD_R - 3} y1={-H} x2={ROAD_R - 3} y2={2 * H} stroke={C.curb} strokeWidth={6} />
+      <rect x={ROAD_L} y={-H} width={10} height={3 * H} fill="#000" opacity={0.25} />
+      <rect x={ROAD_R - 10} y={-H} width={10} height={3 * H} fill="#000" opacity={0.25} />
+      <line x1={ROAD_L - 5} y1={-H} x2={ROAD_L - 5} y2={2 * H} stroke={C.curb} strokeWidth={10} />
+      <line x1={ROAD_R + 5} y1={-H} x2={ROAD_R + 5} y2={2 * H} stroke={C.curb} strokeWidth={10} />
+      <line x1={ROAD_L + 18} y1={-H} x2={ROAD_L + 18} y2={2 * H} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
+      <line x1={ROAD_R - 18} y1={-H} x2={ROAD_R - 18} y2={2 * H} stroke="#e5e7eb" strokeWidth={5} opacity={0.8} />
       {/* središnja isprekidana crta (pomiče se s kamerom) */}
       <line x1={ROAD_C} y1={-H} x2={ROAD_C} y2={2 * H} stroke="#f8fafc" strokeWidth={9} strokeDasharray="70 55" strokeDashoffset={-((cam % 125) + 125) % 125} />
       {p.features.map((f, i) => (
@@ -91,7 +141,7 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
       </g>
       {/* naslov */}
       <rect width={W} height={600} fill="url(#top)" />
-      <Logo y={92} logoFont={logoFont} />
+      <Logo y={92} logoFont={logoFont ?? font} />
       <text x={W / 2} y={232} fontSize={92} fontWeight={800} fill="#fff" textAnchor="middle" fontStyle="italic" letterSpacing={-1}>
         {p.title}
       </text>
@@ -113,16 +163,30 @@ const City: React.FC<{ cam: number; Y: (s: number) => number; sTop: number; sBot
   for (let k = Math.floor(sBot / step); k * step < sTop; k++) {
     for (const side of [0, 1]) {
       const r = hash(k * 2 + side);
-      const x0 = side ? ROAD_R + WALK_W + 24 : -200;
-      const x1 = side ? W + 200 : ROAD_L - WALK_W - 24;
-      const y1 = Y(k * step + 30);
-      const y0 = Y((k + 1) * step - 10);
-      els.push(<rect key={`b${k}${side}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={14} fill={C.block[Math.floor(r * 3)]} />);
-      els.push(<rect key={`r${k}${side}`} x={x0 + 28} y={y0 + 36} width={x1 - x0 - 56} height={(y1 - y0) * 0.45} rx={8} fill={C.roof} opacity={0.6} />);
-      // drvo na nogostupu
-      if (r > 0.35) {
-        const tx = side ? ROAD_R + WALK_W - 34 : ROAD_L - WALK_W + 34;
-        els.push(<circle key={`t${k}${side}`} cx={tx} cy={Y(k * step + 190)} r={30} fill="#2f7d4a" stroke="#256b3d" strokeWidth={6} />);
+      const r2 = hash(k * 7 + side * 3 + 1);
+      // travnjak uz nogostup
+      const gx0 = side ? ROAD_R + WALK_W : -300;
+      const gx1 = side ? W + 300 : ROAD_L - WALK_W;
+      els.push(<rect key={`g${k}${side}`} x={gx0} y={Y((k + 1) * step)} width={gx1 - gx0} height={step + 1} fill="#24452f" />);
+      const x0 = side ? ROAD_R + WALK_W + 46 : -300;
+      const x1 = side ? W + 300 : ROAD_L - WALK_W - 46;
+      const y1 = Y(k * step + 40);
+      const y0 = Y((k + 1) * step - 20);
+      // sjena zgrade, zgrada, krov s detaljima
+      els.push(<rect key={`s${k}${side}`} x={x0 + (side ? -16 : 16)} y={y0 + 22} width={x1 - x0} height={y1 - y0} fill="#000" opacity={0.35} filter="url(#blur8)" />);
+      els.push(<rect key={`b${k}${side}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill={C.block[Math.floor(r * 3)]} />);
+      els.push(<rect key={`r${k}${side}`} x={x0 + 14} y={y0 + 14} width={x1 - x0 - 28} height={y1 - y0 - 28} rx={4} fill="url(#roof)" />);
+      for (let u = 0; u < 3; u++) {
+        const ux = side ? x0 + 50 + u * 70 : x1 - 80 - u * 70;
+        els.push(<rect key={`ac${k}${side}${u}`} x={ux} y={y0 + 50 + r2 * 120 + u * 30} width={44} height={34} rx={4} fill="#94a3b8" stroke="#475569" strokeWidth={3} />);
+      }
+      // drveće
+      for (const off of [90, 260]) {
+        if (hash(k * 13 + side * 5 + off) < 0.3) continue;
+        const tx = side ? ROAD_R + WALK_W + 22 : ROAD_L - WALK_W - 22;
+        const ty = Y(k * step + off);
+        els.push(<circle key={`ts${k}${side}${off}`} cx={tx + 10} cy={ty + 12} r={40} fill="#000" opacity={0.35} filter="url(#blur8)" />);
+        els.push(<circle key={`t${k}${side}${off}`} cx={tx} cy={ty} r={38} fill="url(#tree)" />);
       }
     }
   }
@@ -233,9 +297,9 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
   const lit = corners.filter(([cx]) => (blink === 'both' ? true : blink === 'left' ? cx < 0 : cx > 0));
   return (
     <g transform={`translate(${st.x}, ${y}) rotate(${st.heading})`}>
-      <g filter="url(#sh)">
-        <rect x={-Wd / 2} y={-L / 2} width={Wd} height={L} rx={isBus ? 12 : isVan ? 12 : 22} fill={a.color} stroke="#0f172a" strokeWidth={3} />
-      </g>
+      <rect x={-Wd / 2 + 6} y={-L / 2 + 14} width={Wd} height={L} rx={22} fill="#000" opacity={0.45} filter="url(#blur8)" />
+      <rect x={-Wd / 2} y={-L / 2} width={Wd} height={L} rx={isBus ? 12 : isVan ? 12 : 22} fill={a.color} stroke="#0f172a" strokeWidth={2.5} />
+      <rect x={-Wd / 2} y={-L / 2} width={Wd} height={L} rx={isBus ? 12 : isVan ? 12 : 22} fill="url(#carShade)" />
       {isBus ? (
         <>
           <rect x={-Wd / 2 + 10} y={-L / 2 + 14} width={Wd - 20} height={L - 28} rx={8} fill="#fff" opacity={0.9} />
@@ -250,13 +314,15 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
         </>
       ) : (
         <>
-          <path d={`M${-Wd / 2 + 8},${-L / 2 + 50} Q0,${-L / 2 + 30} ${Wd / 2 - 8},${-L / 2 + 50} L${Wd / 2 - 12},${-L / 2 + 74} L${-Wd / 2 + 12},${-L / 2 + 74} Z`} fill="#0f172a" opacity={0.85} />
-          <rect x={-Wd / 2 + 12} y={-L / 2 + 76} width={Wd - 24} height={36} rx={8} fill="#000" opacity={0.07} />
-          <path d={`M${-Wd / 2 + 12},${L / 2 - 30} L${Wd / 2 - 12},${L / 2 - 30} L${Wd / 2 - 9},${L / 2 - 14} L${-Wd / 2 + 9},${L / 2 - 14} Z`} fill="#0f172a" opacity={0.8} />
+          <path d={`M${-Wd / 2 + 8},${-L / 2 + 50} Q0,${-L / 2 + 30} ${Wd / 2 - 8},${-L / 2 + 50} L${Wd / 2 - 12},${-L / 2 + 74} L${-Wd / 2 + 12},${-L / 2 + 74} Z`} fill="url(#glass)" />
+          <rect x={-Wd / 2 + 12} y={-L / 2 + 76} width={Wd - 24} height={36} rx={8} fill="#fff" opacity={0.12} />
+          <path d={`M${-Wd / 2 + 7},${-L / 2 + 76} L${-Wd / 2 + 11},${L / 2 - 34} M${Wd / 2 - 7},${-L / 2 + 76} L${Wd / 2 - 11},${L / 2 - 34}`} stroke="#0f172a" strokeWidth={5} opacity={0.7} />
+          <path d={`M${-Wd / 2 + 12},${L / 2 - 30} L${Wd / 2 - 12},${L / 2 - 30} L${Wd / 2 - 9},${L / 2 - 14} L${-Wd / 2 + 9},${L / 2 - 14} Z`} fill="url(#glass)" />
           <rect x={-Wd / 2 - 7} y={-L / 2 + 50} width={9} height={7} rx={3} fill={a.color} stroke="#0f172a" strokeWidth={2} />
           <rect x={Wd / 2 - 2} y={-L / 2 + 50} width={9} height={7} rx={3} fill={a.color} stroke="#0f172a" strokeWidth={2} />
         </>
       )}
+      {a.model && <ModelDetails model={a.model} L={L} Wd={Wd} braking={braking} />}
       {/* prednja i stražnja svjetla */}
       <rect x={-Wd / 2 + 6} y={-L / 2 + 2} width={16} height={6} rx={3} fill="#fef9c3" />
       <rect x={Wd / 2 - 22} y={-L / 2 + 2} width={16} height={6} rx={3} fill="#fef9c3" />
@@ -275,6 +341,43 @@ const ActorEl: React.FC<{ a: Actor; t: number; Y: (s: number) => number }> = ({ 
             <circle cx={cx} cy={cy} r={9} fill="#fdba74" stroke="#fff7ed" strokeWidth={2} />
           </g>
         ))}
+    </g>
+  );
+};
+
+/** Prepoznatljivi detalji (bez logotipa): BMW – dvodijelna maska i okrugla svjetla; Audi – velika maska i LED trake. */
+const ModelDetails: React.FC<{ model: 'audi' | 'bmw'; L: number; Wd: number; braking: boolean }> = ({ model, L, Wd, braking }) => {
+  const top = -L / 2;
+  const bot = L / 2;
+  const tail = braking ? '#ff1f1f' : '#991b1b';
+  if (model === 'bmw')
+    return (
+      <g>
+        {/* dvodijelna maska */}
+        <rect x={-15} y={top - 1} width={13} height={10} rx={4} fill="#111827" stroke="#9ca3af" strokeWidth={1.6} />
+        <rect x={2} y={top - 1} width={13} height={10} rx={4} fill="#111827" stroke="#9ca3af" strokeWidth={1.6} />
+        {/* dvostruka okrugla svjetla */}
+        {[-1, 1].map((k) => (
+          <g key={k}>
+            <circle cx={k * (Wd / 2 - 11)} cy={top + 9} r={4.5} fill="#e0f2fe" stroke="#93c5fd" strokeWidth={1.5} />
+            <circle cx={k * (Wd / 2 - 21)} cy={top + 9} r={4.5} fill="#e0f2fe" stroke="#93c5fd" strokeWidth={1.5} />
+          </g>
+        ))}
+        {/* rebra na haubi */}
+        <path d={`M-12,${top + 18} L-9,${top + 44} M12,${top + 18} L9,${top + 44}`} stroke="#000" strokeOpacity={0.18} strokeWidth={2} />
+        {/* stražnja svjetla u obliku slova L */}
+        <path d={`M${-Wd / 2 + 4},${bot - 18} L${-Wd / 2 + 4},${bot - 5} L${-Wd / 2 + 24},${bot - 5}`} stroke={tail} strokeWidth={5} fill="none" strokeLinejoin="round" />
+        <path d={`M${Wd / 2 - 4},${bot - 18} L${Wd / 2 - 4},${bot - 5} L${Wd / 2 - 24},${bot - 5}`} stroke={tail} strokeWidth={5} fill="none" strokeLinejoin="round" />
+      </g>
+    );
+  return (
+    <g>
+      {/* velika šesterokutna maska */}
+      <polygon points={`-22,${top + 1} 22,${top + 1} 18,${top + 13} -18,${top + 13}`} fill="#111827" stroke="#6b7280" strokeWidth={1.6} />
+      {/* LED trake prednjih svjetala */}
+      <path d={`M${-Wd / 2 + 4},${top + 12} L${-Wd / 2 + 16},${top + 5} M${Wd / 2 - 4},${top + 12} L${Wd / 2 - 16},${top + 5}`} stroke="#f8fafc" strokeWidth={4} strokeLinecap="round" />
+      {/* stražnja svjetlosna traka preko cijele širine */}
+      <rect x={-Wd / 2 + 5} y={bot - 7} width={Wd - 10} height={4} rx={2} fill={tail} />
     </g>
   );
 };

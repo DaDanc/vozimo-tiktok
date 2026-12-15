@@ -438,7 +438,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     if (target < info.segments && !steps.some((s) => s.trick)) continue;
     const endStart = (steps.at(-1)!.key.startsWith('zaustavio') ? hero.t - 0.6 : hero.t - 0.2);
     if (endStart > 19.6) continue; // cijeli video ≤ 25 s (kraj ≈ 5 s)
-    const heroActor: Actor = { ...vehicle('hero', 'auto', info.color, hero), hero: true };
+    const heroActor: Actor = { ...vehicle('hero', 'auto', info.color, hero), hero: true, model: car };
     const actors = [...ctx.actors, heroActor];
     const crash = collision(actors, endStart);
     if (crash) {

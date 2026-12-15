@@ -30,6 +30,8 @@ export interface Actor {
   heading: number;
   /** glavni (bijeli) auto */
   hero?: boolean;
+  /** izgled glavnog auta */
+  model?: 'audi' | 'bmw';
   /** od kada se crta (npr. putnik koji izlazi iz auta) */
   visibleFrom?: number;
 }
