@@ -24,7 +24,7 @@ export interface Config {
   hashtagova_max: number;
 }
 
-export type Format = 'raskrizje' | 'znak';
+export type Format = 'raskrizje' | 'znak' | 'prati';
 
 export interface Item {
   id: string;
@@ -47,7 +47,7 @@ export interface UsedEntry {
   opis: string;
   video: string;
   bufferPost: string;
-  status: 'zakazano' | 'objavljeno' | 'greska';
+  status: 'zakazano' | 'objavljeno' | 'greska' | 'otkazano';
 }
 
 export interface Used {

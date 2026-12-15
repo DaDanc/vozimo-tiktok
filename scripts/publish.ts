@@ -6,6 +6,8 @@
  *   npx tsx scripts/publish.ts status      provjeri jesu li zakazane objave stvarno objavljene
  *   npx tsx scripts/publish.ts provjeri    provjeri secrets, Buffer kanal, Cloudinary i red čekanja
  *   npx tsx scripts/publish.ts plan        ispiši sljedećih 12 videa i termine (bez mreže)
+ *   npx tsx scripts/publish.ts objavi --ids "a001 b001" [--razmak 30] [--otkazi-danas]
+ *       odmah objavi zadane videe (npr. Prati bijeli BMW) u razmaku; --otkazi-danas briše današnje još neobjavljene
  *   npx tsx scripts/publish.ts greska --run-url URL --sto "opis"   obavijest o grešci
  *
  * Ništa se ne objavljuje napola: video mora biti renderiran, provjeren (trajanje, veličina) i uploadan
@@ -14,6 +16,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import * as buffer from '../src/publish/buffer.js';
+import { hashStr, rng, shuffle } from '../src/scenarios/build.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { uploadVideo, ping } from '../src/publish/cloudinary.js';
 import {
@@ -92,8 +95,10 @@ function notify(body: string) {
 // ---------------------------------------------------------------- video
 /** Naslovna slika: početak odbrojavanja – vidi se pitanje, scena, odgovori A/B/C i tajmer "5". */
 function coverMs(item: Item): number {
-  const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline: { countdownStart: number } };
-  return (p.timeline.countdownStart + 0.4) * 1000;
+  const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline?: { countdownStart: number }; endStart?: number };
+  // Prati bijeli BMW: naslovna = završni ekran „Koliko grešaka? 0 1 2 3 4+“
+  if (p.endStart !== undefined) return (p.endStart + 1.6) * 1000;
+  return (p.timeline!.countdownStart + 0.4) * 1000;
 }
 
 function renderAndVerify(item: Item): string {
@@ -283,13 +288,59 @@ function cmdPlan() {
   }
 }
 
+const PRATI_OPISI = ['Koliko grešaka napravi? Napiši broj u komentar 👇', 'Greška ili nije? 🤔 Broj u komentar 👇', 'Koliko si grešaka izbrojao? 👀', 'Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?'];
+const PRATI_TAGOVI = ['#autoškola', '#promet', '#vozači', '#polaganje', '#propisi'];
+
+async function cmdObavi() {
+  const ids = arg('ids').split(/[\s,]+/).filter(Boolean);
+  const razmak = Number(arg('razmak', '30'));
+  const used = loadUsed();
+  const channel = await buffer.vozimoChannel(CFG.kanal);
+  const lines: string[] = [];
+  if (process.argv.includes('--otkazi-danas')) {
+    const day = localDay(new Date(), TZ);
+    for (const e of used.objavljeno.filter((x) => x.termin.startsWith(day) && x.status === 'zakazano')) {
+      try {
+        const p = await buffer.getPost(e.bufferPost);
+        if (p.status === 'sent') {
+          e.status = 'objavljeno';
+          continue;
+        }
+        await buffer.deletePost(e.bufferPost);
+        e.status = 'otkazano'; // termin ostaje zauzet da ga redovni run ne pokuša ponovno
+        lines.push(`🗑️ otkazano: ${e.id} (${e.termin})`);
+      } catch (err) {
+        lines.push(`⚠️ ${e.id} nije otkazan: ${(err as Error).message}`);
+      }
+      saveUsed(used);
+    }
+  }
+  let due = new Date(Date.now() + 12 * 60_000);
+  for (const id of ids) {
+    const item: Item = { id, format: 'prati', topic: `prati-${id[0]}` };
+    const file = renderAndVerify(item);
+    const url = await uploadVideo(file, `${id}-${localDay(new Date(), TZ)}`);
+    const r = rng(hashStr(`opis-${id}`));
+    const tags = ['#vozačka', ...shuffle([...PRATI_TAGOVI], r).slice(0, 3)];
+    const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
+    due.setUTCSeconds(0, 0);
+    const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
+    used.objavljeno.push({ id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+    saveUsed(used);
+    lines.push(`📅 ${id} zakazan za ${localHm(due, TZ)}`);
+    console.log(`::notice::${id} zakazan za ${localHm(due, TZ)}`);
+    due = new Date(due.getTime() + razmak * 60_000);
+  }
+  notify(lines.join('\n'));
+}
+
 function cmdGreska() {
   const reason = existsSync(ERROR_FILE) ? readFileSync(ERROR_FILE, 'utf8').trim() : 'greška izvan programa (instalacija, render, git) – pogledaj log';
   notify(`❌ **${arg('sto', 'Objava')} nije uspjela**\n\n\`\`\`\n${reason.slice(-1500)}\n\`\`\`\n\nLog: ${arg('run-url')}`);
 }
 
 const cmd = process.argv[2];
-const commands: Record<string, () => unknown> = { dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
+const commands: Record<string, () => unknown> = { objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
 if (!cmd || !commands[cmd]) {
   console.error(`Naredbe: ${Object.keys(commands).join(', ')}`);
   process.exit(2);

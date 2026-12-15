@@ -24,6 +24,23 @@ export const Prati: React.FC<PratiProps> = (p) => {
           </Sequence>
         ) : null,
       )}
+      {/* tiha sirena u daljini dok nitko ne govori */}
+      {(() => {
+        const hook = p.audio.find((a) => a.key === 'hook');
+        const from = hook ? hook.start + hook.duration + 0.1 : 0;
+        const to = p.endStart + 0.35;
+        if (to - from < 1) return null;
+        const len = F(to - from);
+        return (
+          <Sequence from={F(from)} durationInFrames={len}>
+            <Audio
+              src={staticFile('sfx/sirena.wav')}
+              loop
+              volume={(f) => 0.12 * Math.min(1, f / F(0.8), (len - f) / F(0.4))}
+            />
+          </Sequence>
+        );
+      })()}
       <Sequence from={0} durationInFrames={F(1.2)}>
         <Audio src={staticFile('sfx/whoosh.wav')} volume={0.5} />
       </Sequence>

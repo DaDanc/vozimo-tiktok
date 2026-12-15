@@ -146,3 +146,13 @@ export async function scheduledPosts(channelId: string) {
   );
   return d.posts.edges.map((e) => e.node);
 }
+
+/** Briše (otkazuje) zakazanu objavu. */
+export async function deletePost(id: string) {
+  const d = await gql<{ deletePost: { __typename: string; message?: string } }>(
+    `mutation($id: PostId!) { deletePost(input: { id: $id }) { __typename ... on MutationError { message } } }`,
+    { id },
+  );
+  if (d.deletePost.message) throw new BufferError(d.deletePost.message);
+  return d.deletePost.__typename;
+}
