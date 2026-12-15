@@ -168,6 +168,7 @@ async function cmdDan() {
   const channel = await buffer.vozimoChannel(CFG.kanal);
   const errors: string[] = [];
   let done = 0;
+  const pratiFill: typeof slots = [];
   for (const slot of slots) {
     let due = slot.due ? dueFor(slot.due, new Date()) : new Date(0);
     if (!due) {
@@ -177,6 +178,11 @@ async function cmdDan() {
     const failedHere: string[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
       const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere, CFG.redoslijed_tezina);
+      if (!item && !remaining(q, used)) {
+        // pitanja su potrošena – termin popuni „Prati“ video (naizmjence Audi / BMW)
+        pratiFill.push(slot);
+        break;
+      }
       if (!item) {
         errors.push(remaining(q, used) ? 'Nema scenarija koji ne ponavlja temu prethodnog videa.' : 'Nema više neobjavljenih odobrenih scenarija!');
         break;
@@ -222,8 +228,12 @@ async function cmdDan() {
   // „Prati bijeli BMW / žuti Audi“
   const pratiAll = existsSync('data/prati.json') ? (JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw' }[]) : [];
   const usedIdsNow = () => new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
-  for (const slot of pratiSlots) {
-    const car = slot.termin.endsWith(CFG.termini_prati![0]!) ? 'audi' : 'bmw';
+  const allPrati = [
+    ...pratiSlots.map((s) => ({ termin: s.termin, due: s.due as Date, car: (s.termin.endsWith(CFG.termini_prati![0]!) ? 'audi' : 'bmw') as 'audi' | 'bmw' })),
+    ...pratiFill.filter((s) => s.due).map((s, i) => ({ termin: s.termin, due: s.due as Date, car: (i % 2 ? 'bmw' : 'audi') as 'audi' | 'bmw' })),
+  ];
+  for (const slot of allPrati) {
+    const car = slot.car;
     const due = dueFor(slot.due, new Date());
     if (!due) continue;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -252,6 +262,7 @@ async function cmdDan() {
       used.objavljeno.push({ id: item.id, format: 'prati', topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
       saveUsed(used);
       console.log(`::notice::${item.id} (Prati ${car}) zakazan za ${day} ${localHm(due, TZ)}`);
+      if (pratiFill.some((s) => s.termin === slot.termin)) done++;
       break;
     }
   }
