@@ -339,7 +339,7 @@
       "opis": "A, B ili C? 🤔\n\n#vozačka #polaganje #autoškola #raskrižje",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291524/vozimo-tiktok/s028-2026-12-15.mp4",
       "bufferPost": "6b207e068f61f5c2da3e231e",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "z07",
@@ -350,6 +350,28 @@
       "opis": "Ovaj znak puno ljudi pomiješa 👀\n\n#vozačka #polaganje #prometniznakovi #autoškola",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797291592/vozimo-tiktok/z07-2026-12-15.mp4",
       "bufferPost": "6b207e4aac21d036a8c6841c",
+      "status": "otkazano"
+    },
+    {
+      "id": "a001",
+      "format": "prati",
+      "topic": "prati-a",
+      "termin": "2026-12-15 rucno-a001",
+      "zakazano": "2026-12-15T18:56:00.000Z",
+      "opis": "Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?\n\n#vozačka #polaganje #promet #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797360333/vozimo-tiktok/a001-2026-12-15.mp4",
+      "bufferPost": "6b218acf93c5b5ab8e46f4a8",
+      "status": "zakazano"
+    },
+    {
+      "id": "b001",
+      "format": "prati",
+      "topic": "prati-b",
+      "termin": "2026-12-15 rucno-b001",
+      "zakazano": "2026-12-15T19:26:00.000Z",
+      "opis": "Koliko si grešaka izbrojao? 👀\n\n#vozačka #propisi #promet #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797360382/vozimo-tiktok/b001-2026-12-15.mp4",
+      "bufferPost": "6b218b00775bf43bef0350a5",
       "status": "zakazano"
     }
   ],
