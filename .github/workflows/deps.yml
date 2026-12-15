@@ -1,0 +1,29 @@
+name: Dodaj npm pakete
+
+# Ručno: instalira zadane npm pakete i commita package.json + package-lock.json (lokalno nema mreže).
+on:
+  workflow_dispatch:
+    inputs:
+      paketi:
+        description: "npm paketi, npr. three @react-three/fiber"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --save-exact ${{ inputs.paketi }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git diff --cached --quiet && exit 0
+          git commit -m "npm: ${{ inputs.paketi }}"
+          git push
