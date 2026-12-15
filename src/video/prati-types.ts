@@ -50,7 +50,7 @@ export interface Actor {
   /** okvir u kojem vrijede ključevi (zadano 0); ili `track` – putanja u svijetu po kojoj ide `s` (skretanja) */
   frame?: number;
   track?: Pt[];
-  /** intervali vožnje unatrag (auto okrenut suprotno od smjera putanje) */
+  /** dijelovi putanje (s od–do) koje auto vozi unatrag (okrenut suprotno od smjera putanje) */
   rev?: [number, number][];
   /** od kada se crta (npr. putnik koji izlazi iz auta) */
   visibleFrom?: number;

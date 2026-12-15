@@ -2,7 +2,7 @@
  * Crtanje jednog kadra formata „Prati bijeli auto“ – čisti React (bez Remotiona), da se može pregledati i bez rendera.
  * `t` = vrijeme u sekundama, `pop(start)` = 0→1 animacija pojavljivanja (Remotion spring ili jednostavna krivulja).
  */
-import { actorAt, blinkAt, frameToWorld, lightAt, worldAt } from './prati-motion';
+import { actorAt, blinkAt, cameraAngle, frameToWorld, lightAt, worldAt } from './prati-motion';
 import type { Actor, Feature, Frame, PratiProps } from './prati-types';
 import { H, HERO_Y, LANE_W, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
 
@@ -33,15 +33,8 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
   const hero = p.actors.find((a) => a.hero)!;
   const tc = Math.min(t, p.endStart);
   const hw = worldAt(hero, tc, p.frames);
-  // kamera prati smjer auta (izglađeno), auto je uvijek okrenut prema gore
-  let sx = 0;
-  let sy = 0;
-  for (let k = -4; k <= 4; k++) {
-    const h = worldAt(hero, Math.max(0, tc + k * 0.1), p.frames).heading * (Math.PI / 180);
-    sx += Math.sin(h);
-    sy += Math.cos(h);
-  }
-  const camAng = (Math.atan2(sx, sy) * 180) / Math.PI;
+  // kamera prati smjer ceste po kojoj auto vozi (izglađeno kroz vrijeme), auto je uvijek okrenut prema gore
+  const camAng = cameraAngle(hero, tc);
   const near = (wx: number, wy: number, r = 2300) => Math.hypot(wx - hw.x, wy - hw.y) < r;
   const fw = (f: Feature) => p.frames[f.frame ?? 0]!;
   const fs = (f: Feature) => ('s' in f ? f.s : 's0' in f ? (f.s0 + f.s1) / 2 : 0);
@@ -429,7 +422,7 @@ const ActorEl: React.FC<{ a: Actor; t: number; frames: Frame[]; near: (x: number
   const st = actorAt(a, t);
   const w = worldAt(a, t, frames);
   if (!near(w.x, w.y, 1900)) return null;
-  const reversing = !!a.rev?.some(([p, q]) => t >= p && t < q) && Math.abs(st.v) > 1;
+  const reversing = !!a.rev?.some(([p, q]) => st.s > p + 0.01 && st.s <= q) && Math.abs(st.v) > 1;
   const { len: L, wid: Wd } = a;
   if (a.kind === 'pjesak') {
     const phase = Math.sin(t * 10) * (st.v !== 0 || actorAt(a, t + 0.05).x !== st.x ? 6 : 0);

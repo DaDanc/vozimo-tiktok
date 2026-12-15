@@ -118,9 +118,9 @@ function turnHero(c: Ctx, dir: 1 | -1, R: number, v: number, x: number, rev = fa
     pts.push([C[0] - dir * R * rt[0] * Math.cos(ph) + R * fw[0] * Math.sin(ph), C[1] - dir * R * rt[1] * Math.cos(ph) + R * fw[1] * Math.sin(ph)]);
   }
   const len = addTrack(c, pts);
-  const t0 = c.hero.t;
+  const sA = c.hero.s;
   c.hero.go(len, v, x);
-  if (rev) c.heroRev.push([t0, c.hero.t + 0.01]);
+  if (rev) c.heroRev.push([sA, c.hero.s]);
   c.roadTo[c.f] ??= s1 + 1500;
   const end = pts[pts.length - 1]!;
   return newHeroFrame(c, { ox: end[0], oy: end[1], a: f.a + dir * 90, s0: s1 + len, lot: f.lot });
@@ -980,14 +980,15 @@ const parking: Seg = (c, variant) => {
     // proveze se pokraj mjesta, stane i parkira se unatrag
     h.go(sk + Rp + 40 - 300 - h.s, V * 0.5).go(300, 0);
     const P = frameToWorld(c.frames[c.f]!, ROAD_C, h.s);
+    addTrack(c, [P]); // vrh putanje gdje auto stane i krene unatrag
     h.wait(0.5);
     const g = c.frames[c.f]!;
     newHeroFrame(c, { ox: P[0], oy: P[1], a: g.a + 180, s0: h.s, lot: true });
-    const tRev = h.t;
+    const sRev = h.s;
     h.go(40, V * 0.35);
     turnHero(c, -1, Rp, V * 0.3, ROAD_C, false);
     h.go(100, 0);
-    c.heroRev.push([tRev, 999]);
+    c.heroRev.push([sRev, 1e9]);
     return {
       key: 'parkirao-unatrag',
       mistake: false,

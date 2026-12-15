@@ -89,19 +89,57 @@ export function trackCum(track: Pt[]): number[] {
   return c;
 }
 
-/** Točka i smjer (stupnjevi od sjevera, u smjeru kazaljke) na putanji za duljinu s; izvan putanje se produžuje ravno. */
+const segAng = (a: Pt, b: Pt) => (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI;
+const wrap = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+/** Kut u vrhu putanje: sredina susjednih segmenata (na povratku unatrag – kut dolaznog segmenta). */
+function vertexAng(track: Pt[], j: number, own: number): number {
+  const n = track.length;
+  if (j <= 0 || j >= n - 1) return own;
+  const a = segAng(track[j - 1]!, track[j]!);
+  const b = segAng(track[j]!, track[j + 1]!);
+  const d = wrap(b - a);
+  // vrh gdje auto mijenja smjer (vožnja unatrag): svaki segment zadržava svoj kut
+  return Math.abs(d) > 120 ? own : a + d / 2;
+}
+
+/** Točka i smjer (stupnjevi od sjevera, u smjeru kazaljke) na putanji za duljinu s; smjer se glatko mijenja između vrhova. */
 export function trackAt(track: Pt[], s: number): { x: number; y: number; ang: number } {
   const c = trackCum(track);
   const n = track.length;
   let i = 1;
-  if (s <= 0) i = 1;
-  else if (s >= c[n - 1]!) i = n - 1;
-  else while (i < n - 1 && c[i]! < s) i++;
+  if (s >= c[n - 1]!) i = n - 1;
+  else if (s > 0) while (i < n - 1 && c[i]! < s) i++;
   const a = track[i - 1]!;
   const b = track[i]!;
   const seg = c[i]! - c[i - 1]! || 1;
   const f = (s - c[i - 1]!) / seg;
-  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI };
+  let ang: number;
+  if (f <= 0 || f >= 1) ang = segAng(a, b);
+  else {
+    // glatki prijelaz kuta samo u kratkim segmentima (zavoji); dugi ravni dijelovi zadržavaju svoj smjer
+    const own = segAng(a, b);
+    const a0 = seg < 120 ? vertexAng(track, i - 1, own) : own;
+    const a1 = seg < 120 ? vertexAng(track, i, own) : own;
+    ang = a0 + wrap(a1 - a0) * f;
+  }
+  return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang };
+}
+
+/** Smjer kamere: smjer putanje bijelog auta (bez zakretanja pri prestrojavanju), glatko kroz vrijeme. */
+export function cameraAngle(hero: Actor, t: number): number {
+  let sx = 0;
+  let sy = 0;
+  // široki Gaussov prozor (σ ≈ 0,55 s): zavoj od 90° kamera prati mekano kroz ~2 s
+  for (let k = -24; k <= 24; k++) {
+    const tt = Math.max(0, t + k * 0.05);
+    const w = Math.exp(-((k / 11) ** 2));
+    const st = actorAt(hero, tt);
+    let a = hero.track ? trackAt(hero.track, st.s).ang : 0;
+    if (hero.rev?.some(([p, q]) => st.s > p + 0.01 && st.s <= q)) a += 180;
+    sx += w * Math.sin((a * Math.PI) / 180);
+    sy += w * Math.cos((a * Math.PI) / 180);
+  }
+  return (Math.atan2(sx, sy) * 180) / Math.PI;
 }
 
 /** Glatki smjer putanje (za kameru). */
@@ -136,7 +174,7 @@ export function worldAt(a: Actor, t: number, frames: Frame[]): { x: number; y: n
     [x, y] = frameToWorld(f, st.x, st.s);
     heading = f.a + st.heading;
   }
-  if (a.rev?.some(([p, q]) => t >= p && t < q)) heading += 180;
+  if (a.rev?.some(([p, q]) => st.s > p + 0.01 && st.s <= q)) heading += 180;
   return { x, y, heading, v: st.v };
 }
 
