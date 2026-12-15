@@ -1,6 +1,6 @@
 /**
  * Generira zvučne efekte (bez autorskih prava – nastaju ovom skriptom, CC0):
- * public/sfx/tick.wav, ding.wav, whoosh.wav, pop.wav, sirena.wav (dvotonska sirena u daljini, petlja 4,8 s)
+ * public/sfx/tick.wav, ding.wav, whoosh.wav, pop.wav, sirena.wav (policijska sirena „wail“ u daljini, petlja 4,8 s)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -85,27 +85,17 @@ function pop() {
   return s;
 }
 
-/** Dvotonska sirena (kao policijska u daljini): 440/587 Hz po 0,6 s, mekani rubovi, zvuči prigušeno. */
+/** Policijska sirena (zavijanje gore-dolje, „wail“) kao u daljini: 650–1350 Hz, ciklus 2,4 s. */
 function sirena() {
   const n = Math.round(SR * 4.8);
   const s = new Float32Array(n);
   let ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i / SR;
-    const k = Math.floor(t / 0.6) % 2;
-    const u = (t % 0.6) / 0.6;
-    const glide = Math.min(1, u / 0.06); // kratki klizni prijelaz između tonova
-    const f = k ? 440 + (587 - 440) * (1 - glide) : 587 + (440 - 587) * (1 - glide);
+    const f = 650 + 700 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 2.4));
     ph += (2 * Math.PI * f) / SR;
-    const tone = Math.sin(ph) * 0.6 + Math.sin(2 * ph) * 0.25 + Math.sin(3 * ph) * 0.12 + Math.sin(5 * ph) * 0.05;
-    // blago titranje glasnoće (udaljenost, odjek)
-    s[i] = tone * 0.45 * (0.85 + 0.15 * Math.sin(2 * Math.PI * 0.4 * t));
-  }
-  // meki početak/kraj da petlja nema klik
-  const fade = Math.round(SR * 0.02);
-  for (let i = 0; i < fade; i++) {
-    s[i]! *= i / fade;
-    s[n - 1 - i]! *= i / fade;
+    const tone = Math.sin(ph) * 0.62 + Math.sin(2 * ph) * 0.22 + Math.sin(3 * ph) * 0.1 + Math.sin(4 * ph) * 0.04;
+    s[i] = tone * 0.42 * (0.88 + 0.12 * Math.sin(2 * Math.PI * 0.3 * t));
   }
   return s;
 }
