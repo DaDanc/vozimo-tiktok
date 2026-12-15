@@ -19,7 +19,7 @@
     "@react-three/fiber": "9.1.2",
     "@remotion/cli": "^4.0.549",
     "@remotion/google-fonts": "^4.0.549",
-    "@remotion/three": "4.0.550",
+    "@remotion/three": "4.0.549",
     "@types/three": "0.171.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
