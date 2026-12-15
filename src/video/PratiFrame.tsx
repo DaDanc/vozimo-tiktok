@@ -14,7 +14,22 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 
-export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; pop: (start: number) => number }> = ({ p, t, font, pop }) => {
+/** vozimo.eu logo (ikona + tekst, kao na bannerima profila). */
+const Logo: React.FC<{ y: number; logoFont: string }> = ({ y, logoFont }) => (
+  <g transform={`translate(${W / 2 - 205}, ${y - 44})`}>
+    <g transform="scale(0.88)">
+      <path d="M8 14h24l24 72H40Z" fill="#60A5FA" stroke="#60A5FA" strokeWidth={4} strokeLinejoin="round" />
+      <path d="M68 14h24L60 86H40Z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth={4} strokeLinejoin="round" />
+      <path d="M79 21 52 80" stroke="#1E3A8A" strokeWidth={3.5} strokeDasharray="7 6" strokeLinecap="round" />
+    </g>
+    <text x={102} y={70} fontSize={76} fontWeight={800} fontFamily={logoFont} letterSpacing={-1}>
+      <tspan fill="#fff">vozimo</tspan>
+      <tspan fill="#60A5FA">.eu</tspan>
+    </text>
+  </g>
+);
+
+export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logoFont?: string; pop: (start: number) => number }> = ({ p, t, font, logoFont = font, pop }) => {
   const hero = p.actors.find((a) => a.hero)!;
   const cam = actorAt(hero, Math.min(t, p.endStart)).s;
   const Y = (s: number) => HERO_Y - (s - cam);
@@ -75,11 +90,12 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; pop:
       <ActorEl a={hero} t={t} Y={Y} />
       </g>
       {/* naslov */}
-      <rect width={W} height={560} fill="url(#top)" />
-      <text x={W / 2} y={205} fontSize={98} fontWeight={800} fill="#fff" textAnchor="middle" fontStyle="italic" letterSpacing={-1}>
+      <rect width={W} height={600} fill="url(#top)" />
+      <Logo y={92} logoFont={logoFont} />
+      <text x={W / 2} y={232} fontSize={92} fontWeight={800} fill="#fff" textAnchor="middle" fontStyle="italic" letterSpacing={-1}>
         {p.title}
       </text>
-      <g transform={`translate(${W / 2}, 305) rotate(-2.5) scale(${pop(0.15)})`}>
+      <g transform={`translate(${W / 2}, 330) rotate(-2.5) scale(${pop(0.15)})`}>
         <rect x={-470} y={-52} width={940} height={98} rx={14} fill={C.light} filter="url(#sh)" />
         <text y={18} fontSize={50} fontWeight={800} fill={C.dark} textAnchor="middle">
           {p.badge}

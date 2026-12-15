@@ -9,7 +9,7 @@ import type { Actor, Blink, Feature, Key, PratiAudio, PratiData, PratiProps } fr
 import { LEFT_LANE, RIGHT_LANE, ROAD_R } from '../video/prati-types';
 
 export const FPS = 30;
-const V = 480; // px/s ≈ 50 km/h (auto 150 px ≈ 4,5 m)
+let V = 480; // px/s ≈ 50 km/h (auto 150 px ≈ 4,5 m); BMW vozi brže
 const CURB_X = ROAD_R - 46; // auto zaustavljen uz desni rub
 const WALK_R = ROAD_R + 70; // nogostup desno
 const WALK_L = 2 * 540 - WALK_R; // nogostup lijevo
@@ -167,7 +167,19 @@ const pjesacki: Seg = (c, variant) => {
     h.wait(go - h.t).go(420, V);
     return { key: 'pjesacki-stao', mistake: false, trick: false, text: 'Zaustavio se i propustio pješaka na prijelazu.', article: 'čl. 134. ZSPC' };
   }
-  // nije propustio pješaka koji je već stupio na prijelaz
+  if (variant === 'ceka') {
+    // pješak stoji na rubu i još nije stupio na prijelaz → nije obavezno stati (čl. 134. st. 1.)
+    c.actors.push(ped(`p${c.n}`, pick(SHIRTS, c.r), [{ t: 0, s: C + 45, v: 0, x: WALK_R - 22 }], -90));
+    h.go(C + 500 - h.s, V);
+    return {
+      key: 'pjesacki-pjesak-ceka',
+      mistake: false,
+      trick: true,
+      text: 'Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.',
+      article: 'čl. 134. st. 1. ZSPC',
+    };
+  }
+  // nije propustio pješaka koji je već stupio na prijelaz (pješak je na drugoj strani ceste – ljudi će se svađati)
   const tPass = h.t + (C - 75 - h.s) / V;
   c.actors.push(ped(`p${c.n}`, pick(SHIRTS, c.r), walk(C + 45, WALK_L, tPass - 2.3, [[485, tPass + 0.55], [WALK_R, 0]]), 90));
   h.go(C + 500 - h.s, V);
@@ -378,7 +390,7 @@ const busIzlazi: Seg = (c, variant) => {
 
 const MIDDLE: { seg: Seg; variants: string[] }[] = [
   { seg: semafor, variants: ['ok', 'zuto', 'crveno'] },
-  { seg: pjesacki, variants: ['ok', 'nije'] },
+  { seg: pjesacki, variants: ['ok', 'nije', 'ceka'] },
   { seg: obilazi, variants: ['bus-ok', 'bus-bez', 'kombi-ok', 'kombi-bez'] },
   { seg: pretjecanje, variants: ['ok', 'pred-prijelazom'] },
 ];
@@ -386,13 +398,14 @@ const LAST: { seg: Seg; variants: string[] }[] = [
   { seg: zaustavlja, variants: ['ok', 'bus', 'prijelaz'] },
   { seg: busIzlazi, variants: ['ok', 'nije'] },
 ];
-const isMistake = (v: string) => !['ok', 'zuto', 'bus-ok', 'kombi-ok'].includes(v);
+const isMistake = (v: string) => !['ok', 'zuto', 'bus-ok', 'kombi-ok', 'ceka'].includes(v);
 
-export const HOOK_SPOKEN = [
-  'Prati bijeli auto. Koliko grešaka napravi? Pazi, nije sve što izgleda pogrešno zaista greška.',
-  'Prati bijeli auto i broji greške. Oprez, neke stvari samo izgledaju kao greška.',
-  'Koliko grešaka napravi bijeli auto? Gledaj pažljivo, i žmigavce.',
-];
+export type Car = 'audi' | 'bmw';
+export const CARS_INFO: Record<Car, { name: string; color: string; speed: number; segments: number; targets: number[]; hooks: string[] }> = {
+  // Audi: oprezan, 1–3 greške; BMW: vozi kao lud, 3–5 grešaka, brži i 5 dionica
+  audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 480, segments: 4, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
+  bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 560, segments: 5, targets: [3, 4, 5], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
+};
 export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
 
 export interface Built {
@@ -403,10 +416,12 @@ export interface Built {
 }
 
 /** Vožnja za zadani id i ciljani broj grešaka (0–4). */
-export function buildPrati(id: string, target: number): Built {
+export function buildPrati(id: string, target: number, car: Car): Built {
+  const info = CARS_INFO[car];
+  V = info.speed;
   const r = rng(hashStr(`prati-${id}`));
   for (let attempt = 0; attempt < 2000; attempt++) {
-    const mids = shuffle(MIDDLE, r).slice(0, 3);
+    const mids = shuffle(MIDDLE, r).slice(0, info.segments - 1);
     const last = pick(LAST, r);
     const variants = [...mids.map((m) => pick(m.variants, r)), pick(last.variants, r)];
     const k = variants.filter(isMistake).length;
@@ -420,17 +435,17 @@ export function buildPrati(id: string, target: number): Built {
       steps.push(m.seg(ctx, variants[i]!));
     });
     // barem jedna „zamka“ (izgleda kao greška, a nije) kad ima mjesta
-    if (target < 4 && !steps.some((s) => s.trick)) continue;
+    if (target < info.segments && !steps.some((s) => s.trick)) continue;
     const endStart = (steps.at(-1)!.key.startsWith('zaustavio') ? hero.t - 0.6 : hero.t - 0.2);
     if (endStart > 19.6) continue; // cijeli video ≤ 25 s (kraj ≈ 5 s)
-    const heroActor: Actor = { ...vehicle('hero', 'auto', '#f8fafc', hero), hero: true };
+    const heroActor: Actor = { ...vehicle('hero', 'auto', info.color, hero), hero: true };
     const actors = [...ctx.actors, heroActor];
     const crash = collision(actors, endStart);
     if (crash) {
       if (process.env.PRATI_DEBUG) console.error(`${id}: sudar ${crash} (${steps.map((x) => x.key).join(', ')})`);
       continue; // ova kombinacija ne valja – probaj drugu
     }
-    const hookText = pick(HOOK_SPOKEN, r);
+    const hookText = pick(info.hooks, r);
     const ctaText = pick(CTA_SPOKEN, r);
     return {
       scenario: { id, steps, mistakes: k },
@@ -439,7 +454,7 @@ export function buildPrati(id: string, target: number): Built {
       props: {
         id,
         fps: FPS,
-        title: 'PRATI BIJELI AUTO',
+        title: `PRATI ${info.name}`,
         badge: 'KOLIKO GREŠAKA NAPRAVI? 🤔',
         endStart,
         actors,

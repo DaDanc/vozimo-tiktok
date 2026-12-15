@@ -36,10 +36,10 @@ function tts(id: string, texts: Record<string, string>, rate: string): TtsResult
 
 /** Format „Prati bijeli auto“ (p001…): glas za uvod i kraj, odgovor u out/<id>/odgovor.txt. */
 function renderPrati(id: string) {
-  const all = JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; mistakes: number; answer: string }[];
+  const all = JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw'; mistakes: number; answer: string }[];
   const d = all.find((x) => x.id === id);
   if (!d) throw new Error(`Nepoznat id ${id} (data/prati.json)`);
-  const b = buildPrati(id, d.mistakes);
+  const b = buildPrati(id, d.mistakes, d.car);
   const texts = { hook: b.hookText, cta: b.ctaText };
   const t = noTts ? { hook: estimatePrati(texts.hook), cta: estimatePrati(texts.cta) } : tts(id, texts, '+5%');
   const clip = (k: 'hook' | 'cta') => ({ src: noTts ? null : (t as TtsResult)[k]!.file, text: texts[k], duration: t[k]!.duration, words: t[k]!.words });
@@ -58,7 +58,7 @@ function renderPrati(id: string) {
 }
 
 for (const id of ids) {
-  if (/^p\d+$/.test(id)) {
+  if (/^[ab]\d+$/.test(id)) {
     renderPrati(id);
     continue;
   }

@@ -1,57 +1,9 @@
 [
  {
-  "id": "p001",
+  "id": "a001",
+  "car": "audi",
   "mistakes": 2,
   "steps": [
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "obilazi-bus-bez-zmigavca",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
- },
- {
-  "id": "p002",
-  "mistakes": 1,
-  "steps": [
-   {
-    "key": "obilazi-kombi-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
    {
     "key": "semafor-zuto",
     "mistake": false,
@@ -60,25 +12,40 @@
     "article": "čl. 59. st. 1. t. 3. ZSPC"
    },
    {
-    "key": "propustio-autobus",
+    "key": "pjesacki-pjesak-ceka",
     "mistake": false,
-    "trick": false,
-    "text": "Pustio je gradski autobus da se uključi u promet sa stajališta.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p003",
-  "mistakes": 3,
-  "steps": [
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
    {
-    "key": "obisao-vozilo-pred-prijelazom",
+    "key": "obilazi-kombi-bez-zmigavca",
     "mistake": true,
     "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "zaustavio-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Zaustavio se manje od 5 m ispred pješačkog prijelaza.",
+    "article": "čl. 82. st. 1. t. 1. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n3. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
+ },
+ {
+  "id": "b001",
+  "car": "bmw",
+  "mistakes": 4,
+  "steps": [
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
    },
    {
     "key": "pjesacki-nije-propustio",
@@ -95,19 +62,34 @@
     "article": "čl. 59. ZSPC"
    },
    {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "zaustavio-na-stajalistu",
+    "mistake": true,
+    "trick": false,
+    "text": "Zaustavio se na autobusnom stajalištu.",
+    "article": "čl. 82. st. 1. t. 9. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
+  "answer": "Točan odgovor: 4 greške\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n5. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
  },
  {
-  "id": "p004",
-  "mistakes": 2,
+  "id": "a002",
+  "car": "audi",
+  "mistakes": 1,
   "steps": [
+   {
+    "key": "pjesacki-pjesak-ceka",
+    "mistake": false,
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
    {
     "key": "obilazi-kombi-ok",
     "mistake": false,
@@ -116,18 +98,11 @@
     "article": "čl. 44. ZSPC"
    },
    {
-    "key": "semafor-zuto",
+    "key": "semafor-crveno-stao",
     "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "obisao-vozilo-pred-prijelazom",
-    "mistake": true,
     "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
+    "text": "Na crveno se zaustavio i krenuo tek na zeleno.",
+    "article": "čl. 59. ZSPC"
    },
    {
     "key": "nije-propustio-autobus",
@@ -137,18 +112,33 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ✅ Na crveno se zaustavio i krenuo tek na zeleno. (čl. 59. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p005",
-  "mistakes": 0,
+  "id": "b002",
+  "car": "bmw",
+  "mistakes": 3,
   "steps": [
    {
-    "key": "pjesacki-stao",
+    "key": "obilazi-kombi-ok",
     "mistake": false,
+    "trick": true,
+    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
     "trick": false,
-    "text": "Zaustavio se i propustio pješaka na prijelazu.",
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
     "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
    },
    {
     "key": "semafor-zuto",
@@ -158,24 +148,18 @@
     "article": "čl. 59. st. 1. t. 3. ZSPC"
    },
    {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 0 grešaka\n\n1. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
+  "answer": "Točan odgovor: 3 greške\n\n1. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p006",
+  "id": "a003",
+  "car": "audi",
   "mistakes": 3,
   "steps": [
    {
@@ -210,29 +194,37 @@
   "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
  },
  {
-  "id": "p007",
-  "mistakes": 1,
+  "id": "b003",
+  "car": "bmw",
+  "mistakes": 5,
   "steps": [
    {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-stao",
-    "mistake": false,
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
     "trick": false,
-    "text": "Zaustavio se i propustio pješaka na prijelazu.",
-    "article": "čl. 134. ZSPC"
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
    },
    {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
    },
    {
     "key": "nije-propustio-autobus",
@@ -242,20 +234,50 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 5 grešaka\n\n1. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p008",
+  "id": "a004",
+  "car": "audi",
+  "mistakes": 1,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "pjesacki-stao",
+    "mistake": false,
+    "trick": false,
+    "text": "Zaustavio se i propustio pješaka na prijelazu.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "zaustavio-uz-rub-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
+    "article": "čl. 80. i 82. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 1 greška\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
+ },
+ {
+  "id": "b004",
+  "car": "bmw",
   "mistakes": 4,
   "steps": [
    {
-    "key": "obisao-vozilo-pred-prijelazom",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
-   },
-   {
     "key": "obilazi-kombi-bez-zmigavca",
     "mistake": true,
     "trick": false,
@@ -263,6 +285,20 @@
     "article": "čl. 44. ZSPC"
    },
    {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
     "key": "semafor-crveno-prosao",
     "mistake": true,
     "trick": false,
@@ -277,123 +313,19 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 4 greške\n\n1. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n2. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 4 greške\n\n1. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p009",
+  "id": "a005",
+  "car": "audi",
   "mistakes": 2,
   "steps": [
    {
-    "key": "semafor-zuto",
+    "key": "pjesacki-pjesak-ceka",
     "mistake": false,
     "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "nije-propustio-autobus",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p010",
-  "mistakes": 1,
-  "steps": [
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "obilazi-kombi-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "semafor-crveno-prosao",
-    "mistake": true,
-    "trick": false,
-    "text": "Prošao je kroz crveno svjetlo.",
-    "article": "čl. 59. ZSPC"
-   },
-   {
-    "key": "propustio-autobus",
-    "mistake": false,
-    "trick": false,
-    "text": "Pustio je gradski autobus da se uključi u promet sa stajališta.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p011",
-  "mistakes": 3,
-  "steps": [
-   {
-    "key": "obilazi-bus-bez-zmigavca",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "zaustavio-na-stajalistu",
-    "mistake": true,
-    "trick": false,
-    "text": "Zaustavio se na autobusnom stajalištu.",
-    "article": "čl. 82. st. 1. t. 9. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
- },
- {
-  "id": "p012",
-  "mistakes": 2,
-  "steps": [
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
    },
    {
     "key": "semafor-zuto",
@@ -408,426 +340,6 @@
     "trick": false,
     "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
     "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "propustio-autobus",
-    "mistake": false,
-    "trick": false,
-    "text": "Pustio je gradski autobus da se uključi u promet sa stajališta.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p013",
-  "mistakes": 2,
-  "steps": [
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "zaustavio-na-stajalistu",
-    "mistake": true,
-    "trick": false,
-    "text": "Zaustavio se na autobusnom stajalištu.",
-    "article": "čl. 82. st. 1. t. 9. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
- },
- {
-  "id": "p014",
-  "mistakes": 1,
-  "steps": [
-   {
-    "key": "obilazi-bus-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 41. i 44. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "propustio-autobus",
-    "mistake": false,
-    "trick": false,
-    "text": "Pustio je gradski autobus da se uključi u promet sa stajališta.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 41. i 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p015",
-  "mistakes": 3,
-  "steps": [
-   {
-    "key": "obisao-vozilo-pred-prijelazom",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "zaustavio-na-stajalistu",
-    "mistake": true,
-    "trick": false,
-    "text": "Zaustavio se na autobusnom stajalištu.",
-    "article": "čl. 82. st. 1. t. 9. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
- },
- {
-  "id": "p016",
-  "mistakes": 2,
-  "steps": [
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "obilazi-bus-bez-zmigavca",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n2. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
- },
- {
-  "id": "p017",
-  "mistakes": 0,
-  "steps": [
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-stao",
-    "mistake": false,
-    "trick": false,
-    "text": "Zaustavio se i propustio pješaka na prijelazu.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 0 grešaka\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
- },
- {
-  "id": "p018",
-  "mistakes": 3,
-  "steps": [
-   {
-    "key": "semafor-crveno-prosao",
-    "mistake": true,
-    "trick": false,
-    "text": "Prošao je kroz crveno svjetlo.",
-    "article": "čl. 59. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "nije-propustio-autobus",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p019",
-  "mistakes": 1,
-  "steps": [
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "obilazi-kombi-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "zaustavio-uz-rub-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
-    "article": "čl. 80. i 82. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
- },
- {
-  "id": "p020",
-  "mistakes": 4,
-  "steps": [
-   {
-    "key": "obisao-vozilo-pred-prijelazom",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
-   },
-   {
-    "key": "semafor-crveno-prosao",
-    "mistake": true,
-    "trick": false,
-    "text": "Prošao je kroz crveno svjetlo.",
-    "article": "čl. 59. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "zaustavio-na-stajalistu",
-    "mistake": true,
-    "trick": false,
-    "text": "Zaustavio se na autobusnom stajalištu.",
-    "article": "čl. 82. st. 1. t. 9. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 4 greške\n\n1. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n2. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
- },
- {
-  "id": "p021",
-  "mistakes": 2,
-  "steps": [
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-nije-propustio",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "nije-propustio-autobus",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p022",
-  "mistakes": 1,
-  "steps": [
-   {
-    "key": "pjesacki-stao",
-    "mistake": false,
-    "trick": false,
-    "text": "Zaustavio se i propustio pješaka na prijelazu.",
-    "article": "čl. 134. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "zaustavio-na-stajalistu",
-    "mistake": true,
-    "trick": false,
-    "text": "Zaustavio se na autobusnom stajalištu.",
-    "article": "čl. 82. st. 1. t. 9. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
- },
- {
-  "id": "p023",
-  "mistakes": 3,
-  "steps": [
-   {
-    "key": "semafor-zuto",
-    "mistake": false,
-    "trick": true,
-    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
-    "article": "čl. 59. st. 1. t. 3. ZSPC"
-   },
-   {
-    "key": "obisao-vozilo-pred-prijelazom",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
-    "article": "čl. 74. ZSPC"
-   },
-   {
-    "key": "obilazi-kombi-bez-zmigavca",
-    "mistake": true,
-    "trick": false,
-    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
-    "article": "čl. 44. ZSPC"
-   },
-   {
-    "key": "nije-propustio-autobus",
-    "mistake": true,
-    "trick": false,
-    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
-    "article": "čl. 45. st. 3. ZSPC"
-   }
-  ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
- },
- {
-  "id": "p024",
-  "mistakes": 2,
-  "steps": [
-   {
-    "key": "semafor-crveno-prosao",
-    "mistake": true,
-    "trick": false,
-    "text": "Prošao je kroz crveno svjetlo.",
-    "article": "čl. 59. ZSPC"
-   },
-   {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "pjesacki-stao",
-    "mistake": false,
-    "trick": false,
-    "text": "Zaustavio se i propustio pješaka na prijelazu.",
-    "article": "čl. 134. ZSPC"
    },
    {
     "key": "zaustavio-pred-prijelazom",
@@ -837,11 +349,91 @@
     "article": "čl. 82. st. 1. t. 1. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
+  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
  },
  {
-  "id": "p025",
-  "mistakes": 2,
+  "id": "b005",
+  "car": "bmw",
+  "mistakes": 5,
+  "steps": [
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 5 grešaka\n\n1. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n2. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n3. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a006",
+  "car": "audi",
+  "mistakes": 3,
+  "steps": [
+   {
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "semafor-zuto",
+    "mistake": false,
+    "trick": true,
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
+   },
+   {
+    "key": "zaustavio-na-stajalistu",
+    "mistake": true,
+    "trick": false,
+    "text": "Zaustavio se na autobusnom stajalištu.",
+    "article": "čl. 82. st. 1. t. 9. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
+ },
+ {
+  "id": "b006",
+  "car": "bmw",
+  "mistakes": 3,
   "steps": [
    {
     "key": "pretjecanje-ok",
@@ -851,11 +443,18 @@
     "article": "čl. 44. st. 3. ZSPC"
    },
    {
-    "key": "obilazi-bus-ok",
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "semafor-zuto",
     "mistake": false,
     "trick": true,
-    "text": "Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 41. i 44. ZSPC"
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
    },
    {
     "key": "pjesacki-nije-propustio",
@@ -872,25 +471,19 @@
     "article": "čl. 82. st. 1. t. 9. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 41. i 44. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
+  "answer": "Točan odgovor: 3 greške\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
  },
  {
-  "id": "p026",
-  "mistakes": 1,
+  "id": "a007",
+  "car": "audi",
+  "mistakes": 2,
   "steps": [
    {
-    "key": "pretjecanje-ok",
+    "key": "pjesacki-pjesak-ceka",
     "mistake": false,
     "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "obilazi-kombi-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
-    "article": "čl. 44. ZSPC"
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
    },
    {
     "key": "semafor-crveno-prosao",
@@ -900,6 +493,13 @@
     "article": "čl. 59. ZSPC"
    },
    {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
     "key": "propustio-autobus",
     "mistake": false,
     "trick": false,
@@ -907,10 +507,90 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n2. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p027",
+  "id": "b007",
+  "car": "bmw",
+  "mistakes": 4,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pjesacki-pjesak-ceka",
+    "mistake": false,
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 4 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a008",
+  "car": "audi",
+  "mistakes": 1,
+  "steps": [
+   {
+    "key": "semafor-zuto",
+    "mistake": false,
+    "trick": true,
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "zaustavio-uz-rub-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
+    "article": "čl. 80. i 82. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n4. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
+ },
+ {
+  "id": "b008",
+  "car": "bmw",
   "mistakes": 3,
   "steps": [
    {
@@ -928,6 +608,13 @@
     "article": "čl. 74. ZSPC"
    },
    {
+    "key": "pjesacki-pjesak-ceka",
+    "mistake": false,
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
+   {
     "key": "semafor-zuto",
     "mistake": false,
     "trick": true,
@@ -942,32 +629,33 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n4. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p028",
-  "mistakes": 2,
+  "id": "a009",
+  "car": "audi",
+  "mistakes": 3,
   "steps": [
    {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
-    "key": "semafor-crveno-stao",
-    "mistake": false,
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
     "trick": false,
-    "text": "Na crveno se zaustavio i krenuo tek na zeleno.",
+    "text": "Prošao je kroz crveno svjetlo.",
     "article": "čl. 59. ZSPC"
    },
    {
-    "key": "pjesacki-nije-propustio",
+    "key": "obilazi-kombi-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
     "mistake": true,
     "trick": false,
-    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
-    "article": "čl. 134. ZSPC"
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
    },
    {
     "key": "nije-propustio-autobus",
@@ -977,11 +665,55 @@
     "article": "čl. 45. st. 3. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Na crveno se zaustavio i krenuo tek na zeleno. (čl. 59. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  },
  {
-  "id": "p029",
-  "mistakes": 0,
+  "id": "b009",
+  "car": "bmw",
+  "mistakes": 5,
+  "steps": [
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 5 grešaka\n\n1. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n2. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a010",
+  "car": "audi",
+  "mistakes": 1,
   "steps": [
    {
     "key": "pjesacki-stao",
@@ -991,13 +723,6 @@
     "article": "čl. 134. ZSPC"
    },
    {
-    "key": "pretjecanje-ok",
-    "mistake": false,
-    "trick": true,
-    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
-    "article": "čl. 44. st. 3. ZSPC"
-   },
-   {
     "key": "semafor-zuto",
     "mistake": false,
     "trick": true,
@@ -1005,18 +730,26 @@
     "article": "čl. 59. st. 1. t. 3. ZSPC"
    },
    {
-    "key": "propustio-autobus",
+    "key": "obilazi-kombi-ok",
     "mistake": false,
+    "trick": true,
+    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "zaustavio-pred-prijelazom",
+    "mistake": true,
     "trick": false,
-    "text": "Pustio je gradski autobus da se uključi u promet sa stajališta.",
-    "article": "čl. 45. st. 3. ZSPC"
+    "text": "Zaustavio se manje od 5 m ispred pješačkog prijelaza.",
+    "article": "čl. 82. st. 1. t. 1. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 0 grešaka\n\n1. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ✅ Pustio je gradski autobus da se uključi u promet sa stajališta. (čl. 45. st. 3. ZSPC)"
+  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
  },
  {
-  "id": "p030",
-  "mistakes": 3,
+  "id": "b010",
+  "car": "bmw",
+  "mistakes": 4,
   "steps": [
    {
     "key": "obilazi-bus-ok",
@@ -1024,6 +757,13 @@
     "trick": true,
     "text": "Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
     "article": "čl. 41. i 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
    },
    {
     "key": "semafor-crveno-prosao",
@@ -1040,6 +780,42 @@
     "article": "čl. 134. ZSPC"
    },
    {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 4 greške\n\n1. ✅ Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 41. i 44. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a011",
+  "car": "audi",
+  "mistakes": 2,
+  "steps": [
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "pjesacki-stao",
+    "mistake": false,
+    "trick": false,
+    "text": "Zaustavio se i propustio pješaka na prijelazu.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
     "key": "zaustavio-na-stajalistu",
     "mistake": true,
     "trick": false,
@@ -1047,6 +823,365 @@
     "article": "čl. 82. st. 1. t. 9. ZSPC"
    }
   ],
-  "answer": "Točan odgovor: 3 greške\n\n1. ✅ Obišao je autobus koji stoji na stajalištu preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 41. i 44. ZSPC)\n2. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
+  "answer": "Točan odgovor: 2 greške\n\n1. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n2. ✅ Zaustavio se i propustio pješaka na prijelazu. (čl. 134. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
+ },
+ {
+  "id": "b011",
+  "car": "bmw",
+  "mistakes": 5,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 5 grešaka\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a012",
+  "car": "audi",
+  "mistakes": 3,
+  "steps": [
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "semafor-zuto",
+    "mistake": false,
+    "trick": true,
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n2. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "b012",
+  "car": "bmw",
+  "mistakes": 3,
+  "steps": [
+   {
+    "key": "semafor-zuto",
+    "mistake": false,
+    "trick": true,
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
+   },
+   {
+    "key": "obilazi-bus-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "pjesacki-pjesak-ceka",
+    "mistake": false,
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 3 greške\n\n1. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n2. ❌ Obišao je autobus koji stoji na stajalištu, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n4. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a013",
+  "car": "audi",
+  "mistakes": 2,
+  "steps": [
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "semafor-zuto",
+    "mistake": false,
+    "trick": true,
+    "text": "Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći.",
+    "article": "čl. 59. st. 1. t. 3. ZSPC"
+   },
+   {
+    "key": "zaustavio-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Zaustavio se manje od 5 m ispred pješačkog prijelaza.",
+    "article": "čl. 82. st. 1. t. 1. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 2 greške\n\n1. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n2. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n3. ✅ Žuto se upalilo kad je već bio preblizu crti da bi se sigurno zaustavio – smio je proći. (čl. 59. st. 1. t. 3. ZSPC)\n4. ❌ Zaustavio se manje od 5 m ispred pješačkog prijelaza. (čl. 82. st. 1. t. 1. ZSPC)"
+ },
+ {
+  "id": "b013",
+  "car": "bmw",
+  "mistakes": 4,
+  "steps": [
+   {
+    "key": "obilazi-kombi-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 4 greške\n\n1. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "a014",
+  "car": "audi",
+  "mistakes": 1,
+  "steps": [
+   {
+    "key": "pjesacki-pjesak-ceka",
+    "mistake": false,
+    "trick": true,
+    "text": "Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati.",
+    "article": "čl. 134. st. 1. ZSPC"
+   },
+   {
+    "key": "obilazi-kombi-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 1 greška\n\n1. ✅ Pješak je stajao na rubu i još nije stupio na prijelaz – vozač nije morao stati. (čl. 134. st. 1. ZSPC)\n2. ✅ Obišao je dostavno vozilo koje stoji u traci preko isprekidane crte, polako i sa žmigavcem – to je dopušteno. (čl. 44. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
+ },
+ {
+  "id": "b014",
+  "car": "bmw",
+  "mistakes": 3,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "zaustavio-uz-rub-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.",
+    "article": "čl. 80. i 82. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n5. ✅ Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno. (čl. 80. i 82. ZSPC)"
+ },
+ {
+  "id": "a015",
+  "car": "audi",
+  "mistakes": 3,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "pretjecanje-ok",
+    "mistake": false,
+    "trick": true,
+    "text": "Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno.",
+    "article": "čl. 44. st. 3. ZSPC"
+   },
+   {
+    "key": "zaustavio-na-stajalistu",
+    "mistake": true,
+    "trick": false,
+    "text": "Zaustavio se na autobusnom stajalištu.",
+    "article": "čl. 82. st. 1. t. 9. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 3 greške\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n3. ✅ Pretjecao je preko isprekidane crte sa žmigavcem. Što se vratio u traku bez žmigavca nije greška – nakon pretjecanja to nije obavezno. (čl. 44. st. 3. ZSPC)\n4. ❌ Zaustavio se na autobusnom stajalištu. (čl. 82. st. 1. t. 9. ZSPC)"
+ },
+ {
+  "id": "b015",
+  "car": "bmw",
+  "mistakes": 5,
+  "steps": [
+   {
+    "key": "semafor-crveno-prosao",
+    "mistake": true,
+    "trick": false,
+    "text": "Prošao je kroz crveno svjetlo.",
+    "article": "čl. 59. ZSPC"
+   },
+   {
+    "key": "obisao-vozilo-pred-prijelazom",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je vozilo koje je stalo da propusti pješaka na prijelazu.",
+    "article": "čl. 74. ZSPC"
+   },
+   {
+    "key": "pjesacki-nije-propustio",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije propustio pješaka koji je već stupio na pješački prijelaz.",
+    "article": "čl. 134. ZSPC"
+   },
+   {
+    "key": "obilazi-kombi-bez-zmigavca",
+    "mistake": true,
+    "trick": false,
+    "text": "Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera.",
+    "article": "čl. 44. ZSPC"
+   },
+   {
+    "key": "nije-propustio-autobus",
+    "mistake": true,
+    "trick": false,
+    "text": "Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja.",
+    "article": "čl. 45. st. 3. ZSPC"
+   }
+  ],
+  "answer": "Točan odgovor: 5 grešaka\n\n1. ❌ Prošao je kroz crveno svjetlo. (čl. 59. ZSPC)\n2. ❌ Obišao je vozilo koje je stalo da propusti pješaka na prijelazu. (čl. 74. ZSPC)\n3. ❌ Nije propustio pješaka koji je već stupio na pješački prijelaz. (čl. 134. ZSPC)\n4. ❌ Obišao je dostavno vozilo koje stoji u traci, ali bez pokazivača smjera. (čl. 44. ZSPC)\n5. ❌ Nije pustio gradski autobus da se uključi u promet sa stajališta, iako je mogao bez naglog kočenja. (čl. 45. st. 3. ZSPC)"
  }
 ]
