@@ -36,7 +36,7 @@ export const Prati: React.FC<PratiProps> = (p) => {
             <Audio
               src={staticFile('sfx/sirena.wav')}
               loop
-              volume={(f) => 0.12 * Math.min(1, f / F(0.8), (len - f) / F(0.4))}
+              volume={(f) => 0.045 * Math.min(1, f / F(0.8), (len - f) / F(0.4))}
             />
           </Sequence>
         );
