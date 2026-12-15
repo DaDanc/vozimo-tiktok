@@ -1,19 +1,17 @@
 /** „Tko je kriv?“ – 2D prikaz odozgo (čisti React, bez Remotiona). */
 import type { Arrow, Badge, Cam2D, KrivProps } from './kriv-types';
-import { ActorEl, C, City, InFrame, Logo, RoadBody, Roundabout, Subtitle, WorldDefs } from './PratiFrame';
-import { worldAt } from './prati-motion';
+import { ActorEl, C, City, FeatureEl, InFrame, Logo, RoadBody, Roundabout, Subtitle, WorldDefs } from './PratiFrame';
 import type { Feature, Pt } from './prati-types';
 import { H, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
 import { badgeColor, KrivOverlay, simTime } from './kriv-common';
 
-const smooth = (u: number) => u * u * (3 - 2 * u);
 function camAt(keys: Cam2D[], t: number): Cam2D {
   if (t <= keys[0]!.t) return keys[0]!;
   for (let i = 1; i < keys.length; i++) {
     const a = keys[i - 1]!;
     const b = keys[i]!;
     if (t <= b.t) {
-      const u = smooth((t - a.t) / (b.t - a.t || 1));
+      const u = (t - a.t) / (b.t - a.t || 1);
       return { t, x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, zoom: a.zoom + (b.zoom - a.zoom) * u, rot: a.rot + (b.rot - a.rot) * u };
     }
   }
@@ -78,6 +76,17 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
             <Roundabout cy={-f.s} r={f.r} lanes={f.lanes} />
           </InFrame>
         ))}
+        {p.features.filter((f) => f.type === 'junction').map((f, i) => (
+          <InFrame key={`j${i}`} f={fw(f)}>
+            <rect x={ROAD_L - 10} y={-(f as { s: number }).s - 152} width={ROAD_R - ROAD_L + 20} height={304} fill={C.road} />
+            <rect x={ROAD_L - 10} y={-(f as { s: number }).s - 152} width={ROAD_R - ROAD_L + 20} height={304} fill="url(#asphalt)" />
+          </InFrame>
+        ))}
+        {p.features.filter((f) => !['road', 'junction', 'roundabout', 'parking', 'busbay'].includes(f.type)).map((f, i) => (
+          <InFrame key={`f${i}`} f={fw(f)}>
+            <FeatureEl f={f} t={sim} Y={(v) => -v} visible={() => true} font={font} />
+          </InFrame>
+        ))}
         {p.arrows.map((a, i) => (
           <ArrowEl key={i} a={a} t={t} />
         ))}
@@ -86,12 +95,9 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
         ))}
         {/* iskre pri sudaru */}
         {dc > 0 && dc < 0.9 && (() => {
-          const b = p.actors[1]!;
-          const w = worldAt(b, sim, p.frames);
-          const hx = Math.sin((w.heading * Math.PI) / 180);
-          const hy = Math.cos((w.heading * Math.PI) / 180);
-          const cx = w.x + hx * 75;
-          const cy = -(w.y + hy * 75);
+          const X = p.badges[0]?.at ?? [0, 0];
+          const cx = X[0];
+          const cy = -X[1];
           const k = dc / 0.9;
           return (
             <g opacity={1 - k}>

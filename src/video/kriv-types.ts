@@ -32,16 +32,9 @@ export interface Cam2D {
   rot: number;
 }
 
-export interface Cam3D {
-  t: number;
-  pos: [number, number, number];
-  target: [number, number, number];
-}
-
 export interface KrivProps {
   [key: string]: unknown;
   id: string;
-  variant: '2d' | '3d';
   fps: number;
   durationInFrames: number;
   actors: Actor[];
@@ -56,7 +49,6 @@ export interface KrivProps {
   arrows: Arrow[];
   badges: Badge[];
   cam2d: Cam2D[];
-  cam3d: Cam3D[];
   /** naslov „TKO JE KRIV??“ na početku (s) */
   titleUntil: number;
   audio: (Omit<PratiAudio, 'key'> & { key: string })[];

@@ -1,25 +1,18 @@
 /**
- * „Tko je kriv?“ – scenariji. Svaki scenarij daje putanje dva auta (žuti Audi, bijeli BMW), mjesto sudara,
- * strelice za objašnjenje i tekst naracije (muški glas). Vremenska crta se slaže prema trajanju govora.
+ * „Tko je kriv?“ – scenariji (2D, pogled odozgo). Žuti Audi i bijeli BMW, sudar u prve 3 s, zamrzavanje s „?“,
+ * premotavanje i usporena reprodukcija uz objašnjenje (bez citiranja članaka). Vremenska crta prema trajanju govora.
+ *
+ * Svijet: glavna cesta okomito (x = 540, sjever = +y), raskrižje u y = 0, poprečna cesta vodoravno.
+ * Trake: sjever x = 610, jug x = 470, istok y = −70, zapad y = +70.
  */
 import { actorAt, trackAt, trackCum } from '../video/prati-motion';
-import type { Actor, Feature, Frame, Key, PratiAudio, Pt } from '../video/prati-types';
+import type { Actor, Blink, Feature, Frame, Key, PratiAudio, Pt } from '../video/prati-types';
 import { ROAD_C } from '../video/prati-types';
-import type { Arrow, Badge, Cam2D, Cam3D, KrivProps } from '../video/kriv-types';
+import type { Arrow, Badge, Cam2D, KrivProps } from '../video/kriv-types';
 
 export const FPS = 30;
-const RAD = Math.PI / 180;
-
-export interface KrivScenario {
-  id: string;
-  /** rečenice naracije: 0 hook, 1 opis, 2 zabluda, 3 „ali nije točno“, 4 tko je kriv, 5 pouka */
-  lines: string[];
-  /** tekst za opis objave / prvi komentar */
-  summary: string;
-}
 
 // ---------------------------------------------------------------- geometrija
-const add = (p: Pt, d: Pt, k = 1): Pt => [p[0] + d[0] * k, p[1] + d[1] * k];
 const bez = (p0: Pt, p1: Pt, p2: Pt, p3: Pt, n = 24): Pt[] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const u = i / n;
@@ -31,7 +24,6 @@ const join = (...parts: Pt[][]): Pt[] => {
   for (const p of parts) for (const q of p) if (!out.length || Math.hypot(out[out.length - 1]![0] - q[0], out[out.length - 1]![1] - q[1]) > 0.5) out.push(q);
   return out;
 };
-/** s na putanji najbliži točki */
 function sOf(track: Pt[], p: Pt): number {
   const c = trackCum(track);
   let best = 0;
@@ -46,6 +38,15 @@ function sOf(track: Pt[], p: Pt): number {
   }
   return best;
 }
+/** prvi s na putanji gdje uvjet vrijedi */
+function sWhere(track: Pt[], ok: (x: number, y: number) => boolean, from = 0): number {
+  const c = trackCum(track);
+  for (let s = from; s <= c[c.length - 1]!; s += 2) {
+    const q = trackAt(track, s);
+    if (ok(q.x, q.y)) return s;
+  }
+  throw new Error('sWhere: nema točke');
+}
 function slice(track: Pt[], s0: number, s1: number, step = 12): Pt[] {
   const out: Pt[] = [];
   for (let s = s0; s < s1; s += step) {
@@ -57,172 +58,336 @@ function slice(track: Pt[], s0: number, s1: number, step = 12): Pt[] {
   return out;
 }
 
-// ---------------------------------------------------------------- scenarij k001: kružni tok s dvije trake
-const C: Pt = [ROAD_C, 0];
-const RO = 450; // vanjski rub kolnika
-const R_IN = 240; // sredina unutarnje trake
-const R_OUT = 380; // sredina vanjske trake
-const ring = (r: number, deg: number): Pt => [C[0] + r * Math.cos(deg * RAD), C[1] + r * Math.sin(deg * RAD)];
-const tan = (deg: number): Pt => [-Math.sin(deg * RAD), Math.cos(deg * RAD)];
-const arc = (r: number, d0: number, d1: number, step = 3): Pt[] => {
-  const out: Pt[] = [];
-  for (let d = d0; d <= d1 + 1e-6; d += step) out.push(ring(r, d));
-  return out;
-};
+const N = ROAD_C + 70; // traka prema sjeveru
+const S = ROAD_C - 70; // traka prema jugu
+const E = -70; // traka prema istoku (y)
+const Wy = 70; // traka prema zapadu (y)
+const FAR = 3200;
 
-export const K001: KrivScenario = {
-  id: 'k001',
-  lines: [
-    'Tko je ovdje kriv? Žuti Audi ili bijeli BMW?',
-    'BMW vozi unutarnjom trakom i želi izaći, a Audi vanjskom trakom nastavlja dalje.',
-    'Mnogi misle da je kriv Audi, jer vanjska traka služi samo za izlazak.',
-    'Ali to nije točno. Audi vozi svojom trakom i ne mijenja smjer.',
-    'BMW je taj koji prelazi iz trake u traku, pa on mora propustiti Audi.',
-    'Zato, ako iz unutarnje trake ne možeš sigurno izaći, napravi još jedan krug.',
-  ],
-  summary:
-    'Kriv je BMW: izlazeći iz unutarnje trake kružnog toka prelazi preko vanjske trake, pa mora propustiti vozilo koje njome vozi. Audi smije nastaviti vanjskom trakom.',
-};
+/** raskrižje: glavna cesta + poprečna cesta + asfalt preko križanja */
+function crossroads(): { frames: Frame[]; features: Feature[] } {
+  return {
+    frames: [
+      { ox: ROAD_C, oy: 0, a: 0, s0: 0 },
+      { ox: ROAD_C - 2900, oy: 0, a: 90, s0: 0 },
+    ],
+    features: [
+      { type: 'road', s0: -2900, s1: 2900, frame: 0 },
+      { type: 'road', s0: 0, s1: 5800, frame: 1 },
+      { type: 'junction', s: 0, frame: 0 },
+    ],
+  };
+}
+const northTrack: Pt[] = [
+  [N, -FAR],
+  [N, FAR],
+];
+const southTrack: Pt[] = [
+  [S, FAR],
+  [S, -FAR],
+];
+const westTrack: Pt[] = [
+  [ROAD_C + FAR, Wy],
+  [ROAD_C - FAR, Wy],
+];
+/** sjever → lijevo (na zapad) */
+const northLeftTrack: Pt[] = join([[N, -FAR]], bez([N, -230], [N, -10], [ROAD_C - 40, Wy], [ROAD_C - 250, Wy]), [[ROAD_C - FAR, Wy]]);
 
-export interface Durations {
-  [line: number]: number;
+// ---------------------------------------------------------------- gibanje
+/** Ključevi iz profila brzine [vrijeme simulacije, brzina]; s u trenutku sudara je sCrash, Sc = vrijeme sudara. */
+function profile(sCrash: number, Sc: number, pts: [number, number][], after: { stop?: number; push?: number } = {}): Key[] {
+  const all = [...pts].sort((a, b) => a[0] - b[0]);
+  if (all[all.length - 1]![0] < Sc) throw new Error('profile mora sezati do sudara');
+  // s u svakoj točki, integrirano unatrag od sudara (trapezno, brzina linearna između točaka)
+  const vAt = (t: number) => {
+    if (t <= all[0]![0]) return all[0]![1];
+    for (let i = 1; i < all.length; i++) {
+      const [t0, v0] = all[i - 1]!;
+      const [t1, v1] = all[i]!;
+      if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1);
+    }
+    return all[all.length - 1]![1];
+  };
+  const sAt = (t: number) => {
+    let s = sCrash;
+    const dt = 0.01;
+    if (t < Sc) for (let u = Sc; u > t + 1e-9; u -= dt) s -= ((vAt(u) + vAt(Math.max(t, u - dt))) / 2) * Math.min(dt, u - t);
+    return s;
+  };
+  const times = [...new Set([-1.5, ...all.map((p) => p[0]).filter((t) => t < Sc), Sc])].sort((a, b) => a - b);
+  // gušće točke da Hermite prati profil
+  const dense: number[] = [];
+  for (let i = 0; i < times.length - 1; i++) {
+    const a = times[i]!;
+    const b = times[i + 1]!;
+    const n = Math.max(1, Math.ceil((b - a) / 0.25));
+    for (let k = 0; k < n; k++) dense.push(a + ((b - a) * k) / n);
+  }
+  dense.push(Sc);
+  const keys: Key[] = dense.map((t) => ({ t, s: sAt(t), v: vAt(t), x: ROAD_C }));
+  const vc = vAt(Sc);
+  const stop = after.stop ?? Math.max(20, vc * 0.12);
+  const tStop = Sc + Math.max(0.2, (2 * stop) / Math.max(vc, 1));
+  if (after.push) {
+    keys.push({ t: Sc + 0.35, s: sCrash + after.push, v: 0, x: ROAD_C });
+    keys.push({ t: 999, s: sCrash + after.push, v: 0, x: ROAD_C });
+  } else {
+    keys.push({ t: tStop, s: sCrash + stop, v: 0, x: ROAD_C });
+    keys.push({ t: 999, s: sCrash + stop, v: 0, x: ROAD_C });
+  }
+  return keys;
 }
 
-/** Slaže props za zadani prikaz (2d/3d) prema trajanju rečenica (s). */
-export function buildKriv(sc: KrivScenario, variant: '2d' | '3d', dur: number[], audio: Omit<PratiAudio, 'key' | 'start'>[]): KrivProps {
-  // --- putanje (središnje crte traka u svijetu)
-  const southIn: Pt[] = [
-    [ROAD_C + 70, -3200],
-    [ROAD_C + 70, -(RO + 140)],
-  ];
-  const audiTrack = join(
-    southIn,
-    bez([ROAD_C + 70, -(RO + 140)], [ROAD_C + 70, -(RO + 40)], add(ring(R_OUT, -62), tan(-62), -110), ring(R_OUT, -62)),
-    arc(R_OUT, -62, 70),
-    bez(ring(R_OUT, 70), add(ring(R_OUT, 70), tan(70), 110), [ROAD_C + 70, RO + 40], [ROAD_C + 70, RO + 140]),
-    [[ROAD_C + 70, 3200]],
-  );
-  const westIn: Pt[] = [
-    [ROAD_C - 3200, -70],
-    [ROAD_C - (RO + 140), -70],
-  ];
-  const bmwTrack = join(
-    westIn,
-    bez([ROAD_C - (RO + 140), -70], [ROAD_C - (RO + 40), -70], add(ring(R_IN, -140), tan(-140), -160), ring(R_IN, -140)),
-    arc(R_IN, -140, -45),
-    bez(ring(R_IN, -45), add(ring(R_IN, -45), tan(-45), 150), [ROAD_C + RO - 10, -70], [ROAD_C + RO + 140, -70]),
-    [[ROAD_C + 3200, -70]],
-  );
-  // mjesto sudara: gdje BMW pri izlazu prelazi sredinu vanjske trake
-  const cb = trackCum(bmwTrack);
-  let sCrossB = 0;
-  for (let s = sOf(bmwTrack, ring(R_IN, -45)); s < cb[cb.length - 1]!; s += 2) {
-    const q = trackAt(bmwTrack, s);
-    if (Math.hypot(q.x - C[0], q.y - C[1]) >= R_OUT - 25) {
-      sCrossB = s;
-      break;
-    }
-  }
-  const X = trackAt(bmwTrack, sCrossB);
-  const sCrossA = sOf(audiTrack, [X.x, X.y]);
+const car = (id: 'audi' | 'bmw', track: Pt[], keys: Key[], blinks: Blink[] = []): Actor => ({
+  id,
+  kind: 'auto',
+  color: id === 'audi' ? '#facc15' : '#f8fafc',
+  len: 150,
+  wid: 78,
+  keys,
+  blinks,
+  heading: 0,
+  track,
+  model: id,
+  hero: id === 'audi',
+});
 
-  // --- vremenska crta (vrijeme videa)
-  const gap = 0.25;
+// ---------------------------------------------------------------- scenariji
+export interface KrivScene {
+  frames: Frame[];
+  features: Feature[];
+  audi: Actor;
+  bmw: Actor;
+  /** točka sudara (svijet) */
+  X: Pt;
+}
+
+export interface KrivScenario {
+  id: string;
+  /** tko je kriv */
+  kriv: 'audi' | 'bmw';
+  /** 0 hook (radnja teče), 1 pitanje (zamrznuto), 2 zabluda, 3 „ali…“, 4 objašnjenje, 5 zaključak + poziv na komentar */
+  lines: string[];
+  /** tekst kratke oznake zablude (npr. „BMW KRIV?“) – postavlja se iznad auta koji ljudi krivo okrive */
+  summary: string;
+  /** gradi scenu za zadano vrijeme sudara (simulacija) */
+  scene: (Sc: number) => KrivScene;
+}
+
+/** 1) Raskrižje bez znakova – pravilo desne strane. Kriv Audi. */
+const K001: KrivScenario = {
+  id: 'k001',
+  kriv: 'audi',
+  lines: [
+    'Tko je kriv?',
+    'Ovdje griješe i iskusni vozači. Audi ili BMW?',
+    'Mnogi misle da Audi ima prednost jer vozi ravno.',
+    'Ali ovdje nema nijednog znaka.',
+    'Zato vrijedi pravilo desne strane, a BMW dolazi zdesna.',
+    'Kriv je Audi. Napiši u komentar jesi li pogodio.',
+  ],
+  summary: 'Kriv je Audi: na raskrižju bez prometnih znakova vrijedi pravilo desne strane, a BMW mu dolazi zdesna.',
+  scene: (Sc) => {
+    const { frames, features } = crossroads();
+    const X: Pt = [N, Wy];
+    const sA = sOf(northTrack, X);
+    const sB = sOf(westTrack, X) - 108;
+    return {
+      frames,
+      features,
+      audi: car('audi', northTrack, profile(sA, Sc, [[0, 330], [Sc, 330]])),
+      bmw: car('bmw', westTrack, profile(sB, Sc, [[0, 300], [Sc, 300]])),
+      X,
+    };
+  },
+};
+
+/** 2) Lijevo skretanje, BMW iz suprotnog smjera ide ravno. Kriv Audi. */
+const K002: KrivScenario = {
+  id: 'k002',
+  kriv: 'audi',
+  lines: [
+    'Tko je kriv?',
+    'Oko ovoga se vozači stalno svađaju. Audi ili BMW?',
+    'Mnogi kažu da je BMW trebao stati, jer je Audi prvi ušao.',
+    'Ali žmigavac ne daje prednost.',
+    'Tko skreće ulijevo, propušta one koji idu ravno.',
+    'Kriv je Audi. Slažeš li se? Napiši u komentar.',
+  ],
+  summary: 'Kriv je Audi: tko skreće ulijevo mora propustiti vozilo iz suprotnog smjera koje ide ravno, bez obzira na to tko je prvi ušao u raskrižje.',
+  scene: (Sc) => {
+    const { frames, features } = crossroads();
+    const sP = sWhere(northLeftTrack, (x) => x <= S + 30, 2900);
+    const P = trackAt(northLeftTrack, sP);
+    const X: Pt = [S, P.y];
+    const sB = sOf(southTrack, [S, P.y]) - 112;
+    return {
+      frames,
+      features,
+      audi: car(
+        'audi',
+        northLeftTrack,
+        profile(sP, Sc, [
+          [0, 280],
+          [Sc - 1.6, 110],
+          [Sc - 0.9, 110],
+          [Sc, 230],
+        ]),
+        [{ side: 'left', from: -2, to: 999 }],
+      ),
+      bmw: car('bmw', southTrack, profile(sB, Sc, [[0, 360], [Sc, 360]])),
+      X,
+    };
+  },
+};
+
+/** 3) Naglo kočenje na žuto, BMW vozi preblizu i udari straga. Kriv BMW. */
+const K003: KrivScenario = {
+  id: 'k003',
+  kriv: 'bmw',
+  lines: [
+    'Tko je kriv?',
+    'Većina ovdje okrivi krivog vozača. Audi ili BMW?',
+    'Mnogi kažu da je Audi mogao proći na žuto.',
+    'Ali žuto znači stani, ako možeš sigurno stati.',
+    'BMW je vozio preblizu i nije stigao zakočiti.',
+    'Kriv je BMW. Slažeš li se? Napiši u komentar.',
+  ],
+  summary: 'Kriv je BMW: nije držao dovoljan razmak. Žuto svjetlo znači stani ako možeš sigurno stati, a Audi je stao prije crte.',
+  scene: (Sc) => {
+    const { frames, features } = crossroads();
+    features.push({ type: 'stopline', s: -175, frame: 0 } as Feature);
+    features.push({
+      type: 'light',
+      s: -175,
+      frame: 0,
+      changes: [
+        { t: -10, color: 'green' },
+        { t: Sc - 2.1, color: 'yellow' },
+        { t: Sc + 0.9, color: 'red' },
+      ],
+    } as Feature);
+    const sStopA = sOf(northTrack, [N, -175 - 85]);
+    const sA = sStopA;
+    const sB = sA - 145;
+    return {
+      frames,
+      features,
+      audi: car(
+        'audi',
+        northTrack,
+        profile(sA, Sc, [
+          [0, 330],
+          [Sc - 1.9, 330],
+          [Sc - 0.35, 0],
+          [Sc, 0],
+        ], { push: 45 }),
+      ),
+      bmw: car(
+        'bmw',
+        northTrack,
+        profile(sB, Sc, [
+          [0, 340],
+          [Sc - 0.9, 340],
+          [Sc, 210],
+        ], { stop: 22 }),
+      ),
+      X: [N, -175 - 85 - 75],
+    };
+  },
+};
+
+/** 4) BMW pretječe Audi koji je dao žmigavac i skreće ulijevo. Kriv BMW. */
+const K004: KrivScenario = {
+  id: 'k004',
+  kriv: 'bmw',
+  lines: [
+    'Tko je kriv?',
+    'Ovo se događa svaki dan. Audi ili BMW?',
+    'Mnogi kažu da Audi nije pogledao u retrovizor.',
+    'Ali Audi je dao žmigavac i usporio.',
+    'Auto koji skreće ulijevo ne smiješ pretjecati, pogotovo u raskrižju.',
+    'Kriv je BMW. Ti misliš drukčije? Napiši u komentar.',
+  ],
+  summary: 'Kriv je BMW: ne smije se pretjecati vozilo koje je dalo znak za skretanje ulijevo, a ni pretjecati u raskrižju.',
+  scene: (Sc) => {
+    const { frames, features } = crossroads();
+    // Audi skreće lijevo; BMW ga obilazi lijevom (suprotnom) trakom
+    const sP = sWhere(northLeftTrack, (x) => x <= ROAD_C - 5, 2900);
+    const P = trackAt(northLeftTrack, sP);
+    const bmwTrack: Pt[] = join([[N, -FAR]], bez([N, -1150], [N, -850], [S, -800], [S, -500]), [[S, FAR]]);
+    const sB = sOf(bmwTrack, [S, P.y]) - 100;
+    return {
+      frames,
+      features,
+      audi: car(
+        'audi',
+        northLeftTrack,
+        profile(sP, Sc, [
+          [0, 300],
+          [Sc - 2.2, 170],
+          [Sc - 1.0, 110],
+          [Sc, 150],
+        ]),
+        [{ side: 'left', from: -2, to: 999 }],
+      ),
+      bmw: car('bmw', bmwTrack, profile(sB, Sc, [[0, 430], [Sc, 430]])),
+      X: [P.x - 30, P.y],
+    };
+  },
+};
+
+export const SCENARIJI: Record<string, KrivScenario> = { k001: K001, k002: K002, k003: K003, k004: K004 };
+
+// ---------------------------------------------------------------- slaganje videa
+export function buildKriv(sc: KrivScenario, dur: number[], audio: Omit<PratiAudio, 'key' | 'start'>[]): KrivProps {
+  const gap = 0.2;
   const st: number[] = [];
-  let t = 0.3;
-  st[0] = t;
-  t += dur[0]! + gap;
-  st[1] = t;
-  t += dur[1]!;
-  const crashAt = t + 0.25;
-  const freeze: [number, number] = [crashAt, crashAt + 0.8];
-  const rewind: [number, number] = [freeze[1], freeze[1] + 1.0];
-  st[2] = rewind[0] + 0.15;
+  st[0] = 0.15;
+  const crashAt = Math.max(2.5, st[0] + dur[0]! + 0.5);
+  st[1] = crashAt + 0.35;
+  const freeze: [number, number] = [crashAt, st[1] + dur[1]! + 0.2];
+  const rewind: [number, number] = [freeze[1], freeze[1] + 0.7];
+  st[2] = rewind[1] + 0.05;
   st[3] = st[2] + dur[2]! + gap;
   st[4] = st[3] + dur[3]! + gap;
   st[5] = st[4] + dur[4]! + gap;
-  const end = st[5] + dur[5]! + 0.9;
-  const slowEnd = st[4] + 0.2;
-  const S_c = crashAt; // simulacija do sudara ide 1:1
-  const REW = 3.4;
+  const end = st[5] + dur[5]! + 0.8;
+  const Sc = crashAt;
+  const REW = Math.min(2.6, Sc - 0.2);
+  const slowEnd = st[4];
   const timeMap: [number, number][] = [
     [0, 0],
-    [crashAt, S_c],
-    [freeze[1], S_c],
-    [rewind[1], S_c - REW],
-    [slowEnd, S_c - 0.02],
-    [end + 1, S_c - 0.02],
+    [crashAt, Sc],
+    [freeze[1], Sc],
+    [rewind[1], Sc - REW],
+    [slowEnd, Sc - 0.03],
+    [end + 1, Sc - 0.03],
   ];
-
-  // --- gibanje: jednolika brzina do sudara, pa naglo zaustavljanje
-  const V = 330;
-  const keysFor = (sAtCrash: number): Key[] => {
-    const s0 = sAtCrash - V * S_c;
-    return [
-      { t: -1, s: s0 - V, v: V, x: ROAD_C },
-      { t: S_c, s: sAtCrash, v: V, x: ROAD_C },
-      { t: S_c + 0.22, s: sAtCrash + V * 0.11, v: 0, x: ROAD_C },
-      { t: 999, s: sAtCrash + V * 0.11, v: 0, x: ROAD_C },
-    ];
+  const sc0 = sc.scene(Sc);
+  const { audi, bmw, X } = sc0;
+  const guilty = sc.kriv === 'audi' ? audi : bmw;
+  const other = sc.kriv === 'audi' ? bmw : audi;
+  const posAt = (a: Actor, simT: number): Pt => {
+    const q = trackAt(a.track!, actorAt(a, simT).s);
+    return [q.x, q.y];
   };
-  const audi: Actor = { id: 'audi', kind: 'auto', color: '#facc15', len: 150, wid: 78, keys: keysFor(sCrossA + 30), blinks: [], heading: 0, track: audiTrack, model: 'audi', hero: true };
-  const bmw: Actor = {
-    id: 'bmw',
-    kind: 'auto',
-    color: '#f8fafc',
-    len: 150,
-    wid: 78,
-    keys: keysFor(sCrossB - 62),
-    blinks: [{ side: 'right', from: S_c - 1.6, to: 999 }],
-    heading: 0,
-    track: bmwTrack,
-    model: 'bmw',
-  };
-
-  // --- ceste: krakovi kružnog toka i sam kružni tok
-  const frames: Frame[] = [{ ox: ROAD_C, oy: 0, a: 0, s0: 0 }];
-  const features: Feature[] = [];
-  for (const [a, dx, dy] of [
-    [0, 0, 1],
-    [90, 1, 0],
-    [180, 0, -1],
-    [270, -1, 0],
-  ] as const) {
-    frames.push({ ox: C[0] + dx * (RO - 30), oy: C[1] + dy * (RO - 30), a, s0: 0 });
-    features.push({ type: 'road', s0: 0, s1: 2600, frame: frames.length - 1 });
-  }
-  features.push({ type: 'roundabout', s: 0, r: RO, frame: 0, lanes: 2 } as Feature);
-
-  // --- strelice i oznake
-  const bmwAt = (simT: number) => {
-    const p = actorAt(bmw, simT);
-    const q = trackAt(bmwTrack, p.s);
-    return [q.x, q.y] as Pt;
-  };
-  const audiAt = (simT: number) => {
-    const p = actorAt(audi, simT);
-    const q = trackAt(audiTrack, p.s);
-    return [q.x, q.y] as Pt;
-  };
+  const sCr = (a: Actor) => actorAt(a, Sc).s;
+  const tEnd = (a: Actor) => trackCum(a.track!)[a.track!.length - 1]!;
   const arrows: Arrow[] = [
-    { pts: slice(audiTrack, sCrossA - 420, sCrossA + 420), color: 'green', from: st[3]! + 1.2, to: end },
-    { pts: slice(bmwTrack, sOf(bmwTrack, ring(R_IN, -75)), sCrossB + 260), color: 'red', from: st[4]!, to: end },
-    { pts: arc(R_IN, -45, 285, 6), color: 'green', from: st[5]!, to: end, dashed: true },
+    { pts: slice(other.track!, Math.max(0, sCr(other) - 520), Math.min(tEnd(other), sCr(other) + 360)), color: 'green', from: st[3]! + 0.3, to: end + 1 },
+    { pts: slice(guilty.track!, Math.max(0, sCr(guilty) - 520), Math.min(tEnd(guilty), sCr(guilty) + 300)), color: 'red', from: st[4]!, to: end + 1 },
   ];
+  const name = (a: Actor) => (a.id === 'audi' ? 'AUDI' : 'BMW');
   const badges: Badge[] = [
-    { text: '?', color: 'yellow', from: freeze[0], to: freeze[1], at: [X.x, X.y] },
-    { text: 'AUDI KRIV?', color: 'yellow', from: st[2]! + 0.4, to: st[3]!, at: audiAt(S_c - REW + 1.2) },
-    { text: 'NETOČNO', color: 'red', from: st[3]!, to: st[3]! + 1.3, at: null },
-    { text: 'KRIV', color: 'red', from: st[4]! + 0.6, to: end, at: bmwAt(S_c) },
-    { text: 'NAPRAVI JOŠ 1 KRUG', color: 'green', from: st[5]! + 0.5, to: end, at: null },
+    { text: '?', color: 'yellow', from: freeze[0] + 0.05, to: freeze[1], at: X },
+    { text: `${name(other)} KRIV?`, color: 'yellow', from: st[2]! + 0.3, to: st[3]!, at: null },
+    { text: 'NETOČNO', color: 'red', from: st[3]!, to: st[3]! + 1.2, at: null },
+    { text: 'KRIV', color: 'red', from: st[4]! + 0.4, to: st[5]!, at: posAt(guilty, Sc) },
+    { text: `KRIV JE ${name(guilty)}`, color: 'red', from: st[5]!, to: end + 1, at: null },
   ];
 
-  // --- kamera 2D: prati oba auta, zumira na sudar, za pouku pokaže cijeli krug
-  const mid = (simT: number): Pt => {
-    const a = audiAt(simT);
-    const b = bmwAt(simT);
-    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  };
+  // --- kamera: cilj po kadru, pa Gaussovo zaglađivanje (bez trzaja)
   const simOf = (vt: number) => {
     for (let i = 1; i < timeMap.length; i++) {
       const [t0, s0] = timeMap[i - 1]!;
@@ -231,47 +396,52 @@ export function buildKriv(sc: KrivScenario, variant: '2d' | '3d', dur: number[],
     }
     return timeMap[timeMap.length - 1]![1];
   };
-  const cam2d: Cam2D[] = [{ t: 0, x: C[0] - 80, y: C[1] - 260, zoom: 0.6, rot: 0 }];
-  cam2d.push({ t: st[1]!, x: C[0] - 40, y: C[1] - 200, zoom: 0.72, rot: -3 });
-  for (let vt = st[1]! + 1.5; vt <= crashAt; vt += 0.5) {
-    const m = mid(simOf(vt));
-    const k = Math.min(1, (vt - st[1]!) / (crashAt - st[1]!));
-    cam2d.push({ t: vt, x: C[0] + (m[0] - C[0]) * k, y: C[1] - 200 + (m[1] - C[1] + 200) * k, zoom: 0.72 + 0.45 * k * k, rot: -3 - 6 * k });
+  const mid = (simT: number): Pt => {
+    const a = posAt(audi, simT);
+    const b = posAt(bmw, simT);
+    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  };
+  const target = (vt: number): [number, number, number] => {
+    if (vt < crashAt) {
+      const m = mid(simOf(vt));
+      const k = Math.min(1, vt / crashAt) ** 2;
+      return [m[0] + (X[0] - m[0]) * k * 0.5, m[1] + (X[1] - m[1]) * k * 0.5, 1.05 + 0.15 * k];
+    }
+    if (vt < freeze[1]) return [X[0], X[1], 1.4];
+    if (vt < st[4]!) {
+      const m = mid(simOf(vt));
+      return [(m[0] + X[0]) / 2, (m[1] + X[1]) / 2, 1.1];
+    }
+    return [X[0], X[1], 1.15];
+  };
+  const n = Math.ceil((end + 1) * FPS) + 1;
+  const raw = Array.from({ length: n }, (_, i) => target(i / FPS));
+  const sigma = 0.35 * FPS;
+  const R = Math.ceil(sigma * 3);
+  const cam2d: Cam2D[] = [];
+  for (let i = 0; i < n; i += 2) {
+    let wx = 0;
+    let wy = 0;
+    let wz = 0;
+    let ws = 0;
+    for (let j = -R; j <= R; j++) {
+      const q = raw[Math.min(n - 1, Math.max(0, i + j))]!;
+      const w = Math.exp(-(j * j) / (2 * sigma * sigma));
+      wx += q[0] * w;
+      wy += q[1] * w;
+      wz += q[2] * w;
+      ws += w;
+    }
+    cam2d.push({ t: i / FPS, x: +(wx / ws).toFixed(1), y: +(wy / ws).toFixed(1), zoom: +(wz / ws).toFixed(3), rot: 0 });
   }
-  cam2d.push({ t: freeze[0] + 0.3, x: X.x, y: X.y, zoom: 1.35, rot: -10 });
-  cam2d.push({ t: rewind[1], x: X.x - 60, y: X.y - 80, zoom: 1.0, rot: -4 });
-  cam2d.push({ t: st[4]!, x: X.x - 40, y: X.y - 40, zoom: 1.05, rot: -4 });
-  cam2d.push({ t: st[5]!, x: C[0] + 40, y: C[1], zoom: 0.78, rot: 0 });
-  cam2d.push({ t: end + 1, x: C[0] + 40, y: C[1], zoom: 0.74, rot: 0 });
-
-  // --- kamera 3D: dron iznad, pa iza BMW-a, nisko pokraj sudara, pa odozgo za objašnjenje
-  const cam3d: Cam3D[] = [];
-  for (let vt = 0; vt <= st[1]!; vt += 0.5) {
-    const ang = (-120 + 70 * (vt / st[1]!)) * RAD;
-    cam3d.push({ t: vt, pos: [C[0] + Math.cos(ang) * 1700, 1150 - 250 * (vt / st[1]!), C[1] + Math.sin(ang) * 1700], target: [C[0], 0, C[1]] });
-  }
-  for (let vt = st[1]! + 0.8; vt <= crashAt - 0.3; vt += 0.25) {
-    const sim = simOf(vt);
-    const p = actorAt(bmw, sim);
-    const q = trackAt(bmwTrack, p.s);
-    const h = (q.ang * Math.PI) / 180;
-    cam3d.push({ t: vt, pos: [q.x - Math.sin(h) * 520, 260, q.y - Math.cos(h) * 520], target: [q.x + Math.sin(h) * 300, 20, q.y + Math.cos(h) * 300] });
-  }
-  cam3d.push({ t: crashAt + 0.3, pos: [X.x + 420, 110, X.y - 380], target: [X.x, 30, X.y] });
-  cam3d.push({ t: freeze[1], pos: [X.x + 380, 140, X.y - 330], target: [X.x, 30, X.y] });
-  cam3d.push({ t: rewind[1], pos: [X.x - 100, 1150, X.y - 700], target: [X.x - 60, 0, X.y] });
-  cam3d.push({ t: st[4]!, pos: [X.x - 80, 1050, X.y - 650], target: [X.x - 60, 0, X.y] });
-  cam3d.push({ t: st[5]! + 0.4, pos: [C[0], 1900, C[1] - 900], target: [C[0], 0, C[1] - 60] });
-  cam3d.push({ t: end + 1, pos: [C[0] + 120, 1950, C[1] - 880], target: [C[0], 0, C[1] - 60] });
 
   return {
-    id: `${sc.id}-${variant}`,
-    variant,
+    id: sc.id,
     fps: FPS,
     durationInFrames: Math.ceil(end * FPS),
     actors: [audi, bmw],
-    features,
-    frames,
+    features: sc0.features,
+    frames: sc0.frames,
     timeMap,
     freeze,
     rewind,
@@ -279,13 +449,10 @@ export function buildKriv(sc: KrivScenario, variant: '2d' | '3d', dur: number[],
     arrows,
     badges,
     cam2d,
-    cam3d,
-    titleUntil: Math.max(2.4, st[1]! - 0.2),
+    titleUntil: crashAt,
     audio: audio.map((a, i) => ({ key: `l${i}`, start: st[i]!, ...a })),
   };
 }
-
-export const SCENARIJI: Record<string, KrivScenario> = { k001: K001 };
 
 /** Procjena trajanja govora bez TTS-a (lokalni pregled). */
 export function estimateLine(text: string): Omit<PratiAudio, 'key' | 'start'> {

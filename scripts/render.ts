@@ -58,34 +58,33 @@ function renderPrati(id: string) {
   });
 }
 
-/** Format „Tko je kriv?“: k001-2d / k001-3d (glas po TTS_VOICE, preporuka hr-HR-SreckoNeural). */
+/** Format „Tko je kriv?“: k001, k002… (ženski glas Gabrijela, zadano). */
 function renderKriv(id: string) {
-  const [sid, variant] = id.split('-') as [string, '2d' | '3d'];
-  const sc = SCENARIJI[sid];
-  if (!sc || (variant !== '2d' && variant !== '3d')) throw new Error(`Nepoznat id ${id} (npr. k001-2d, k001-3d)`);
+  const sc = SCENARIJI[id];
+  if (!sc) throw new Error(`Nepoznat id ${id} (${Object.keys(SCENARIJI).join(', ')})`);
   const texts = Object.fromEntries(sc.lines.map((l, i) => [`l${i}`, l]));
-  const t = noTts ? null : tts(sid, texts, '+0%');
+  const t = noTts ? null : tts(id, texts, '+8%');
   const audio = sc.lines.map((l, i) => {
     if (!t) return estimateLine(l);
     const r = t[`l${i}`]!;
     return { src: r.file, text: l, duration: r.duration, words: r.words };
   });
-  const props = buildKriv(sc, variant, audio.map((a) => a.duration), audio);
+  const props = buildKriv(sc, audio.map((a) => a.duration), audio);
   const sec = props.durationInFrames / props.fps;
-  if (sec > 60) throw new Error(`${id}: ${sec.toFixed(1)} s > 60 s`);
+  if (sec > 45) throw new Error(`${id}: ${sec.toFixed(1)} s > 45 s`);
   mkdirSync(`out/${id}`, { recursive: true });
   writeFileSync(`out/${id}/props.json`, JSON.stringify(props));
+  writeFileSync(`out/${id}/odgovor.txt`, sc.summary + '\n');
   console.log(`${id}: ${sec.toFixed(1)} s`);
   if (propsOnly) return;
-  const extra = variant === '3d' ? ['--gl=swangle', '--concurrency=1'] : [];
-  execFileSync('npx', ['remotion', 'render', 'src/video/index.ts', 'Kriv', `out/${id}.mp4`, `--props=out/${id}/props.json`, '--log=warn', ...extra], {
+  execFileSync('npx', ['remotion', 'render', 'src/video/index.ts', 'Kriv', `out/${id}.mp4`, `--props=out/${id}/props.json`, '--log=warn'], {
     stdio: 'inherit',
     shell: process.platform === 'win32',
   });
 }
 
 for (const id of ids) {
-  if (/^k\d+-[23]d$/.test(id)) {
+  if (/^k\d+$/.test(id)) {
     renderKriv(id);
     continue;
   }

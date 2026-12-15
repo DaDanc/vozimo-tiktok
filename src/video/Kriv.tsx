@@ -1,7 +1,6 @@
 import { loadFont } from '@remotion/google-fonts/Montserrat';
 import { loadFont as loadPoppins } from '@remotion/google-fonts/Poppins';
 import { AbsoluteFill, Audio, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { Kriv3D } from './Kriv3D';
 import { KrivFrame2D } from './KrivFrame2D';
 import type { KrivProps } from './kriv-types';
 
@@ -9,7 +8,7 @@ const { fontFamily } = loadFont('normal', { weights: ['700', '800'], subsets: ['
 const { fontFamily: poppins } = loadPoppins('normal', { weights: ['800'], subsets: ['latin'] });
 const FONT = `${fontFamily}, "Noto Color Emoji", "Apple Color Emoji", sans-serif`;
 
-/** Format „Tko je kriv?“ (2D ili 3D prema props.variant). */
+/** Format „Tko je kriv?“ (2D, pogled odozgo). */
 export const Kriv: React.FC<KrivProps> = (p) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -18,11 +17,7 @@ export const Kriv: React.FC<KrivProps> = (p) => {
   const t = frame / fps;
   return (
     <AbsoluteFill style={{ background: '#0b1220' }}>
-      {p.variant === '3d' ? (
-        <Kriv3D p={p} t={t} font={FONT} logoFont={poppins} pop={pop} />
-      ) : (
-        <KrivFrame2D p={p} t={t} font={FONT} logoFont={poppins} pop={pop} />
-      )}
+      <KrivFrame2D p={p} t={t} font={FONT} logoFont={poppins} pop={pop} />
       {p.audio.map((a) =>
         a.src ? (
           <Sequence key={a.key} from={F(a.start)} durationInFrames={Math.ceil((a.duration + 0.3) * fps)}>
