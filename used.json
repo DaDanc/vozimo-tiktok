@@ -509,6 +509,32 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797410461/vozimo-tiktok/k002-2026-12-16.mp4",
       "bufferPost": "6b224ea07d5b780da28185cc",
       "status": "otkazano"
+    },
+    {
+      "id": "k009",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-16 11:00",
+      "zakazano": "2026-12-16T10:03:00.000Z",
+      "igPost": "6b2259201845b34a47fbb07b",
+      "fbPost": "6b225921cf12670708348109",
+      "opis": "Tko je kriv? 🤔 Napiši prije nego vidiš odgovor 👇\n\n#vozačka #promet #prometnanesreća #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797413150/vozimo-tiktok/k009-2026-12-16.mp4",
+      "bufferPost": "6b22591fc0f145991444a12a",
+      "status": "zakazano"
+    },
+    {
+      "id": "k010",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-16 21:30",
+      "zakazano": "2026-12-16T20:34:00.000Z",
+      "igPost": "6b22595927579c05e3cd82a7",
+      "fbPost": "6b225959c0f145991444ab6a",
+      "opis": "Oko ovoga se svi svađaju 👀 Tko je kriv?\n\n#vozačka #promet #vozači #prometnanesreća",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797413207/vozimo-tiktok/k010-2026-12-16.mp4",
+      "bufferPost": "6b225959c0f145991444ab68",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
