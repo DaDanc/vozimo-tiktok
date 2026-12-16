@@ -414,7 +414,7 @@
       "opis": "Provjeri se prije ispita 🚗\n\n#vozačka #autoškola #raskrižje",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797377045/vozimo-tiktok/s029-2026-12-16.mp4",
       "bufferPost": "6b21cc1671a67a0ed8d5ec95",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "s055",
@@ -482,6 +482,32 @@
       "opis": "Koliko si grešaka izbrojao? 👀\n\n#vozačka #vozači #polaganje #autoškola",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797377326/vozimo-tiktok/b002-2026-12-16.mp4",
       "bufferPost": "6b21cd2f47f497f327603aaf",
+      "status": "zakazano"
+    },
+    {
+      "id": "k001",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-16 10:30",
+      "zakazano": "2026-12-16T09:33:00.000Z",
+      "igPost": "6b224e65dce9e2108cf3b76b",
+      "fbPost": "6b224e667d5b780da281756f",
+      "opis": "Audi ili BMW? 🚗💥 Odgovor je na kraju\n\n#vozačka #promet #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797410402/vozimo-tiktok/k001-2026-12-16.mp4",
+      "bufferPost": "6b224e64a3cd862c893479f1",
+      "status": "zakazano"
+    },
+    {
+      "id": "k002",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-16 21:30",
+      "zakazano": "2026-12-16T20:34:00.000Z",
+      "igPost": "6b224ea1dce9e2108cf3d1ef",
+      "fbPost": "6b224ea2a3cd862c893492d2",
+      "opis": "Tko je kriv? 🤔 Napiši prije nego vidiš odgovor 👇\n\n#vozačka #vozači #propisi #prometnanesreća",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797410461/vozimo-tiktok/k002-2026-12-16.mp4",
+      "bufferPost": "6b224ea07d5b780da28185cc",
       "status": "zakazano"
     }
   ],
