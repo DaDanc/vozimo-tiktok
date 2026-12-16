@@ -250,7 +250,7 @@ async function cmdDan() {
   }
 
   // „Tko je kriv?“ – kad ih ponestane, termin popuni „Prati“ video
-  const usedIdsK = () => new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
+  const usedIdsK = () => new Set([...used.objavljeno.filter((e) => e.status !== 'otkazano').map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
   for (const slot of krivSlots) {
     const due = dueFor(slot.due, new Date());
     if (!due) continue;
@@ -543,8 +543,38 @@ function cmdGreska() {
   notify(`❌ **${arg('sto', 'Objava')} nije uspjela**\n\n\`\`\`\n${reason.slice(-1500)}\n\`\`\`\n\nLog: ${arg('run-url')}`);
 }
 
+/** Povuci zakazane objave zadanih videa (TikTok, Instagram, Facebook). Termin ostaje zauzet, a video se može kasnije opet objaviti. */
+async function cmdPovuci() {
+  const ids = new Set(arg('ids').split(/[\s,]+/).filter(Boolean));
+  const used = loadUsed();
+  const lines: string[] = [];
+  for (const e of used.objavljeno.filter((x) => ids.has(x.id) && x.status === 'zakazano')) {
+    for (const [kanal, pid] of [
+      ['TikTok', e.bufferPost],
+      ['Instagram', e.igPost],
+      ['Facebook', e.fbPost],
+    ] as const) {
+      if (!pid) continue;
+      try {
+        const p = await buffer.getPost(pid);
+        if (p.status === 'sent') {
+          lines.push(`⚠️ ${e.id} je na ${kanal} već objavljen`);
+          continue;
+        }
+        await buffer.deletePost(pid);
+        lines.push(`🗑️ ${e.id} povučen s ${kanal}`);
+      } catch (err) {
+        lines.push(`⚠️ ${e.id} (${kanal}) nije povučen: ${(err as Error).message}`);
+      }
+    }
+    e.status = 'otkazano';
+    saveUsed(used);
+  }
+  console.log(lines.join('\n') || 'Nema zakazanih objava za te videe.');
+}
+
 const cmd = process.argv[2];
-const commands: Record<string, () => unknown> = { facebook: cmdFacebook, instagram: cmdInstagram, objavi: cmdObavi, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
+const commands: Record<string, () => unknown> = { facebook: cmdFacebook, instagram: cmdInstagram, objavi: cmdObavi, povuci: cmdPovuci, dan: cmdDan, status: cmdStatus, provjeri: cmdProvjeri, plan: cmdPlan, greska: cmdGreska };
 if (!cmd || !commands[cmd]) {
   console.error(`Naredbe: ${Object.keys(commands).join(', ')}`);
   process.exit(2);
