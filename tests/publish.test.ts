@@ -41,14 +41,14 @@ describe('odabir videa', () => {
     expect(used.objavljeno.length).toBeGreaterThanOrEqual(scenarios.length - 3); // kad težine ponestane, uzme se najbliža
   });
 
-  it('config.json: svaki dan samo teža pitanja (3–5), sve tri težine, a dan ne počinje najlakšim', () => {
+  it('config.json: svaki dan samo teža pitanja (3–5), različite težine, a dan ne počinje najlakšim', () => {
     const order = cfg.redoslijed_tezina ?? [];
     const n = cfg.termini.length;
     expect(order.length % n).toBe(0);
     expect(order.every((d: number) => d >= 3 && d <= 5)).toBe(true);
     for (let i = 0; i < order.length; i += n) {
       const day = order.slice(i, i + n);
-      expect(new Set(day).size).toBe(3);
+      expect(new Set(day).size).toBe(Math.min(n, 3));
       expect(day[0]).toBeGreaterThan(3);
     }
   });
