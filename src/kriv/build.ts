@@ -162,6 +162,8 @@ export interface KrivScene {
   b: Actor;
   /** točka sudara (svijet) */
   X: Pt;
+  /** ostala vozila (npr. kombi koji se pretječe) */
+  extra?: Actor[];
 }
 
 export interface KrivScenario {
@@ -517,7 +519,144 @@ const K008: KrivScenario = {
   },
 };
 
-const BASE = [K001, K002, K003, K004, K005, K006, K007, K008];
+/** 9) Dvostruko pretjecanje: a kreće pretjecati kombi, a b ga već pretječe. Kriv a. */
+const K009: KrivScenario = {
+  id: 'k009',
+  kriv: 'a',
+  lines: [
+    'Tko je kriv?',
+    'Ovo dijeli vozače na dva tabora. {A} ili {B}?',
+    '{A} je dao žmigavac i prvi je bio iza kombija, a {B} je jurio.',
+    'Ali {B} je već bio u pretjecanju.',
+    'Prije nego kreneš pretjecati, moraš provjeriti da te netko iza već ne pretječe.',
+    'Kriv je {A}. Ti bi rekao drukčije? Napiši u komentar.',
+  ],
+  summary: 'Kriv je {A}: prije pretjecanja vozač mora provjeriti da ga vozilo iza već ne pretječe; {B} je već bio u pretjecanju.',
+  scene: (Sc, ma, mb) => {
+    const frames: Frame[] = [{ ox: ROAD_C, oy: 0, a: 0, s0: 0 }];
+    const features: Feature[] = [{ type: 'road', s0: -2900, s1: 2900, frame: 0 }];
+    const aTrack: Pt[] = join([[N, -FAR]], bez([N, -260], [N, -170], [S, -140], [S, -40]), [[S, FAR]]);
+    const sP = sWhere(aTrack, (x) => x <= ROAD_C + 22, 10);
+    const P = trackAt(aTrack, sP);
+    const bTrack: Pt[] = join([[N, -FAR]], bez([N, -1500], [N, -1250], [S, -1200], [S, -950]), [[S, FAR]]);
+    const sB = sOf(bTrack, [S, P.y]) - 118;
+    const kY = P.y + 75 + 200 + 95;
+    const kTrack = northTrack;
+    const sK = sOf(kTrack, [N, kY]);
+    const kombi: Actor = {
+      id: 'kombi',
+      kind: 'kombi',
+      color: '#e2e8f0',
+      len: 190,
+      wid: 86,
+      keys: profile(sK, Sc, [[0, 190], [Sc, 190]], { stop: 60 }),
+      blinks: [],
+      heading: 0,
+      track: kTrack,
+    };
+    return {
+      frames,
+      features,
+      a: car(ma, aTrack, profile(sP, Sc, [[0, 200], [Sc - 1.2, 195], [Sc, 240]]), [{ side: 'left', from: Sc - 1.6, to: 999 }]),
+      b: car(mb, bTrack, profile(sB, Sc, [[0, 430], [Sc, 430]])),
+      X: [ROAD_C - 20, P.y + 20],
+      extra: [kombi],
+    };
+  },
+};
+
+/** 10) a čeka u raskrižju da skrene lijevo, b iz suprotnog smjera prolazi na crveno. Kriv b. */
+const K010: KrivScenario = {
+  id: 'k010',
+  kriv: 'b',
+  lines: [
+    'Tko je kriv?',
+    'Pola ljudi ovdje okrivi krivog vozača. {A} ili {B}?',
+    'Mnogi kažu da je kriv {A}, jer tko skreće lijevo mora propustiti.',
+    'Ali {A} je čekao u raskrižju, a {B} je ušao na crveno.',
+    'Tko se zatekao u raskrižju, smije ga napustiti, a na crveno se mora stati.',
+    'Kriv je {B}. Slažeš li se? Napiši u komentar.',
+  ],
+  summary: 'Kriv je {B}: ušao je u raskrižje na crveno. {A} je ušao na zeleno, čekao u raskrižju i smio ga je napustiti.',
+  scene: (Sc, ma, mb) => {
+    const { frames, features } = crossroads();
+    frames.push({ ox: ROAD_C, oy: 0, a: 180, s0: 0 });
+    const changes = [
+      { t: -10, color: 'green' as const },
+      { t: Sc - 3.2, color: 'yellow' as const },
+      { t: Sc - 1.6, color: 'red' as const },
+    ];
+    features.push(
+      { type: 'stopline', s: -175, frame: 0 } as Feature,
+      { type: 'light', s: -175, frame: 0, changes } as Feature,
+      { type: 'stopline', s: -175, frame: 2 } as Feature,
+      { type: 'light', s: -175, frame: 2, changes } as Feature,
+    );
+    const sP = sWhere(northLeftTrack, (x) => x <= S + 30, 2900);
+    const P = trackAt(northLeftTrack, sP);
+    const sWait = sWhere(northLeftTrack, (_x, y) => y >= -40, 2700);
+    const dGo = sP - sWait;
+    const tGo = (2 * dGo) / 170;
+    const sB = sOf(southTrack, [S, P.y]) - 112;
+    return {
+      frames,
+      features,
+      a: car(
+        ma,
+        northLeftTrack,
+        profile(sP, Sc, [
+          [0, 230],
+          [Sc - tGo - 1.8, 230],
+          [Sc - tGo - 1.0, 0],
+          [Sc - tGo, 0],
+          [Sc, 170],
+        ]),
+        [{ side: 'left', from: -2, to: 999 }],
+      ),
+      b: car(mb, southTrack, profile(sB, Sc, [[0, 420], [Sc, 420]])),
+      X: [S, P.y],
+    };
+  },
+};
+
+/** 12) Šala: BMW očito kriv (crveno, brzo), a „naravno da je kriv Audi, BMW uvijek ima prednost“. */
+const K012: KrivScenario = {
+  id: 'k012',
+  kriv: 'a',
+  lines: [
+    'Tko je kriv?',
+    'Ovo je stvarno teško pitanje. {A} ili {B}?',
+    '{B} je prošao kroz crveno, i to prebrzo.',
+    'Ali svi znamo jedno pravilo.',
+    'BMW uvijek ima prednost.',
+    'Naravno da je kriv Audi. Tko se ne slaže, neka piše u komentar.',
+  ],
+  summary: 'Šala: naravno da je kriv BMW, prošao je kroz crveno.',
+  scene: (Sc, ma, mb) => {
+    const { frames, features } = crossroads();
+    features.push(
+      { type: 'stopline', s: -175, frame: 0 } as Feature,
+      {
+        type: 'light',
+        s: -175,
+        frame: 0,
+        changes: [{ t: -10, color: 'red' as const }],
+      } as Feature,
+    );
+    const X: Pt = [N, Wy];
+    const sB = sOf(northTrack, X);
+    const sA = sOf(westTrack, X) - 108;
+    return {
+      frames,
+      features,
+      a: car(ma, westTrack, profile(sA, Sc, [[0, 260], [Sc, 260]])),
+      b: car(mb, northTrack, profile(sB, Sc, [[0, 560], [Sc, 560]])),
+      X,
+    };
+  },
+};
+
+const BASE = [K001, K002, K003, K004, K005, K006, K007, K008, K009, K010];
 const NAMES: Record<Model, { nom: string; dat: string; acc: string }> = {
   audi: { nom: 'Audi', dat: 'Audiju', acc: 'Audija' },
   bmw: { nom: 'BMW', dat: 'BMW-u', acc: 'BMW' },
@@ -551,10 +690,10 @@ function finalize(base: KrivScenario, swap: boolean): KrivFinal {
   };
 }
 export const SCENARIJI: Record<string, KrivFinal> = Object.fromEntries(
-  [...BASE.map((b) => finalize(b, false)), ...BASE.map((b) => finalize(b, true))].map((f) => [f.id, f]),
+  [...BASE.map((b) => finalize(b, false)), ...BASE.map((b) => finalize(b, true)), finalize(K012, false)].map((f) => [f.id, f]),
 );
-/** redoslijed objave: prvo sve osnovne, pa zamijenjene uloge */
-export const KRIV_REDOSLIJED = Object.keys(SCENARIJI);
+/** redoslijed objave (samo teže situacije; k001–k006 su prelagane i ne objavljuju se) */
+export const KRIV_REDOSLIJED = ['k009', 'k010', 'k007', 'k012', 'k008', 'k109', 'k110', 'k107', 'k108'];
 
 // ---------------------------------------------------------------- slaganje videa
 export function buildKriv(sc: KrivFinal, dur: number[], audio: Omit<PratiAudio, 'key' | 'start'>[]): KrivProps {
@@ -658,7 +797,7 @@ export function buildKriv(sc: KrivFinal, dur: number[], audio: Omit<PratiAudio, 
     id: sc.id,
     fps: FPS,
     durationInFrames: Math.ceil(end * FPS),
-    actors: [audi, bmw],
+    actors: [audi, bmw, ...(sc0.extra ?? [])],
     features: sc0.features,
     frames: sc0.frames,
     timeMap,

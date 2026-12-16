@@ -127,7 +127,7 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
         })()}
       </g>
       {/* natpis marke ispod svakog auta (samo ime, bez logotipa) */}
-      {p.actors.map((a) => {
+      {p.actors.filter((a) => a.id === 'audi' || a.id === 'bmw').map((a) => {
         const w = worldAt(a, sim, p.frames);
         const [x, y] = project(w.x, w.y);
         const audi = a.id === 'audi';
