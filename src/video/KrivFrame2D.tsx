@@ -81,13 +81,20 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
         {p.features.filter((f) => f.type === 'busbay').map((f, i) => {
           const b = f as Extract<Feature, { type: 'busbay' }>;
           const x2 = ROAD_R + 112;
-          const lines = [];
-          for (let y = b.s0 + 90; y <= b.s1 - 90; y += 170) lines.push(y);
+          const lane = (f as { lane?: boolean }).lane;
+          const lines: number[] = [];
+          if (!lane) for (let y = b.s0 + 90; y <= b.s1 - 90; y += 170) lines.push(y);
+          const dash: number[] = [];
+          if (lane) for (let y = b.s0 + 90; y <= b.s1 - 140; y += 125) dash.push(y);
           return (
             <InFrame key={`bay${i}`} f={fw(f)}>
               <polygon points={`${ROAD_R},${-b.s0} ${x2},${-(b.s0 + 90)} ${x2},${-(b.s1 - 90)} ${ROAD_R},${-b.s1}`} fill={C.road} />
               {lines.map((y) => (
                 <line key={y} x1={ROAD_R + 4} x2={x2} y1={-y} y2={-y} stroke="#f8fafc" strokeWidth={5} opacity={0.85} />
+              ))}
+              {lane && <rect x={ROAD_R - 12} y={-(b.s1 - 90)} width={24} height={b.s1 - 90 - (b.s0 + 90)} fill={C.road} />}
+              {dash.map((y) => (
+                <rect key={`d${y}`} x={ROAD_R - 4} y={-(y + 60)} width={8} height={60} fill="#f8fafc" />
               ))}
             </InFrame>
           );
@@ -109,6 +116,19 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
         {p.actors.map((a) => (
           <ActorEl key={a.id} a={a} t={sim} frames={p.frames} near={near} />
         ))}
+        {/* otvorena vrata parkiranog auta */}
+        {p.features.filter((f) => (f.type as string) === 'vrata').map((f, i) => {
+          const d = f as unknown as { hinge: Pt; len: number; t0: number; t1: number; ang: number; color: string };
+          const k = Math.min(1, Math.max(0, (sim - d.t0) / (d.t1 - d.t0)));
+          const a = (d.ang * k * Math.PI) / 180;
+          const tip: Pt = [d.hinge[0] - d.len * Math.sin(a), d.hinge[1] - d.len * Math.cos(a)];
+          return (
+            <g key={`v${i}`}>
+              <line x1={d.hinge[0]} y1={-d.hinge[1]} x2={tip[0]} y2={-tip[1]} stroke="#0f172a" strokeWidth={14} strokeLinecap="round" />
+              <line x1={d.hinge[0]} y1={-d.hinge[1]} x2={tip[0]} y2={-tip[1]} stroke={d.color} strokeWidth={9} strokeLinecap="round" />
+            </g>
+          );
+        })}
         {/* iskre pri sudaru */}
         {dc > 0 && dc < 0.9 && (() => {
           const X = p.badges[0]?.at ?? [0, 0];
