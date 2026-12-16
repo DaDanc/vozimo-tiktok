@@ -74,10 +74,10 @@ describe('odabir videa', () => {
 });
 
 describe('termini', () => {
-  it('4 termina dnevno, ±10 min oko zadanih vremena po zagrebačkom vremenu (i ljeti i zimi)', () => {
+  it('termini iz configa, ±10 min oko zadanih vremena po zagrebačkom vremenu (i ljeti i zimi)', () => {
     for (const day of ['2026-12-08', '2027-07-15', '2027-03-28', '2027-10-31']) {
       const slots = daySlots(day, cfg);
-      expect(slots).toHaveLength(4);
+      expect(slots).toHaveLength(cfg.termini.length);
       slots.forEach((s, i) => {
         const base = zoned(day, cfg.termini[i]!, cfg.vremenska_zona);
         expect(Math.abs(s.due.getTime() - base.getTime())).toBeLessThanOrEqual(10 * 60_000);
@@ -91,8 +91,8 @@ describe('termini', () => {
   it('isti dan daje ista vremena, zauzeti termini se ne ponavljaju', () => {
     expect(daySlots('2026-12-08', cfg).map((s) => +s.due)).toEqual(daySlots('2026-12-08', cfg).map((s) => +s.due));
     const used = empty();
-    used.objavljeno.push({ id: 's001', format: 'raskrizje', topic: 'x', termin: '2026-12-08 08:30', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
-    expect(openSlots('2026-12-08', cfg, used).map((s) => s.termin)).toEqual(['2026-12-08 12:30', '2026-12-08 17:00', '2026-12-08 20:30']);
+    used.objavljeno.push({ id: 's001', format: 'raskrizje', topic: 'x', termin: `2026-12-08 ${cfg.termini[0]}`, zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+    expect(openSlots('2026-12-08', cfg, used).map((s) => s.termin)).toEqual(cfg.termini.slice(1).map((t: string) => `2026-12-08 ${t}`));
   });
 
   it('prošli termin: do 60 min kasnije ide za 15 min, inače se preskače', () => {
