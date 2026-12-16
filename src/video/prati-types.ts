@@ -61,7 +61,7 @@ export interface Actor {
 type FeatureBase =
   | { type: 'crosswalk'; s: number; sign: boolean }
   | { type: 'stopline'; s: number; dashed?: boolean }
-  | { type: 'light'; s: number; changes: { t: number; color: 'red' | 'yellow' | 'green' | 'redyellow' }[] }
+  | { type: 'light'; s: number; changes: { t: number; color: 'red' | 'yellow' | 'green' | 'redyellow' | 'off' }[] }
   /** autobusno stajalište obilježeno na kolniku (desna traka) */
   | { type: 'busstop'; s0: number; s1: number }
   /** ugibalište (stajalište izvan kolnika, u nogostupu) */

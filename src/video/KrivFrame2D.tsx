@@ -105,6 +105,17 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
             <rect x={ROAD_L - 10} y={-(f as { s: number }).s - 152} width={ROAD_R - ROAD_L + 20} height={304} fill="url(#asphalt)" />
           </InFrame>
         ))}
+        {p.features.filter((f) => (f.type as string) === 'strelica').map((f, i) => {
+          const cx = ROAD_R + 40 + 56;
+          const cy = -(f as unknown as { s: number }).s + 40 + 42;
+          return (
+            <InFrame key={`st${i}`} f={fw(f)}>
+              <rect x={cx - 24} y={cy - 24} width={48} height={48} rx={10} fill="#0b1220" />
+              <circle cx={cx} cy={cy} r={17} fill="#22c55e" />
+              <path d={`M${cx - 9},${cy} L${cx + 7},${cy} M${cx + 1},${cy - 7} L${cx + 8},${cy} L${cx + 1},${cy + 7}`} stroke="#052e16" strokeWidth={4} fill="none" strokeLinecap="round" />
+            </InFrame>
+          );
+        })}
         {p.features.filter((f) => !['road', 'junction', 'roundabout', 'parking', 'busbay'].includes(f.type)).map((f, i) => (
           <InFrame key={`f${i}`} f={fw(f)}>
             <FeatureEl f={f} t={sim} Y={(v) => -v} visible={() => true} font={font} />
