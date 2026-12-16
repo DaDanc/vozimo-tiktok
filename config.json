@@ -3,7 +3,7 @@
   "vremenska_zona": "Europe/Zagreb",
   "termini": ["08:30", "12:30", "17:00", "20:30"],
   "termini_prati": ["15:00", "19:00"],
-  "termini_kriv": ["10:30", "21:30"],
+  "termini_kriv": ["11:00", "21:30"],
   "odstupanje_minuta": 10,
   "svaki_n_ti_znak": 0,
   "redoslijed_tezina": [4, 3, 5, 5, 5, 4, 3, 4, 4, 5, 3, 5, 5, 3, 4, 4],
