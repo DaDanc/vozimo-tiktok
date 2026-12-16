@@ -15,6 +15,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { KRIV_REDOSLIJED } from '../src/kriv/build.js';
 import * as buffer from '../src/publish/buffer.js';
 import { hashStr, rng, shuffle } from '../src/scenarios/build.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
@@ -98,6 +99,8 @@ function coverMs(item: Item): number {
   const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline?: { countdownStart: number }; endStart?: number };
   // Prati bijeli BMW: naslovna = početak (logo, „PRATI BIJELI BMW“, „KOLIKO GREŠAKA NAPRAVI?“ i istaknuti auto)
   if (p.endStart !== undefined) return 2300;
+  // Tko je kriv: naslovna = natpis „TKO JE KRIV??“ i auti prije sudara
+  if ((p as { crashAt?: number }).crashAt !== undefined) return 1300;
   return (p.timeline!.countdownStart + 0.4) * 1000;
 }
 
@@ -114,7 +117,8 @@ function renderAndVerify(item: Item): string {
   const dur = Number(j.format.duration);
   const v = j.streams.find((s) => s.codec_type === 'video');
   const hasAudio = j.streams.some((s) => s.codec_type === 'audio');
-  if (!(dur >= 12 && dur <= 25.6)) throw new Error(`trajanje ${dur.toFixed(1)} s nije u rasponu 15–25 s`);
+  const maxDur = item.format === 'kriv' ? 45 : 25.6;
+  if (!(dur >= 12 && dur <= maxDur)) throw new Error(`trajanje ${dur.toFixed(1)} s nije u rasponu 12–${maxDur} s`);
   if (!v || v.width !== 1080 || v.height !== 1920) throw new Error(`krivi format videa ${v?.width}x${v?.height}`);
   if (!hasAudio) throw new Error('video nema zvuk');
   console.log(`✔ ${file}: ${dur.toFixed(1)} s, ${(size / 1e6).toFixed(1)} MB`);
@@ -172,12 +176,16 @@ async function cmdDan() {
   let firstDue: Date | null = null;
   // „Prati“ termini (Audi, BMW); prošli termini se tiho preskaču
   const pratiSlots = odmah ? [] : openSlots(day, { ...CFG, termini: CFG.termini_prati ?? [] }, used).filter((s) => dueFor(s.due, new Date()) !== null);
-  console.log(`Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; Prati: ${pratiSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`);
+  // „Tko je kriv?“ termini
+  const krivSlots = odmah ? [] : openSlots(day, { ...CFG, termini: CFG.termini_kriv ?? [] }, used).filter((s) => dueFor(s.due, new Date()) !== null);
+  console.log(
+    `Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; Prati: ${pratiSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}; Kriv: ${krivSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`,
+  );
   if (process.argv.includes('--provjeri')) {
-    ghOutput({ treba: slots.length || pratiSlots.length ? '1' : '0', datum: day });
+    ghOutput({ treba: slots.length || pratiSlots.length || krivSlots.length ? '1' : '0', datum: day });
     return;
   }
-  if (!slots.length && !pratiSlots.length) return console.log('Sve objave za taj dan su već zakazane.');
+  if (!slots.length && !pratiSlots.length && !krivSlots.length) return console.log('Sve objave za taj dan su već zakazane.');
 
   const q = loadQueue();
   const channel = await buffer.vozimoChannel(CFG.kanal);
@@ -239,6 +247,47 @@ async function cmdDan() {
       done++;
       break;
     }
+  }
+
+  // „Tko je kriv?“ – kad ih ponestane, termin popuni „Prati“ video
+  const usedIdsK = () => new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
+  for (const slot of krivSlots) {
+    const due = dueFor(slot.due, new Date());
+    if (!due) continue;
+    let ok = false;
+    for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+      const nextId = KRIV_REDOSLIJED.find((id) => !usedIdsK().has(id));
+      if (!nextId) break;
+      const item: Item = { id: nextId, format: 'kriv', topic: 'kriv' };
+      let file: string;
+      try {
+        file = renderAndVerify(item);
+      } catch (e) {
+        const msg = (e as Error).message.slice(0, 400);
+        used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
+        saveUsed(used);
+        errors.push(`${item.id} preskočen: ${msg}`);
+        continue;
+      }
+      const url = await uploadVideo(file, `${item.id}-${day}`);
+      const r = rng(hashStr(`opis-${item.id}`));
+      const tags = ['#vozačka', ...shuffle([...KRIV_TAGOVI], r).slice(0, 3)];
+      const text = `${KRIV_OPISI[Math.floor(r() * KRIV_OPISI.length)]}\n\n${tags.join(' ')}`;
+      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
+      const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
+      const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
+      used.objavljeno.push({ id: item.id, format: 'kriv', topic: 'kriv', termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+      saveUsed(used);
+      console.log(`::notice::${item.id} (Tko je kriv) zakazan za ${day} ${localHm(due, TZ)}`);
+      ok = true;
+    }
+    if (!ok) pratiFill.push(slot);
+  }
+  const krivLeft = KRIV_REDOSLIJED.filter((id) => !usedIdsK().has(id)).length;
+  if (krivLeft <= 4 && !used.upozorenja.includes('kriv-ostalo-4')) {
+    used.upozorenja.push('kriv-ostalo-4');
+    saveUsed(used);
+    notify(`⚠️ Ostalo je još **${krivLeft}** „Tko je kriv?“ videa. Nakon toga te termine pune „Prati“ videi – treba dodati nove scenarije (src/kriv/build.ts).`);
   }
 
   // „Prati bijeli BMW / žuti Audi“
@@ -383,6 +432,8 @@ function cmdPlan() {
 
 const PRATI_OPISI = ['Koliko grešaka napravi? Napiši broj u komentar 👇', 'Greška ili nije? 🤔 Broj u komentar 👇', 'Koliko si grešaka izbrojao? 👀', 'Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?'];
 const PRATI_TAGOVI = ['#autoškola', '#promet', '#vozači', '#polaganje', '#propisi'];
+const KRIV_OPISI = ['Tko je kriv? 🤔 Napiši prije nego vidiš odgovor 👇', 'Audi ili BMW? 🚗💥 Odgovor je na kraju', 'Oko ovoga se svi svađaju 👀 Tko je kriv?', 'Jesi li pogodio? Napiši u komentar 👇'];
+const KRIV_TAGOVI = ['#autoškola', '#promet', '#vozači', '#prometnanesreća', '#propisi'];
 
 async function cmdObavi() {
   const ids = arg('ids').split(/[\s,]+/).filter(Boolean);

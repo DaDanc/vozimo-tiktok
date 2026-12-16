@@ -1,6 +1,7 @@
 /** „Tko je kriv?“ – 2D prikaz odozgo (čisti React, bez Remotiona). */
 import type { Arrow, Badge, Cam2D, KrivProps } from './kriv-types';
 import { ActorEl, C, City, FeatureEl, InFrame, Logo, RoadBody, Roundabout, Subtitle, WorldDefs } from './PratiFrame';
+import { worldAt } from './prati-motion';
 import type { Feature, Pt } from './prati-types';
 import { H, ROAD_C, ROAD_L, ROAD_R, W, WALK_W } from './prati-types';
 import { badgeColor, KrivOverlay, simTime } from './kriv-common';
@@ -76,6 +77,21 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
             <Roundabout cy={-f.s} r={f.r} lanes={f.lanes} />
           </InFrame>
         ))}
+        {/* parkirna niša uz cestu (busbay bez znaka autobusa) */}
+        {p.features.filter((f) => f.type === 'busbay').map((f, i) => {
+          const b = f as Extract<Feature, { type: 'busbay' }>;
+          const x2 = ROAD_R + 112;
+          const lines = [];
+          for (let y = b.s0 + 90; y <= b.s1 - 90; y += 170) lines.push(y);
+          return (
+            <InFrame key={`bay${i}`} f={fw(f)}>
+              <polygon points={`${ROAD_R},${-b.s0} ${x2},${-(b.s0 + 90)} ${x2},${-(b.s1 - 90)} ${ROAD_R},${-b.s1}`} fill={C.road} />
+              {lines.map((y) => (
+                <line key={y} x1={ROAD_R + 4} x2={x2} y1={-y} y2={-y} stroke="#f8fafc" strokeWidth={5} opacity={0.85} />
+              ))}
+            </InFrame>
+          );
+        })}
         {p.features.filter((f) => f.type === 'junction').map((f, i) => (
           <InFrame key={`j${i}`} f={fw(f)}>
             <rect x={ROAD_L - 10} y={-(f as { s: number }).s - 152} width={ROAD_R - ROAD_L + 20} height={304} fill={C.road} />
@@ -110,6 +126,22 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
           );
         })()}
       </g>
+      {/* natpis marke ispod svakog auta (samo ime, bez logotipa) */}
+      {p.actors.map((a) => {
+        const w = worldAt(a, sim, p.frames);
+        const [x, y] = project(w.x, w.y);
+        const audi = a.id === 'audi';
+        const label = audi ? 'AUDI' : 'BMW';
+        const wd = label.length * 26 + 34;
+        return (
+          <g key={`n${a.id}`} transform={`translate(${x}, ${y + 112 * cam.zoom})`}>
+            <rect x={-wd / 2} y={-24} width={wd} height={46} rx={23} fill={audi ? '#facc15' : '#f8fafc'} stroke="#0f172a" strokeWidth={3} filter="url(#sh)" />
+            <text y={11} fontSize={32} fontWeight={800} fill="#0f172a" textAnchor="middle">
+              {label}
+            </text>
+          </g>
+        );
+      })}
       {p.badges.map((b, i) => (
         <BadgeEl key={i} b={b} t={t} pop={pop} project={project} />
       ))}

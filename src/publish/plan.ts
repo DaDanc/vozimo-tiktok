@@ -11,6 +11,8 @@ export interface Config {
   termini: string[];
   /** „Prati“ videi: prvi termin žuti Audi, drugi bijeli BMW */
   termini_prati?: string[];
+  /** termini za „Tko je kriv?“ */
+  termini_kriv?: string[];
   odstupanje_minuta: number;
   svaki_n_ti_znak: number;
   /** redoslijed težina scenarija koji se vrti u krug (npr. 1,2,3,4 · 5,1,2,3 · 4,3,2,1); prazno = od lakših prema težima */
@@ -26,7 +28,7 @@ export interface Config {
   hashtagova_max: number;
 }
 
-export type Format = 'raskrizje' | 'znak' | 'prati';
+export type Format = 'raskrizje' | 'znak' | 'prati' | 'kriv';
 
 export interface Item {
   id: string;

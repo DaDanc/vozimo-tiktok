@@ -26,11 +26,11 @@ const scenarios: Scenario[] = JSON.parse(readFileSync('data/scenarios.json', 'ut
 const signQs = buildSignQuestions();
 const svgSigns = existsSync('public/signs') ? readdirSync('public/signs').filter((f) => f.endsWith('.svg')).map((f) => f.replace('.svg', '')) : [];
 
-function tts(id: string, texts: Record<string, string>, rate: string): TtsResult {
+function tts(id: string, texts: Record<string, string>, rate: string, voice = VOICE): TtsResult {
   const outDir = `public/tts/${id}`;
   mkdirSync(`out/${id}`, { recursive: true });
   const cfg = `out/${id}/tts-in.json`;
-  writeFileSync(cfg, JSON.stringify({ voice: VOICE, rate, segments: texts, outDir }, null, 1));
+  writeFileSync(cfg, JSON.stringify({ voice, rate, segments: texts, outDir }, null, 1));
   execFileSync(PY, ['scripts/tts.py', cfg], { stdio: 'inherit' });
   return JSON.parse(readFileSync(`${outDir}/timings.json`, 'utf8'));
 }
@@ -63,7 +63,7 @@ function renderKriv(id: string) {
   const sc = SCENARIJI[id];
   if (!sc) throw new Error(`Nepoznat id ${id} (${Object.keys(SCENARIJI).join(', ')})`);
   const texts = Object.fromEntries(sc.lines.map((l, i) => [`l${i}`, l]));
-  const t = noTts ? null : tts(id, texts, '+8%');
+  const t = noTts ? null : tts(id, texts, '+8%', process.env.KRIV_VOICE || 'hr-HR-GabrijelaNeural');
   const audio = sc.lines.map((l, i) => {
     if (!t) return estimateLine(l);
     const r = t[`l${i}`]!;
