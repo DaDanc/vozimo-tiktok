@@ -4,18 +4,157 @@
   "termini": [],
   "raspored_od": "2026-12-18",
   "raspored": [
-    { "vrijeme": "12:30", "format": "kriv" },
-    { "vrijeme": "15:30", "format": "audi" },
-    { "vrijeme": "18:30", "format": "bmw" },
-    { "vrijeme": "21:30", "format": "kriv" }
+    {
+      "vrijeme": "12:30",
+      "format": "kriv"
+    },
+    {
+      "vrijeme": "15:30",
+      "format": "audi"
+    },
+    {
+      "vrijeme": "18:30",
+      "format": "bmw"
+    },
+    {
+      "vrijeme": "21:30",
+      "format": "kriv"
+    }
   ],
   "upozori_dana_zalihe": 5,
   "odstupanje_minuta": 10,
   "svaki_n_ti_znak": 0,
-  "redoslijed_tezina": [4, 5, 5, 3, 4, 3, 5, 4, 4, 5, 5, 3, 4, 3, 5, 4],
+  "redoslijed_tezina": [
+    4,
+    5,
+    5,
+    3,
+    4,
+    3,
+    5,
+    4,
+    4,
+    5,
+    5,
+    3,
+    4,
+    3,
+    5,
+    4
+  ],
   "upozori_kad_ostane": 20,
   "oznaci_kao_ai": false,
-
+  "opisi_audi": [
+    "Izgleda uzorno. Ili ne? 👀",
+    "Žuti Audi vozi kao po knjizi. Koliko grešaka vidiš? 🧐",
+    "Na prvi pogled sve je kako treba. Koliko grešaka ima? 👇",
+    "Žmigavac uvijek uključen, brzina pristojna. Koliko grešaka? 🟡",
+    "Mirna vožnja, a negdje se ipak krije greška. Koliko ih je? 🔍",
+    "Ovaj Audi bi prošao svaku kontrolu. Slažeš se? 🚓",
+    "Pazi na detalje. Koliko grešaka uočiš? 👀",
+    "Sve po pravilima… skoro. Koliko grešaka? 😏",
+    "Žuti Audi je strpljiv i pažljiv. Griješi li uopće? 🤔",
+    "Gledaj pažljivo do kraja. Koliko grešaka napravi? 🎯",
+    "Ovaj bi mogao biti instruktor. Ili ipak ne? 😅",
+    "Pristojna vožnja kroz grad. Koliko grešaka vidiš? 🏙️",
+    "Nije BMW, ali nije ni anđeo. Koliko grešaka? 😇",
+    "Mala greška se lako propusti. Koliko ih ima? 🔎",
+    "Audi vozi mirno. Je li sve po propisima? 🤨",
+    "Podmukle greške se ne vide odmah. Koliko ih vidiš? 🕵️",
+    "Uzorno do zadnjeg metra? Napiši da ili ne 👇",
+    "Žuti Audi, mirna vožnja. Ocjena od 1 do 5? ⭐",
+    "Ovako bi trebao voziti svatko. Slažeš se? 🚗",
+    "Gledaj žmigavce, gledaj prednost. Koliko grešaka? 👁️",
+    "Na kraju sve izgleda u redu. Koliko grešaka ipak ima? 🧩",
+    "Ovaj vozi bolje od pola grada. Koliko grešaka mu nađeš? 🔍"
+  ],
+  "opisi_bmw": [
+    "Žmigavac? Koji žmigavac? 😅 Koliko grešaka?",
+    "Bijeli BMW i pravila nisu prijatelji. Koliko grešaka? 😬",
+    "Ovaj BMW ne zna za kočnicu. Koliko grešaka izbrojiš? 🏎️",
+    "Brzo, glasno i bez žmigavca. Koliko grešaka? 💨",
+    "BMW kao BMW. Koliko grešaka vidiš? 🙃",
+    "Probaj izbrojati sve greške. Koliko ih ima? 🔢",
+    "Bijeli BMW je opet u gradu. Koliko grešaka napravi? 😤",
+    "Prednost uvijek uzima sam. Koliko grešaka? 👑",
+    "Netko je ovom BMW-u dao vozačku. Koliko grešaka? 🤦",
+    "Ovaj BMW ima svoje pravilo za sve. Koliko grešaka vidiš? 📏",
+    "Trubi, juri, ne žmiga. Koliko grešaka? 📯",
+    "Da ga instruktor vidi, plakao bi. Koliko grešaka? 😭",
+    "Ima li ovaj BMW ijedan dobar potez? Napiši da ili ne 👇",
+    "Gledaj do kraja, ima toga. Koliko grešaka? 🎬",
+    "Bijeli BMW, puno žurbe. Koliko grešaka izbrojiš? ⏱️",
+    "Pravila su za druge, misli BMW. Koliko grešaka? 🙄",
+    "Ovo je teško izbrojati. Koliko grešaka ima? 🤯",
+    "BMW vozi, ostali se sklanjaju. Koliko grešaka? 🚨",
+    "Žmigavac je na BMW-u samo ukras. Koliko grešaka? 💡",
+    "Ocjena za ovu vožnju od 1 do 5? 😂",
+    "Ima li ovakvih u tvom gradu? Napiši da ili ne 👇",
+    "Koliko grešaka napravi bijeli BMW? Napiši broj 👇"
+  ],
+  "opisi_kriv": [
+    "Audi ili BMW? 🚗💥 Odgovor je na kraju",
+    "Prije kraja napiši: Audi ili BMW? 👇",
+    "Oko ovoga se svi svađaju. Audi ili BMW? 👀",
+    "Sudar na raskrižju. Kriv je Audi ili BMW? 🤔",
+    "Pola ljudi ovdje pogriješi. Audi ili BMW? 😬",
+    "Pogodak ili promašaj? Napiši u komentar nakon kraja 👇",
+    "Brzo odluči: Audi ili BMW? ⏱️",
+    "Ovo nije tako lako kako izgleda. Audi ili BMW? 🧠",
+    "Tvoja presuda: Audi ili BMW? ⚖️",
+    "Čija je krivnja? Audi ili BMW 🙋",
+    "Svađa na cesti, a pravila su jasna. Audi ili BMW? 📏",
+    "Odgovor je na kraju. Slažeš li se s njim? 👇",
+    "Iskusni vozači ovdje griješe. Audi ili BMW? 🚦",
+    "Gledaj usporeno pa odluči. Audi ili BMW? 🎥",
+    "Dva auta, jedan krivac. Koji? 🚗🚙",
+    "Štetu plaća Audi ili BMW? 💸",
+    "Žuti ili bijeli? Napiši boju krivca 👇",
+    "Prometna policija bi rekla: Audi ili BMW? 🚓",
+    "Napiši u komentar prije odgovora: Audi ili BMW? ✍️",
+    "Ovdje odlučuje jedno pravilo. Audi ili BMW? 📘",
+    "Na prvu je jasno, a na drugu nije. Audi ili BMW? 🔄",
+    "Ti si sudac. Audi ili BMW? 🧑‍⚖️"
+  ],
+  "opisi_kriv_fora": [
+    "BMW uvijek ima prednost. Slažeš se? 😅",
+    "Pravila su pravila, osim za BMW. Istina? 😂",
+    "Najteže pitanje ikad. Audi ili BMW? 😏",
+    "Netko mora biti kriv, a to nije BMW. Slažeš se? 🙃",
+    "Znaš li ijedno pravilo jače od BMW-a? Napiši da ili ne 👇",
+    "Logika BMW-a u jednom videu. Ima li smisla? 🤣",
+    "Ovo bi potpisao svaki vozač BMW-a. A ti? ✍️",
+    "Prednost se ne daje, prednost se ima. Točno? 😎",
+    "Kriv je Audi. Ili ipak nije? 🤔",
+    "Kad BMW pita, Audi šuti. Pošteno? 😂",
+    "Presuda je pala. Fer ili ne? ⚖️",
+    "Ovako sude vozači BMW-a. Slažeš li se? 🙈",
+    "Iskreno, čija je ovo krivnja? Audi ili BMW 👇",
+    "BMW i prednost, ljubav zauvijek. Istina ili šala? 😂",
+    "Ocjena za ovu presudu od 1 do 10? 🏆",
+    "Imaš li prijatelja koji ovako vozi? Označi ga 👇",
+    "Pravilo broj jedan na cesti. Znaš li ga? 🚘",
+    "Audi opet kriv. Iznenađenje? 😆",
+    "Ovdje BMW ne može biti kriv. Ili može? 🤭",
+    "Žmigavac, prednost, crveno. Važi li išta za BMW? 🤷",
+    "Sudac vozi BMW. Pošteno suđenje? 😅",
+    "Zakon kaže jedno, BMW drugo. Koji pobjeđuje? 🥊"
+  ],
+  "hashtagovi_prati": [
+    "#autoškola",
+    "#promet",
+    "#vozači",
+    "#propisi",
+    "#vožnja"
+  ],
+  "hashtagovi_kriv": [
+    "#autoškola",
+    "#promet",
+    "#vozači",
+    "#prometnanesreća",
+    "#propisi"
+  ],
+  "bez_ponavljanja_opisa": 15,
   "opisi_raskrizje": [
     "Tko prvi prolazi? 🚦 Napiši svoj odgovor!",
     "Ovo raskrižje zbunjuje puno kandidata 👀",
@@ -33,9 +172,21 @@
     "Ovaj znak puno ljudi pomiješa 👀",
     "Brza provjera prije vožnje 🚗"
   ],
-  "hashtagovi_uvijek": ["#vozačka"],
-  "hashtagovi_raskrizje": ["#autoškola", "#propisi", "#raskrižje", "#polaganje"],
-  "hashtagovi_znak": ["#autoškola", "#propisi", "#prometniznakovi", "#polaganje"],
+  "hashtagovi_uvijek": [
+    "#vozačka"
+  ],
+  "hashtagovi_raskrizje": [
+    "#autoškola",
+    "#propisi",
+    "#raskrižje",
+    "#polaganje"
+  ],
+  "hashtagovi_znak": [
+    "#autoškola",
+    "#propisi",
+    "#prometniznakovi",
+    "#polaganje"
+  ],
   "hashtagova_min": 3,
   "hashtagova_max": 5
 }

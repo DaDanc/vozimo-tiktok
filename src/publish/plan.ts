@@ -26,6 +26,14 @@ export interface Config {
   upozori_kad_ostane: number;
   oznaci_kao_ai: boolean;
   opisi_raskrizje: string[];
+  opisi_audi?: string[];
+  opisi_bmw?: string[];
+  opisi_kriv?: string[];
+  opisi_kriv_fora?: string[];
+  hashtagovi_prati?: string[];
+  hashtagovi_kriv?: string[];
+  /** isti opis ne ponavlja se u zadnjih N objava istog formata */
+  bez_ponavljanja_opisa?: number;
   opisi_znak: string[];
   hashtagovi_uvijek: string[];
   hashtagovi_raskrizje: string[];
@@ -291,4 +299,36 @@ export function daysLeft(used: Used, stock: Stock, cfg: Config): Record<SlotForm
     out[f] = n ? remainingOf(f, used, stock).length / n : Infinity;
   }
   return out;
+}
+
+// ---------------------------------------------------------------- opisi za Prati / Tko je kriv
+
+export type CaptionKey = 'prati-audi' | 'prati-bmw' | 'kriv' | 'kriv-fora';
+
+/** Vrsta opisa za objavu (i za stare zapise: a001/b001 imaju topic prati-a / prati-b). */
+export function captionKey(e: { id: string; format: Format; topic: string }): CaptionKey | null {
+  if (e.format === 'prati') return e.id.startsWith('a') ? 'prati-audi' : 'prati-bmw';
+  if (e.format === 'kriv') return e.topic === 'kriv-fora' ? 'kriv-fora' : 'kriv';
+  return null;
+}
+
+/**
+ * Opis (jedno pitanje) + hashtagovi. Isti opis se ne ponavlja u zadnjih `bez_ponavljanja_opisa` objava istog formata.
+ * „Prati“ opisi nikad ne otkrivaju broj grešaka (ni video ga ne pokazuje).
+ */
+export function captionFormat(item: Item, used: Used, cfg: Config): string {
+  const key = captionKey(item)!;
+  const list = { 'prati-audi': cfg.opisi_audi, 'prati-bmw': cfg.opisi_bmw, kriv: cfg.opisi_kriv, 'kriv-fora': cfg.opisi_kriv_fora }[key] ?? [];
+  const recent = new Set(
+    used.objavljeno
+      .filter((e) => captionKey(e) === key)
+      .slice(-(cfg.bez_ponavljanja_opisa ?? 15))
+      .map((e) => e.opis.split('\n\n')[0]),
+  );
+  const r = rng(hashStr(`opis-${item.id}`));
+  const order = shuffle([...list], r);
+  const text = order.find((t) => !recent.has(t)) ?? order[0]!;
+  const pool = item.format === 'kriv' ? (cfg.hashtagovi_kriv ?? []) : (cfg.hashtagovi_prati ?? []);
+  const tags = [...cfg.hashtagovi_uvijek, ...shuffle([...pool], r).slice(0, 3)];
+  return `${text}\n\n${tags.join(' ')}`;
 }

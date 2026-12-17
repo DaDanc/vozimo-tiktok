@@ -22,6 +22,7 @@ import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { uploadVideo, ping } from '../src/publish/cloudinary.js';
 import {
   caption,
+  captionFormat,
   daysLeft,
   dueFor,
   nextFor,
@@ -438,19 +439,8 @@ function cmdPlan() {
   if (empty || dup) process.exitCode = 1;
 }
 
-/** Opis za Prati / Tko je kriv. */
-function captionFor(item: Item, _used: Used): string {
-  const r = rng(hashStr(`opis-${item.id}`));
-  const kriv = item.format === 'kriv';
-  const opisi = kriv ? KRIV_OPISI : PRATI_OPISI;
-  const tags = ['#vozačka', ...shuffle([...(kriv ? KRIV_TAGOVI : PRATI_TAGOVI)], r).slice(0, 3)];
-  return `${opisi[Math.floor(r() * opisi.length)]}\n\n${tags.join(' ')}`;
-}
-
-const PRATI_OPISI = ['Koliko grešaka napravi? Napiši broj u komentar 👇', 'Greška ili nije? 🤔 Broj u komentar 👇', 'Koliko si grešaka izbrojao? 👀', 'Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?'];
-const PRATI_TAGOVI = ['#autoškola', '#promet', '#vozači', '#polaganje', '#propisi'];
-const KRIV_OPISI = ['Tko je kriv? 🤔 Napiši prije nego vidiš odgovor 👇', 'Audi ili BMW? 🚗💥 Odgovor je na kraju', 'Oko ovoga se svi svađaju 👀 Tko je kriv?', 'Jesi li pogodio? Napiši u komentar 👇'];
-const KRIV_TAGOVI = ['#autoškola', '#promet', '#vozači', '#prometnanesreća', '#propisi'];
+/** Opis za Prati / Tko je kriv (config.json: opisi_audi, opisi_bmw, opisi_kriv, opisi_kriv_fora). */
+const captionFor = (item: Item, used: Used) => captionFormat(item, used, CFG);
 
 async function cmdObavi() {
   const ids = arg('ids').split(/[\s,]+/).filter(Boolean);
@@ -478,12 +468,10 @@ async function cmdObavi() {
   }
   let due = new Date(Date.now() + 12 * 60_000);
   for (const id of ids) {
-    const item: Item = { id, format: 'prati', topic: `prati-${id[0]}` };
+    const item = itemFor(id, id.startsWith('a') ? 'audi' : 'bmw');
     const file = renderAndVerify(item);
     const url = await uploadVideo(file, `${id}-${localDay(new Date(), TZ)}`);
-    const r = rng(hashStr(`opis-${id}`));
-    const tags = ['#vozačka', ...shuffle([...PRATI_TAGOVI], r).slice(0, 3)];
-    const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
+    const text = captionFor(item, used);
     due.setUTCSeconds(0, 0);
     const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
     const igErr: string[] = [];
