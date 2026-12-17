@@ -15,14 +15,20 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { KRIV_REDOSLIJED } from '../src/kriv/build.js';
+import { KRIV_FORA, KRIV_REDOSLIJED } from '../src/kriv/build.js';
 import * as buffer from '../src/publish/buffer.js';
 import { hashStr, rng, shuffle } from '../src/scenarios/build.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { uploadVideo, ping } from '../src/publish/cloudinary.js';
 import {
   caption,
+  daysLeft,
   dueFor,
+  nextFor,
+  openFormatSlots,
+  remainingOf,
+  type SlotFormat,
+  type Stock,
   localDay,
   localHm,
   openSlots,
@@ -170,51 +176,112 @@ async function cmdDan() {
   const odmah = Number(arg('odmah', '0'));
   const razmak = Number(arg('razmak', '10'));
   const taken = new Set(used.objavljeno.map((e) => e.termin));
+  // kvizovi (raskrižja, znakovi): samo ako config.json još ima kviz termine (prazan popis = ne objavljuju se)
   const slots: { termin: string; due: Date | null }[] = odmah
     ? Array.from({ length: odmah }, (_, k) => ({ termin: `${day} odmah-${k + 1}`, due: null })).filter((s) => !taken.has(s.termin))
     : openSlots(day, CFG, used);
   let firstDue: Date | null = null;
-  // „Prati“ termini (Audi, BMW); prošli termini se tiho preskaču
-  const pratiSlots = odmah ? [] : openSlots(day, { ...CFG, termini: CFG.termini_prati ?? [] }, used).filter((s) => dueFor(s.due, new Date()) !== null);
-  // „Tko je kriv?“ termini
-  const krivSlots = odmah ? [] : openSlots(day, { ...CFG, termini: CFG.termini_kriv ?? [] }, used).filter((s) => dueFor(s.due, new Date()) !== null);
+  // raspored po formatima (Tko je kriv, Audi, BMW); prošli termini se tiho preskaču
+  const fSlots = odmah ? [] : openFormatSlots(day, CFG, used).filter((s) => dueFor(s.due, new Date()) !== null);
   console.log(
-    `Dan ${day}: otvoreni termini ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; Prati: ${pratiSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}; Kriv: ${krivSlots.map((s) => localHm(s.due, TZ)).join(', ') || '–'}`,
+    `Dan ${day}: kviz ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; raspored: ${fSlots.map((s) => `${localHm(s.due, TZ)} ${s.format}`).join(', ') || '–'}`,
   );
   if (process.argv.includes('--provjeri')) {
-    ghOutput({ treba: slots.length || pratiSlots.length || krivSlots.length ? '1' : '0', datum: day });
+    ghOutput({ treba: slots.length || fSlots.length ? '1' : '0', datum: day });
     return;
   }
-  if (!slots.length && !pratiSlots.length && !krivSlots.length) return console.log('Sve objave za taj dan su već zakazane.');
+  if (!slots.length && !fSlots.length) return console.log('Sve objave za taj dan su već zakazane.');
 
-  const q = loadQueue();
   const channel = await buffer.vozimoChannel(CFG.kanal);
   const errors: string[] = [];
   let done = 0;
-  const pratiFill: typeof slots = [];
-  for (const slot of slots) {
-    let due = slot.due ? dueFor(slot.due, new Date()) : new Date(0);
-    if (!due) {
-      errors.push(`Termin ${slot.termin} je prošao – preskočen.`);
-      continue;
+  const total = slots.length + fSlots.length;
+
+  // ---------------- kvizovi (samo kad config ima kviz termine)
+  if (slots.length) {
+    const q = loadQueue();
+    for (const slot of slots) {
+      let due = slot.due ? dueFor(slot.due, new Date()) : new Date(0);
+      if (!due) {
+        errors.push(`Termin ${slot.termin} je prošao – preskočen.`);
+        continue;
+      }
+      const failedHere: string[] = [];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere, CFG.redoslijed_tezina);
+        if (!item) {
+          errors.push(remaining(q, used) ? 'Nema scenarija koji ne ponavlja temu prethodnog videa.' : 'Nema više neobjavljenih odobrenih scenarija!');
+          break;
+        }
+        let file: string;
+        try {
+          file = renderAndVerify(item);
+        } catch (e) {
+          // scenarij koji se ne da ispravno renderirati se trajno preskače (ne pokušava se svaki dan)
+          const msg = (e as Error).message.slice(0, 400);
+          used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
+          saveUsed(used);
+          failedHere.push(item.id);
+          errors.push(`${item.id} preskočen: ${msg}`);
+          continue;
+        }
+        const url = await uploadVideo(file, `${item.id}-${day}`);
+        if (!slot.due) {
+          const k = Number(slot.termin.split('-').pop()) - 1;
+          if (!firstDue) {
+            firstDue = new Date(Date.now() + 10 * 60_000);
+            firstDue.setUTCSeconds(0, 0);
+            firstDue = new Date(firstDue.getTime() - k * razmak * 60_000);
+          }
+          due = new Date(Math.max(firstDue.getTime() + k * razmak * 60_000, Date.now() + 5 * 60_000));
+          due.setUTCSeconds(0, 0);
+        }
+        const text = caption(item, CFG, day);
+        const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
+        const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
+        const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
+        used.objavljeno.push({
+          id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost,
+          ...(CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {}),
+          opis: text, video: url, bufferPost: post.id, status: 'zakazano',
+        });
+        saveUsed(used);
+        console.log(`::notice::${item.id} (${item.topic}) zakazan za ${day} ${localHm(due, TZ)}`);
+        done++;
+        break;
+      }
     }
+    // upozorenje kad ponestaje kviz scenarija (jednom po pragu) – samo dok se kvizovi objavljuju
+    const rem = remaining(q, used);
+    for (const thr of [CFG.upozori_kad_ostane, 10, 4, 0]) {
+      const key = `ostalo-${thr}`;
+      if (rem <= thr && !used.upozorenja.includes(key)) {
+        used.upozorenja.push(key);
+        saveUsed(used);
+        notify(`⚠️ Ostalo je još **${rem}** neobjavljenih odobrenih kviz videa (≈ ${(rem / CFG.termini.length).toFixed(1)} dana). Treba dodati i odobriti nove scenarije.`);
+        break;
+      }
+    }
+  }
+
+  // ---------------- raspored: Tko je kriv / Audi / BMW
+  const stock = loadStock();
+  for (const slot of fSlots) {
+    const due = dueFor(slot.due, new Date());
+    if (!due) continue;
     const failedHere: string[] = [];
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const item = pickNext(q, used, CFG.svaki_n_ti_znak, failedHere, CFG.redoslijed_tezina);
-      if (!item && !remaining(q, used)) {
-        // pitanja su potrošena – termin popuni „Prati“ video (naizmjence Audi / BMW)
-        pratiFill.push(slot);
+    let ok = false;
+    for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+      const next = nextFor(slot.format, used, stock, failedHere);
+      if (!next) {
+        errors.push(`Nema više videa za termin ${slot.termin} (${slot.format}).`);
         break;
       }
-      if (!item) {
-        errors.push(remaining(q, used) ? 'Nema scenarija koji ne ponavlja temu prethodnog videa.' : 'Nema više neobjavljenih odobrenih scenarija!');
-        break;
-      }
+      const item = itemFor(next.id, next.format);
       let file: string;
       try {
         file = renderAndVerify(item);
       } catch (e) {
-        // scenarij koji se ne da ispravno renderirati se trajno preskače (ne pokušava se svaki dan)
         const msg = (e as Error).message.slice(0, 400);
         used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
         saveUsed(used);
@@ -223,139 +290,58 @@ async function cmdDan() {
         continue;
       }
       const url = await uploadVideo(file, `${item.id}-${day}`);
-      if (!slot.due) {
-        const k = Number(slot.termin.split('-').pop()) - 1;
-        if (!firstDue) {
-          firstDue = new Date(Date.now() + 10 * 60_000);
-          firstDue.setUTCSeconds(0, 0);
-          firstDue = new Date(firstDue.getTime() - k * razmak * 60_000);
-        }
-        due = new Date(Math.max(firstDue.getTime() + k * razmak * 60_000, Date.now() + 5 * 60_000));
-        due.setUTCSeconds(0, 0);
-      }
-      const text = caption(item, CFG, day);
+      const text = captionFor(item, used);
       const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
       const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
       const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
-      used.objavljeno.push({
-        id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost,
-        ...(CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {}),
-        opis: text, video: url, bufferPost: post.id, status: 'zakazano',
-      });
+      used.objavljeno.push({ id: item.id, format: item.format, topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
       saveUsed(used);
-      console.log(`::notice::${item.id} (${item.topic}) zakazan za ${day} ${localHm(due, TZ)}`);
+      console.log(`::notice::${item.id} (${item.topic}${next.filled ? ', popuna praznog „Tko je kriv?“ termina' : ''}) zakazan za ${day} ${localHm(due, TZ)}`);
+      if (next.filled) errors.push(`„Tko je kriv?“ je potrošen – termin ${slot.termin} popunjen s ${item.id}.`);
       done++;
-      break;
-    }
-  }
-
-  // „Tko je kriv?“ – kad ih ponestane, termin popuni „Prati“ video
-  const usedIdsK = () => new Set([...used.objavljeno.filter((e) => e.status !== 'otkazano').map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
-  for (const slot of krivSlots) {
-    const due = dueFor(slot.due, new Date());
-    if (!due) continue;
-    let ok = false;
-    for (let attempt = 0; attempt < 2 && !ok; attempt++) {
-      const nextId = KRIV_REDOSLIJED.find((id) => !usedIdsK().has(id));
-      if (!nextId) break;
-      const item: Item = { id: nextId, format: 'kriv', topic: 'kriv' };
-      let file: string;
-      try {
-        file = renderAndVerify(item);
-      } catch (e) {
-        const msg = (e as Error).message.slice(0, 400);
-        used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
-        saveUsed(used);
-        errors.push(`${item.id} preskočen: ${msg}`);
-        continue;
-      }
-      const url = await uploadVideo(file, `${item.id}-${day}`);
-      const r = rng(hashStr(`opis-${item.id}`));
-      const tags = ['#vozačka', ...shuffle([...KRIV_TAGOVI], r).slice(0, 3)];
-      const text = `${KRIV_OPISI[Math.floor(r() * KRIV_OPISI.length)]}\n\n${tags.join(' ')}`;
-      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
-      const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
-      const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
-      used.objavljeno.push({ id: item.id, format: 'kriv', topic: 'kriv', termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
-      saveUsed(used);
-      console.log(`::notice::${item.id} (Tko je kriv) zakazan za ${day} ${localHm(due, TZ)}`);
       ok = true;
     }
-    if (!ok) pratiFill.push(slot);
   }
-  const krivLeft = KRIV_REDOSLIJED.filter((id) => !usedIdsK().has(id)).length;
-  if (krivLeft <= 4 && !used.upozorenja.includes('kriv-ostalo-4')) {
-    used.upozorenja.push('kriv-ostalo-4');
-    saveUsed(used);
-    notify(`⚠️ Ostalo je još **${krivLeft}** „Tko je kriv?“ videa. Nakon toga te termine pune „Prati“ videi – treba dodati nove scenarije (src/kriv/build.ts).`);
-  }
+  zalihaUpozorenje(used, stock);
 
-  // „Prati bijeli BMW / žuti Audi“
-  const pratiAll = existsSync('data/prati.json') ? (JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw' }[]) : [];
-  const usedIdsNow = () => new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
-  const allPrati = [
-    ...pratiSlots.map((s) => ({ termin: s.termin, due: s.due as Date, car: (s.termin.endsWith(CFG.termini_prati![0]!) ? 'audi' : 'bmw') as 'audi' | 'bmw' })),
-    ...pratiFill.filter((s) => s.due).map((s, i) => ({ termin: s.termin, due: s.due as Date, car: (i % 2 ? 'bmw' : 'audi') as 'audi' | 'bmw' })),
-  ];
-  for (const slot of allPrati) {
-    const car = slot.car;
-    const due = dueFor(slot.due, new Date());
-    if (!due) continue;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const next = pratiAll.find((x) => x.car === car && !usedIdsNow().has(x.id));
-      if (!next) {
-        errors.push(`Nema više „Prati“ videa (${car}) – pokreni npx tsx scripts/prati.ts s većim brojem.`);
-        break;
-      }
-      const item: Item = { id: next.id, format: 'prati', topic: `prati-${car}` };
-      let file: string;
-      try {
-        file = renderAndVerify(item);
-      } catch (e) {
-        const msg = (e as Error).message.slice(0, 400);
-        used.preskoceno.push({ id: item.id, razlog: msg, kada: new Date().toISOString() });
-        saveUsed(used);
-        errors.push(`${item.id} preskočen: ${msg}`);
-        continue;
-      }
-      const url = await uploadVideo(file, `${item.id}-${day}`);
-      const r = rng(hashStr(`opis-${item.id}`));
-      const tags = ['#vozačka', ...shuffle([...PRATI_TAGOVI], r).slice(0, 3)];
-      const text = `${PRATI_OPISI[Math.floor(r() * PRATI_OPISI.length)]}\n\n${tags.join(' ')}`;
-      const post = await buffer.scheduleVideo(channel, text, url, due, CFG.oznaci_kao_ai, coverMs(item));
-      const igPost = await alsoInstagram(text, url, due, coverMs(item), errors);
-      const fbPost = await alsoFacebook(text, url, due, coverMs(item), errors);
-      used.objavljeno.push({ id: item.id, format: 'prati', topic: item.topic, termin: slot.termin, zakazano: due.toISOString(), igPost, fbPost, opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
-      saveUsed(used);
-      console.log(`::notice::${item.id} (Prati ${car}) zakazan za ${day} ${localHm(due, TZ)}`);
-      if (pratiFill.some((s) => s.termin === slot.termin)) done++;
-      break;
-    }
-  }
-  const pratiLeft = pratiAll.filter((x) => !usedIdsNow().has(x.id)).length;
-  if (pratiAll.length && pratiLeft <= 6 && !used.upozorenja.includes('prati-ostalo-6')) {
-    used.upozorenja.push('prati-ostalo-6');
-    saveUsed(used);
-    notify(`⚠️ Ostalo je još **${pratiLeft}** „Prati“ videa (≈ ${(pratiLeft / 2).toFixed(0)} dana). Treba generirati nove (scripts/prati.ts).`);
-  }
-
-  // upozorenje kad ponestaje scenarija (jednom po pragu)
-  const rem = remaining(q, used);
-  for (const thr of [CFG.upozori_kad_ostane, 10, 4, 0]) {
-    const key = `ostalo-${thr}`;
-    if (rem <= thr && !used.upozorenja.includes(key)) {
-      used.upozorenja.push(key);
-      saveUsed(used);
-      notify(`⚠️ Ostalo je još **${rem}** neobjavljenih odobrenih videa (≈ ${(rem / CFG.termini.length).toFixed(1)} dana). Treba dodati i odobriti nove scenarije.`);
-      break;
-    }
-  }
-  console.log(`Zakazano ${done}/${slots.length} za ${day}; preostalo u redu: ${rem}.`);
+  console.log(`Zakazano ${done}/${total} za ${day}.`);
   if (errors.length) {
     const msg = errors.join('\n');
-    if (done < slots.length) throw new Error(`Zakazano samo ${done}/${slots.length} objava za ${day}.\n${msg}`);
+    if (done < total) throw new Error(`Zakazano samo ${done}/${total} objava za ${day}.\n${msg}`);
     notify(`⚠️ Objave za ${day} su zakazane, ali:\n\n${msg}`);
   }
+}
+
+/** Zaliha po formatu (data/prati.json, KRIV_REDOSLIJED). */
+function loadStock(): Stock {
+  const pr = existsSync('data/prati.json') ? (JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw' }[]) : [];
+  return { kriv: [...KRIV_REDOSLIJED], audi: pr.filter((x) => x.car === 'audi').map((x) => x.id), bmw: pr.filter((x) => x.car === 'bmw').map((x) => x.id) };
+}
+
+function itemFor(id: string, f: SlotFormat): Item {
+  if (f === 'kriv') return { id, format: 'kriv', topic: KRIV_FORA.has(id) ? 'kriv-fora' : 'kriv' };
+  return { id, format: 'prati', topic: `prati-${f}` };
+}
+
+/** ⚠️ kad bilo kojem formatu ostane sadržaja za manje od 5 dana (jednom po formatu i pragu). */
+function zalihaUpozorenje(used: Used, stock: Stock) {
+  const left = daysLeft(used, stock, CFG);
+  const names: Record<SlotFormat, string> = { kriv: '„Tko je kriv?“', audi: '„Prati žuti Audi“', bmw: '„Prati bijeli BMW“' };
+  const lines: string[] = [];
+  for (const f of ['kriv', 'audi', 'bmw'] as const) {
+    if (!(left[f] < CFG.upozori_dana_zalihe!)) continue;
+    const key = `zaliha-${f}-${CFG.upozori_dana_zalihe}`;
+    if (used.upozorenja.includes(key)) continue;
+    used.upozorenja.push(key);
+    const n = remainingOf(f, used, stock).length;
+    lines.push(
+      `⚠️ ${names[f]}: ostalo je još **${n}** videa (≈ ${left[f].toFixed(1)} dana).` +
+        (f === 'kriv' ? ' Kad ih nestane, te termine popunjavaju Audi i BMW – treba dodati nove scenarije (src/kriv/build.ts).' : ' Treba generirati nove (npx tsx scripts/prati.ts).'),
+    );
+  }
+  if (!lines.length) return;
+  saveUsed(used);
+  notify(lines.join('\n'));
 }
 
 async function cmdStatus() {
@@ -412,22 +398,53 @@ async function cmdProvjeri() {
   if (!ok) process.exitCode = 1;
 }
 
+/**
+ * Simulacija objava bez mreže i bez rendera: plan [--od YYYY-MM-DD] [--do YYYY-MM-DD]
+ * Ispiše tablicu datum | termin | ID | format; na kraju javi prazne termine i ponavljanja.
+ */
 function cmdPlan() {
-  const q = loadQueue();
   const used: Used = structuredClone(loadUsed());
-  let day = localDay(new Date(), TZ);
-  console.log(`Preostalo: ${remaining(q, used)}`);
-  for (let i = 0; i < 12; ) {
-    for (const s of openSlots(day, CFG, used)) {
-      const item = pickNext(q, used, CFG.svaki_n_ti_znak, [], CFG.redoslijed_tezina);
-      if (!item || i >= 12) break;
-      console.log(`${day} ${localHm(s.due, TZ)}  ${item.id}  težina ${item.difficulty ?? '–'}  ${item.topic}`);
-      const tezina = CFG.redoslijed_tezina?.length && item.format === 'raskrizje' ? { tezina: item.difficulty } : {};
-      used.objavljeno.push({ ...item, ...tezina, termin: s.termin, zakazano: s.due.toISOString(), opis: '', video: '', bufferPost: '', status: 'zakazano' });
-      i++;
+  const stock = loadStock();
+  const od = arg('od', localDay(new Date(), TZ));
+  const doDana = arg('do', localDay(new Date(new Date(`${od}T12:00:00Z`).getTime() + 13 * 86_400_000), TZ));
+  const left0 = daysLeft(used, stock, CFG);
+  console.log(`Zaliha na početku: Tko je kriv ${remainingOf('kriv', used, stock).length} (≈ ${left0.kriv} dana), Audi ${remainingOf('audi', used, stock).length}, BMW ${remainingOf('bmw', used, stock).length}`);
+  console.log('| datum | termin | ID | format |\n|---|---|---|---|');
+  const seen = new Set(used.objavljeno.filter((e) => e.status !== 'otkazano').map((e) => e.id));
+  let empty = 0;
+  let dup = 0;
+  const lastDay: { 'kriv-fill'?: string } = {};
+  for (let day = od; day <= doDana; day = localDay(new Date(new Date(`${day}T12:00:00Z`).getTime()), TZ, 1)) {
+    for (const s of openFormatSlots(day, CFG, used)) {
+      const next = nextFor(s.format, used, stock);
+      if (!next) {
+        console.log(`| ${day} | ${s.termin.slice(11)} | – PRAZNO – | ${s.format} |`);
+        empty++;
+        continue;
+      }
+      const item = itemFor(next.id, next.format);
+      if (seen.has(item.id)) dup++;
+      seen.add(item.id);
+      const label = item.topic === 'kriv-fora' ? 'Tko je kriv (fora)' : item.topic === 'kriv' ? 'Tko je kriv' : item.topic === 'prati-audi' ? 'Žuti Audi' : 'Bijeli BMW';
+      console.log(`| ${day} | ${s.termin.slice(11)} | ${item.id} | ${label}${next.filled ? ' (popuna)' : ''} |`);
+      used.objavljeno.push({ ...item, termin: s.termin, zakazano: s.due.toISOString(), opis: captionFor(item, used), video: '', bufferPost: '', status: 'zakazano' });
+      if (next.filled) lastDay['kriv-fill'] ??= day;
     }
-    day = localDay(new Date(new Date(`${day}T12:00:00Z`).getTime()), TZ, 1);
   }
+  const left = daysLeft(used, stock, CFG);
+  console.log(`\nPrazni termini: ${empty} · ponovljeni ID-jevi: ${dup}`);
+  console.log(`Nakon ${doDana} ostaje: Tko je kriv ${remainingOf('kriv', used, stock).length} (≈ ${left.kriv} dana), Audi ${remainingOf('audi', used, stock).length}, BMW ${remainingOf('bmw', used, stock).length}`);
+  if (lastDay['kriv-fill']) console.log(`„Tko je kriv?“ ponestaje ${lastDay['kriv-fill']} – termine od tada pune Audi/BMW.`);
+  if (empty || dup) process.exitCode = 1;
+}
+
+/** Opis za Prati / Tko je kriv. */
+function captionFor(item: Item, _used: Used): string {
+  const r = rng(hashStr(`opis-${item.id}`));
+  const kriv = item.format === 'kriv';
+  const opisi = kriv ? KRIV_OPISI : PRATI_OPISI;
+  const tags = ['#vozačka', ...shuffle([...(kriv ? KRIV_TAGOVI : PRATI_TAGOVI)], r).slice(0, 3)];
+  return `${opisi[Math.floor(r() * opisi.length)]}\n\n${tags.join(' ')}`;
 }
 
 const PRATI_OPISI = ['Koliko grešaka napravi? Napiši broj u komentar 👇', 'Greška ili nije? 🤔 Broj u komentar 👇', 'Koliko si grešaka izbrojao? 👀', 'Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?'];

@@ -1422,6 +1422,8 @@ function finalize(base: KrivScenario, swap: boolean): KrivFinal {
 export const SCENARIJI: Record<string, KrivFinal> = Object.fromEntries(
   [...BASE.map((b) => finalize(b, false)), ...BASE.map((b) => finalize(b, true)), ...SALE.map((b) => finalize(b, false))].map((f) => [f.id, f]),
 );
+/** „Tko je kriv?“ s forom „BMW uvijek ima prednost“ (opis i hashtagovi su drukčiji) */
+export const KRIV_FORA = new Set(SALE.map((s) => s.id));
 /** redoslijed objave: samo teže, međusobno različite situacije (bez lakih k001–k006 i bez zamijenjenih uloga) */
 export const KRIV_REDOSLIJED = [
   'k009', 'k010', 'k007', 'k035', 'k011', 'k015', 'k012', 'k027', 'k008', 'k098', 'k087', 'k026',

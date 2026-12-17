@@ -1,9 +1,15 @@
 {
   "kanal": "vozimo.eu",
   "vremenska_zona": "Europe/Zagreb",
-  "termini": ["12:30", "17:00"],
-  "termini_prati": ["15:00", "19:00"],
-  "termini_kriv": ["21:30"],
+  "termini": [],
+  "raspored_od": "2026-12-18",
+  "raspored": [
+    { "vrijeme": "12:30", "format": "kriv" },
+    { "vrijeme": "15:30", "format": "audi" },
+    { "vrijeme": "18:30", "format": "bmw" },
+    { "vrijeme": "21:30", "format": "kriv" }
+  ],
+  "upozori_dana_zalihe": 5,
   "odstupanje_minuta": 10,
   "svaki_n_ti_znak": 0,
   "redoslijed_tezina": [4, 5, 5, 3, 4, 3, 5, 4, 4, 5, 5, 3, 4, 3, 5, 4],

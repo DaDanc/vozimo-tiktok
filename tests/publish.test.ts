@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { caption, daySlots, dueFor, localHm, openSlots, pickNext, queue, remaining, zoned, type Config, type Used } from '../src/publish/plan.js';
+import { caption, daySlots, daysLeft, dueFor, formatSlots, localHm, nextFor, openFormatSlots, openSlots, pickNext, queue, remaining, zoned, type Config, type Stock, type Used } from '../src/publish/plan.js';
 
 const cfg: Config = JSON.parse(readFileSync('config.json', 'utf8'));
+// kvizovi se više ne objavljuju (config.termini = []), ali kod ostaje – testira se s nekadašnjim terminima
+const quizCfg: Config = { ...cfg, termini: ['08:30', '12:30', '17:00', '20:30'] };
 const scenarios = JSON.parse(readFileSync('data/scenarios.json', 'utf8'));
 const signs = JSON.parse(readFileSync('data/signs.json', 'utf8'));
 const allIds = [...scenarios.map((s: { id: string }) => s.id), ...signs.map((s: { id: string }) => s.id)];
@@ -43,7 +45,7 @@ describe('odabir videa', () => {
 
   it('config.json: svaki dan samo teža pitanja (3–5), različite težine, a dan ne počinje najlakšim', () => {
     const order = cfg.redoslijed_tezina ?? [];
-    const n = cfg.termini.length;
+    const n = quizCfg.termini.length;
     expect(order.length % n).toBe(0);
     expect(order.every((d: number) => d >= 3 && d <= 5)).toBe(true);
     for (let i = 0; i < order.length; i += n) {
@@ -76,12 +78,12 @@ describe('odabir videa', () => {
 describe('termini', () => {
   it('termini iz configa, ±10 min oko zadanih vremena po zagrebačkom vremenu (i ljeti i zimi)', () => {
     for (const day of ['2026-12-08', '2027-07-15', '2027-03-28', '2027-10-31']) {
-      const slots = daySlots(day, cfg);
-      expect(slots).toHaveLength(cfg.termini.length);
+      const slots = daySlots(day, quizCfg);
+      expect(slots).toHaveLength(quizCfg.termini.length);
       slots.forEach((s, i) => {
-        const base = zoned(day, cfg.termini[i]!, cfg.vremenska_zona);
+        const base = zoned(day, quizCfg.termini[i]!, quizCfg.vremenska_zona);
         expect(Math.abs(s.due.getTime() - base.getTime())).toBeLessThanOrEqual(10 * 60_000);
-        expect(localHm(base, cfg.vremenska_zona)).toBe(cfg.termini[i]);
+        expect(localHm(base, quizCfg.vremenska_zona)).toBe(quizCfg.termini[i]);
       });
     }
     expect(zoned('2026-12-08', '17:00', 'Europe/Zagreb').toISOString()).toBe('2026-12-08T16:00:00.000Z');
@@ -89,10 +91,10 @@ describe('termini', () => {
   });
 
   it('isti dan daje ista vremena, zauzeti termini se ne ponavljaju', () => {
-    expect(daySlots('2026-12-08', cfg).map((s) => +s.due)).toEqual(daySlots('2026-12-08', cfg).map((s) => +s.due));
+    expect(daySlots('2026-12-08', quizCfg).map((s) => +s.due)).toEqual(daySlots('2026-12-08', quizCfg).map((s) => +s.due));
     const used = empty();
-    used.objavljeno.push({ id: 's001', format: 'raskrizje', topic: 'x', termin: `2026-12-08 ${cfg.termini[0]}`, zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
-    expect(openSlots('2026-12-08', cfg, used).map((s) => s.termin)).toEqual(cfg.termini.slice(1).map((t: string) => `2026-12-08 ${t}`));
+    used.objavljeno.push({ id: 's001', format: 'raskrizje', topic: 'x', termin: `2026-12-08 ${quizCfg.termini[0]}`, zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+    expect(openSlots('2026-12-08', quizCfg, used).map((s) => s.termin)).toEqual(quizCfg.termini.slice(1).map((t: string) => `2026-12-08 ${t}`));
   });
 
   it('prošli termin: do 60 min kasnije ide za 15 min, inače se preskače', () => {
@@ -119,5 +121,52 @@ describe('opis objave', () => {
       expect(c).not.toMatch(/https?:/);
     }
     expect(texts.size).toBeGreaterThan(20);
+  });
+});
+
+describe('raspored po formatima (od 18. 12. 2026.)', () => {
+  const stock: Stock = { kriv: ['k1', 'k2', 'k3'], audi: ['a1', 'a2'], bmw: ['b1', 'b2', 'b3'] };
+
+  it('4 termina dnevno: 12:30 Tko je kriv, 15:30 Audi, 18:30 BMW, 21:30 Tko je kriv; bez kvizova', () => {
+    expect(cfg.termini).toEqual([]);
+    expect(cfg.raspored).toEqual([
+      { vrijeme: '12:30', format: 'kriv' },
+      { vrijeme: '15:30', format: 'audi' },
+      { vrijeme: '18:30', format: 'bmw' },
+      { vrijeme: '21:30', format: 'kriv' },
+    ]);
+    for (const day of ['2026-12-18', '2027-01-09', '2027-07-15']) {
+      const s = formatSlots(day, cfg);
+      expect(s.map((x) => x.format)).toEqual(['kriv', 'audi', 'bmw', 'kriv']);
+      s.forEach((x, i) => {
+        const base = zoned(day, cfg.raspored![i]!.vrijeme, cfg.vremenska_zona);
+        expect(Math.abs(x.due.getTime() - base.getTime())).toBeLessThanOrEqual(cfg.odstupanje_minuta * 60_000);
+      });
+    }
+  });
+
+  it('prazan popis kviz termina: nema kviz termina, nema rušenja', () => {
+    expect(daySlots('2026-12-18', cfg)).toEqual([]);
+    expect(openSlots('2026-12-18', cfg, empty())).toEqual([]);
+  });
+
+  it('već zakazane objave se ne diraju: dani prije raspored_od nemaju novih termina, zauzeti termin ostaje zauzet', () => {
+    expect(formatSlots('2026-12-17', cfg)).toEqual([]);
+    const used = empty();
+    used.objavljeno.push({ id: 'k1', format: 'kriv', topic: 'kriv', termin: '2026-12-18 12:30', zakazano: '', opis: '', video: '', bufferPost: '', status: 'zakazano' });
+    expect(openFormatSlots('2026-12-18', cfg, used).map((s) => s.termin.slice(11))).toEqual(['15:30', '18:30', '21:30']);
+  });
+
+  it('sljedeći video po formatu; ništa iz used.json; prazan „kriv“ termin popuni Audi ili BMW', () => {
+    const used = empty();
+    expect(nextFor('kriv', used, stock)).toEqual({ id: 'k1', format: 'kriv', filled: false });
+    used.objavljeno.push(...['k1', 'k2', 'k3'].map((id) => ({ id, format: 'kriv' as const, topic: 'kriv', termin: '', zakazano: '', opis: '', video: '', bufferPost: '', status: 'otkazano' as const })));
+    expect(nextFor('kriv', used, stock)).toEqual({ id: 'b1', format: 'bmw', filled: true }); // BMW-a ima više
+    expect(nextFor('audi', used, stock)?.id).toBe('a1');
+  });
+
+  it('zaliha u danima po formatu (kriv 2 dnevno, Audi i BMW po 1)', () => {
+    const d = daysLeft(empty(), stock, cfg);
+    expect(d).toEqual({ kriv: 1.5, audi: 2, bmw: 3 });
   });
 });

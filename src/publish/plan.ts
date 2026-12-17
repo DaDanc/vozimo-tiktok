@@ -13,6 +13,12 @@ export interface Config {
   termini_prati?: string[];
   /** termini za „Tko je kriv?“ */
   termini_kriv?: string[];
+  /** dnevni raspored: svaki termin ima zadan format (kriv / audi / bmw) */
+  raspored?: RasporedSlot[];
+  /** raspored vrijedi od tog dana (YYYY-MM-DD); ranije zakazane objave se ne diraju */
+  raspored_od?: string;
+  /** upozori kad nekom formatu ostane sadržaja za manje od toliko dana */
+  upozori_dana_zalihe?: number;
   odstupanje_minuta: number;
   svaki_n_ti_znak: number;
   /** redoslijed težina scenarija koji se vrti u krug (npr. 1,2,3,4 · 5,1,2,3 · 4,3,2,1); prazno = od lakših prema težima */
@@ -204,4 +210,85 @@ export function caption(item: Item, cfg: Config, seed: string): string {
   const k = extra + Math.floor(r() * (Math.min(maxExtra, pool.length) - extra + 1));
   const tags = [...cfg.hashtagovi_uvijek, ...shuffle([...pool], r).slice(0, k)];
   return `${text}\n\n${tags.join(' ')}`;
+}
+
+// ---------------------------------------------------------------- raspored po formatima (Tko je kriv, Audi, BMW)
+
+/** Format termina u rasporedu: „Tko je kriv?“, „Prati žuti Audi“ ili „Prati bijeli BMW“. */
+export type SlotFormat = 'kriv' | 'audi' | 'bmw';
+export interface RasporedSlot {
+  vrijeme: string;
+  format: SlotFormat;
+}
+
+export interface FormatSlot {
+  termin: string;
+  due: Date;
+  format: SlotFormat;
+}
+
+/** Termini dana iz `raspored` (± odstupanje, isto za isti dan). Dani prije `raspored_od` nemaju termina. */
+export function formatSlots(day: string, cfg: Config): FormatSlot[] {
+  if (!cfg.raspored?.length || (cfg.raspored_od && day < cfg.raspored_od)) return [];
+  const r = rng(hashStr(`raspored-${day}`));
+  return cfg.raspored.map((s) => {
+    const off = Math.round((r() * 2 - 1) * cfg.odstupanje_minuta);
+    const base = zoned(day, s.vrijeme, cfg.vremenska_zona);
+    return { termin: `${day} ${s.vrijeme}`, due: new Date(base.getTime() + off * 60_000), format: s.format };
+  });
+}
+
+/** Termini iz rasporeda koji još nemaju objavu u used.json (već zakazane se ne diraju). */
+export function openFormatSlots(day: string, cfg: Config, used: Used): FormatSlot[] {
+  const taken = new Set(used.objavljeno.map((e) => e.termin));
+  return formatSlots(day, cfg).filter((s) => !taken.has(s.termin));
+}
+
+/** Zaliha po formatu: redoslijed ID-jeva. */
+export interface Stock {
+  kriv: string[];
+  audi: string[];
+  bmw: string[];
+}
+
+/** Sve što je ikad u used.json (i otkazano, i preskočeno) se više ne koristi. */
+export function usedAll(used: Used): Set<string> {
+  return new Set([...used.objavljeno.map((e) => e.id), ...used.preskoceno.map((e) => e.id)]);
+}
+
+export function remainingOf(format: SlotFormat, used: Used, stock: Stock, exclude: string[] = []): string[] {
+  const u = usedAll(used);
+  for (const x of exclude) u.add(x);
+  return stock[format].filter((id) => !u.has(id));
+}
+
+/** Kad „Tko je kriv?“ ponestane: Audi ili BMW – onaj kojeg ima više (pri jednakom Audi). */
+export function fillCar(used: Used, stock: Stock, exclude: string[] = []): 'audi' | 'bmw' {
+  return remainingOf('bmw', used, stock, exclude).length > remainingOf('audi', used, stock, exclude).length ? 'bmw' : 'audi';
+}
+
+/** Sljedeći video za termin; prazan „kriv“ termin popuni Audi/BMW. null = nema ničega. */
+export function nextFor(
+  format: SlotFormat,
+  used: Used,
+  stock: Stock,
+  exclude: string[] = [],
+): { id: string; format: SlotFormat; filled: boolean } | null {
+  const own = remainingOf(format, used, stock, exclude)[0];
+  if (own) return { id: own, format, filled: false };
+  if (format !== 'kriv') return null;
+  const car = fillCar(used, stock, exclude);
+  const id = remainingOf(car, used, stock, exclude)[0];
+  return id ? { id, format: car, filled: true } : null;
+}
+
+/** Koliko dana traje zaliha svakog formata uz zadani raspored (termina dnevno po formatu). */
+export function daysLeft(used: Used, stock: Stock, cfg: Config): Record<SlotFormat, number> {
+  const per = (f: SlotFormat) => (cfg.raspored ?? []).filter((s) => s.format === f).length;
+  const out = {} as Record<SlotFormat, number>;
+  for (const f of ['kriv', 'audi', 'bmw'] as const) {
+    const n = per(f);
+    out[f] = n ? remainingOf(f, used, stock).length / n : Infinity;
+  }
+  return out;
 }
