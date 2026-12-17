@@ -184,6 +184,14 @@ export interface KrivScenario {
   minCrash?: number;
   /** gradi scenu; ma/mb = koji auto igra ulogu a/b */
   scene: (Sc: number, ma: Model, mb: Model) => KrivScene;
+  /** tekst kaže da je uloga a dala žmigavac – kad je a BMW (zamijenjene uloge), žmigavac ostaje (iznimka, vidi KRIV_BMW_ZMIGAVAC_IZNIMKE) */
+  blinkInText?: boolean;
+  /** BMW-ov žmigavac je namjerno krivi (npr. desni, a ide ravno) – ostaje */
+  bmwWrong?: boolean;
+  /** šala „BMW uvijek ima prednost“: stvarno je kriv BMW (summary to kaže) */
+  fora?: boolean;
+  /** iz koje osnovne situacije je scena (za razmak između istih situacija u redu) */
+  scena?: string;
 }
 
 /** 1) Raskrižje bez znakova – pravilo desne strane. Kriv Audi. */
@@ -217,6 +225,7 @@ const K001: KrivScenario = {
 /** 2) Lijevo skretanje, BMW iz suprotnog smjera ide ravno. Kriv Audi. */
 const K002: KrivScenario = {
   id: 'k002',
+  blinkInText: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -312,6 +321,7 @@ const K003: KrivScenario = {
 /** 4) BMW pretječe Audi koji je dao žmigavac i skreće ulijevo. Kriv BMW. */
 const K004: KrivScenario = {
   id: 'k004',
+  blinkInText: true,
   kriv: 'b',
   lines: [
     'Tko je kriv?',
@@ -424,6 +434,7 @@ const K006: KrivScenario = {
 /** 7) Izlazak s parkirnog mjesta uz cestu, a daje žmigavac. Kriv a. */
 const K007: KrivScenario = {
   id: 'k007',
+  blinkInText: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -530,6 +541,7 @@ const K008: KrivScenario = {
 /** 9) Dvostruko pretjecanje: a kreće pretjecati kombi, a b ga već pretječe. Kriv a. */
 const K009: KrivScenario = {
   id: 'k009',
+  blinkInText: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -630,6 +642,7 @@ const K010: KrivScenario = {
 /** 12) Šala: BMW očito kriv (crveno, brzo), a „naravno da je kriv Audi, BMW uvijek ima prednost“. */
 const K012: KrivScenario = {
   id: 'k012',
+  fora: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1033,6 +1046,7 @@ const K073: KrivScenario = {
 /** 87) b daje desni žmigavac, ali ide ravno; a kreće sa stopa. Kriv a. */
 const K087: KrivScenario = {
   id: 'k087',
+  bmwWrong: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1173,9 +1187,9 @@ const K098: KrivScenario = {
   },
 };
 
-/** 111) b ide za hitnom kroz crveno, a ima zeleno. Kriv b. */
+/** 99) b ide za hitnom kroz crveno, a ima zeleno. Kriv b. (Do 17. 12. 2026. id k111 – sudarao se sa zamjenom k011.) */
 const K111: KrivScenario = {
-  id: 'k111',
+  id: 'k099',
   kriv: 'b',
   lines: [
     'Tko je kriv?',
@@ -1222,6 +1236,7 @@ const K111: KrivScenario = {
 /** 25) b (BMW) projuri kroz STOP. */
 const K025: KrivScenario = {
   id: 'k025',
+  fora: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1249,6 +1264,7 @@ const K025: KrivScenario = {
 /** 26) b (BMW) pretječe kombi preko pune crte i zakači a iz suprotnog smjera. */
 const K026: KrivScenario = {
   id: 'k026',
+  fora: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1293,6 +1309,7 @@ const K026: KrivScenario = {
 /** 59) b (BMW) izlazi unatrag s parkinga bez gledanja. */
 const K059: KrivScenario = {
   id: 'k059',
+  fora: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1328,6 +1345,7 @@ const K059: KrivScenario = {
 /** 77) b (BMW) vozi kružni tok u krivom smjeru. */
 const K077: KrivScenario = {
   id: 'k077',
+  fora: true,
   kriv: 'a',
   lines: [
     'Tko je kriv?',
@@ -1381,20 +1399,206 @@ const K077: KrivScenario = {
   },
 };
 
+// ---------------------------------------------------------------- nove šale (k301–k311): postojeće scene, BMW je stvarno kriv
+/**
+ * Scena iz osnovnog scenarija u kojoj je BMW u ulozi `bmwRole` (i stvarno kriv); vraća a = Audi, b = BMW.
+ * `wrong` = BMW pokazuje krivi žmigavac (na tu stranu) cijelo vrijeme; inače se BMW-ov žmigavac uklanja.
+ */
+function foraScene(base: KrivScenario, bmwRole: 'a' | 'b', wrong?: 'left' | 'right'): KrivScenario['scene'] {
+  return (Sc) => {
+    const s = bmwRole === 'a' ? base.scene(Sc, 'bmw', 'audi') : base.scene(Sc, 'audi', 'bmw');
+    const audi = bmwRole === 'a' ? s.b : s.a;
+    const bmw = bmwRole === 'a' ? s.a : s.b;
+    const blinks: Blink[] = [...bmw.blinks.filter((x) => x.side === 'both'), ...(wrong ? [{ side: wrong, from: -2, to: 999 } as Blink] : [])];
+    return { ...s, a: audi, b: { ...bmw, blinks } };
+  };
+}
+const fora = (id: string, base: KrivScenario, bmwRole: 'a' | 'b', lines: string[], summary: string, wrong?: 'left' | 'right'): KrivScenario => ({
+  id,
+  kriv: 'a', // „kriv je Audi“ – šala; stvarno je kriv BMW (summary)
+  fora: true,
+  bmwWrong: !!wrong,
+  scena: base.id,
+  minCrash: base.minCrash,
+  lines: ['Tko je kriv?', ...lines],
+  summary,
+  scene: foraScene(base, bmwRole, wrong),
+});
+
+const NOVE_FORE: KrivScenario[] = [
+  fora(
+    'k301',
+    K002,
+    'a',
+    [
+      'Skretanje ulijevo, bez ikakvog upozorenja. {A} ili {B}?',
+      'BMW je skrenuo lijevo ispred Audija, i to bez žmigavca.',
+      'Ali zašto bi BMW najavljivao kamo ide?',
+      'BMW uvijek ima prednost, pa mu žmigavac ne treba.',
+      'Kriv je Audi, trebao je pogoditi. Slažeš se? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – skretao je ulijevo bez žmigavca i nije propustio Audi koji je iz suprotnog smjera išao ravno.',
+  ),
+  fora(
+    'k302',
+    K007,
+    'a',
+    [
+      'Izlazak s parkinga. {A} ili {B}?',
+      'BMW je krenuo s parkinga bez žmigavca i bez gledanja.',
+      'Ali parking je za BMW samo kratka pauza.',
+      'Čim krene, BMW uvijek ima prednost.',
+      'Audi je kriv, morao je zakočiti ranije. Tko misli drugačije, neka napiše.',
+    ],
+    'Šala: stvarno je kriv BMW – kretao je s parkirnog mjesta bez žmigavca i nije propustio Audi koji je vozio cestom.',
+  ),
+  fora(
+    'k303',
+    K009,
+    'a',
+    [
+      'Dva pretjecanja odjednom. {A} ili {B}?',
+      'Audi je već pretjecao, a BMW je izletio bez žmigavca.',
+      'Ali BMW ne gleda u retrovizor, retrovizor gleda njega.',
+      'Jer BMW uvijek ima prednost, i kad pretječe i kad njega pretječu.',
+      'Kriv je Audi, nema tu puno priče. Napiši u komentar slažeš li se.',
+    ],
+    'Šala: stvarno je kriv BMW – krenuo je pretjecati bez žmigavca, a Audi ga je već pretjecao.',
+  ),
+  fora(
+    'k304',
+    K027,
+    'a',
+    [
+      'Žmigavac desno, a auto ide lijevo. {A} ili {B}?',
+      'BMW je dao desni žmigavac, pa skrenuo ulijevo.',
+      'Ali žmigavac je na BMW-u samo ukras.',
+      'Bitno je da BMW uvijek ima prednost, kamo god skreće.',
+      'Naravno da je kriv Audi, vjerovao je žmigavcu. Ti bi isto? Napiši.',
+    ],
+    'Šala: stvarno je kriv BMW – dao je desni žmigavac, a skrenuo ulijevo i nije propustio Audi iz suprotnog smjera.',
+    'right',
+  ),
+  fora(
+    'k305',
+    K016,
+    'a',
+    [
+      'Izlazak iz dvorišta. {A} ili {B}?',
+      'BMW izlazi iz dvorišta s lijevim žmigavcem, a skreće desno.',
+      'Ali dvorište je BMW-ovo, a valjda i cesta.',
+      'Pravilo je jednostavno: BMW uvijek ima prednost, i iz dvorišta.',
+      'Kriv je Audi, nije čitao misli. Jesi li pogodio? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – izlazio je iz dvorišta s krivim, lijevim žmigavcem, a tko izlazi iz dvorišta propušta sve na cesti.',
+    'left',
+  ),
+  fora(
+    'k306',
+    K001,
+    'a',
+    [
+      'Raskrižje bez ijednog znaka. {A} ili {B}?',
+      'Audi je dolazio zdesna, a BMW nije ni usporio.',
+      'Ali pravilo desne strane ne vrijedi za sve.',
+      'Za BMW vrijedi drugo pravilo: BMW uvijek ima prednost.',
+      'Kriv je Audi, trebao je doći slijeva. Slažeš se? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – na raskrižju bez znakova Audi mu je dolazio zdesna i imao je prednost.',
+  ),
+  fora(
+    'k307',
+    K005,
+    'a',
+    [
+      'Trokut na cesti. {A} ili {B}?',
+      'BMW je imao trokut i trebao je propustiti Audi.',
+      'Ali BMW taj trokut čita naopako.',
+      'Za njega trokut znači samo jedno: BMW uvijek ima prednost.',
+      'Dakle, kriv je Audi. Tko se ne slaže, neka napiše u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – imao je znak „raskrižje s cestom s prednošću prolaska“ i morao je propustiti Audi.',
+  ),
+  fora(
+    'k308',
+    K006,
+    'a',
+    [
+      'Stop znak, i BMW je stvarno stao. {A} ili {B}?',
+      'Stao je, ali je onda krenuo ravno ispred Audija.',
+      'Ali kad BMW već stane, to je velika žrtva.',
+      'Nakon takve žrtve BMW uvijek ima prednost.',
+      'Kriv je Audi, nije cijenio trud. Što ti misliš? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – na znaku STOP mora stati i propustiti sva vozila na cesti, a Audi mu je dolazio zdesna.',
+  ),
+  fora(
+    'k309',
+    K008,
+    'a',
+    [
+      'Ulaz u kružni tok. {A} ili {B}?',
+      'Audi je već bio u krugu, a BMW je uletio bez kočenja.',
+      'Ali kružni tok je samo veliki krug oko BMW-a.',
+      'A u tom krugu BMW uvijek ima prednost.',
+      'Kriv je Audi, vrtio se predugo. Jesi li pogodio? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – na ulazu u kružni tok je trokut, pa je morao propustiti Audi koji je već bio u kružnom toku.',
+  ),
+  fora(
+    'k310',
+    K014,
+    'a',
+    [
+      'Parkiran auto i otvorena vrata. {A} ili {B}?',
+      'Vozač BMW-a otvorio je vrata bez gledanja.',
+      'Ali vrata BMW-a nisu bilo kakva vrata.',
+      'I kad stoji, BMW uvijek ima prednost.',
+      'Kriv je Audi, vrata su bila tu prva. Napiši u komentar slažeš li se.',
+    ],
+    'Šala: stvarno je kriv vozač BMW-a – otvorio je vrata bez provjere i ugrozio Audi koji je vozio svojom trakom.',
+  ),
+  fora(
+    'k311',
+    K095,
+    'a',
+    [
+      'Crveno i zelena strelica. {A} ili {B}?',
+      'BMW je skrenuo uz strelicu i nije propustio Audi koji ima zeleno.',
+      'Ali strelica pokazuje ravno prema BMW-u.',
+      'To je znak da BMW uvijek ima prednost.',
+      'Kriv je Audi, zeleno mu nije pomoglo. Ti misliš isto? Napiši u komentar.',
+    ],
+    'Šala: stvarno je kriv BMW – uz zelenu dopunsku strelicu smije skrenuti, ali mora propustiti vozila koja imaju zeleno, a to je bio Audi.',
+  ),
+];
+
+/**
+ * Osnovne situacije. Iz reda je izostavljena k013/k113 (kraj trake, spajanje traka): pravila spajanja
+ * (naizmjenično, „patentni zatvarač“) nisu jednaka u HR, BiH, SRB i CG.
+ */
 const BASE = [K001, K002, K003, K004, K005, K006, K007, K008, K009, K010, K011, K013, K014, K015, K016, K027, K035, K047, K049, K073, K087, K092, K095, K098, K111];
-const SALE = [K012, K025, K026, K059, K077];
+const SALE = [K012, K025, K026, K059, K077, ...NOVE_FORE];
 const NAMES: Record<Model, { nom: string; dat: string; acc: string; gen: string }> = {
   audi: { nom: 'Audi', dat: 'Audiju', acc: 'Audija', gen: 'Audija' },
   bmw: { nom: 'BMW', dat: 'BMW-u', acc: 'BMW', gen: 'BMW-a' },
 };
-/** Konačni scenarij: k0xx = uloga a je Audi, k1xx = uloga a je BMW (zamijenjene uloge, drugi odgovor). */
+/** Konačni scenarij: k0xx = uloga a je Audi; zamijenjene uloge = broj + 100 (k1xx), drugi odgovor. */
 export interface KrivFinal {
   id: string;
   minCrash?: number;
   lines: string[];
   summary: string;
+  /** tko je stvarno kriv (kod šale BMW, iako tekst kaže Audi) */
+  stvarnoKriv: Model;
+  fora: boolean;
+  /** osnovna situacija (ista situacija = isti ključ, i sa zamijenjenim ulogama) */
+  scena: string;
+  /** BMW-ov žmigavac u videu: nema ga, krivi, ili (iznimka) ispravan jer ga tekst spominje */
+  bmwZmigavac: 'nema' | 'krivi' | 'iznimka';
   build: (Sc: number) => KrivScene & { kriv: Actor; other: Actor };
 }
+const swapId = (id: string) => `k${String(100 + Number(id.slice(1))).padStart(3, '0')}`;
 function finalize(base: KrivScenario, swap: boolean): KrivFinal {
   const ma: Model = swap ? 'bmw' : 'audi';
   const mb: Model = swap ? 'audi' : 'bmw';
@@ -1408,13 +1612,22 @@ function finalize(base: KrivScenario, swap: boolean): KrivFinal {
       .replace(/\{B_acc\}/g, NAMES[mb].acc)
       .replace(/\{A\}/g, NAMES[ma].nom)
       .replace(/\{B\}/g, NAMES[mb].nom);
+  // BMW ni u „Tko je kriv?“ ne daje žmigavac – osim kad ga spominje izgovoreni tekst (iznimka) ili je namjerno krivi
+  const keep = (!swap && !!base.bmwWrong) || (swap && !!base.blinkInText);
+  const strip = (a: Actor): Actor => (a.model === 'bmw' && !keep ? { ...a, blinks: a.blinks.filter((x) => x.side === 'both') } : a);
+  const krivRole = base.kriv === 'a' ? ma : mb;
   return {
-    id: swap ? `k1${base.id.slice(2)}` : base.id,
+    id: swap ? swapId(base.id) : base.id,
     minCrash: base.minCrash,
     lines: base.lines.map(fill),
     summary: fill(base.summary),
+    stvarnoKriv: base.fora ? 'bmw' : krivRole,
+    fora: !!base.fora,
+    scena: base.scena ?? base.id,
+    bmwZmigavac: !swap && base.bmwWrong ? 'krivi' : keep ? 'iznimka' : 'nema',
     build: (Sc) => {
-      const sc = base.scene(Sc, ma, mb);
+      const raw = base.scene(Sc, ma, mb);
+      const sc = { ...raw, a: strip(raw.a), b: strip(raw.b) };
       return { ...sc, kriv: base.kriv === 'a' ? sc.a : sc.b, other: base.kriv === 'a' ? sc.b : sc.a };
     },
   };
@@ -1424,10 +1637,27 @@ export const SCENARIJI: Record<string, KrivFinal> = Object.fromEntries(
 );
 /** „Tko je kriv?“ s forom „BMW uvijek ima prednost“ (opis i hashtagovi su drukčiji) */
 export const KRIV_FORA = new Set(SALE.map((s) => s.id));
-/** redoslijed objave: samo teže, međusobno različite situacije (bez lakih k001–k006 i bez zamijenjenih uloga) */
+/** Nove šale (k301–k311). */
+export const NOVE_FORE_IDS = NOVE_FORE.map((s) => s.id);
+/** Situacije koje se razlikuju po državama (HR, BiH, SRB, CG) – nikad u redu. */
+export const KRIV_IZOSTAVLJENO = ['k013', 'k113'];
+/** Zamijenjene uloge u kojima BMW ostaje sa žmigavcem jer ga izgovoreni tekst spominje – nisu u redu. */
+export const KRIV_BMW_ZMIGAVAC_IZNIMKE = Object.values(SCENARIJI)
+  .filter((s) => s.bmwZmigavac === 'iznimka')
+  .map((s) => s.id);
+/**
+ * Redoslijed objave (od 18. 12. 2026.): 50 neobjavljenih – 16 s forom „BMW uvijek ima prednost“ i 34 obična.
+ * Pravila (tests/kriv.test.ts): u svakoj polovici točno 8 fora, nikad dvije zaredom; ista situacija (i sa
+ * zamijenjenim ulogama) najmanje 12 videa razmaka, računajući već objavljene (k009, k010, k007); tko je stvarno
+ * kriv najviše 3 puta zaredom; ništa iz used.json; bez k013/k113 (pravila se razlikuju po državama) i bez
+ * zamijenjenih uloga u kojima bi BMW morao zadržati žmigavac (KRIV_BMW_ZMIGAVAC_IZNIMKE).
+ */
 export const KRIV_REDOSLIJED = [
-  'k009', 'k010', 'k007', 'k035', 'k011', 'k015', 'k012', 'k027', 'k008', 'k098', 'k087', 'k026',
-  'k013', 'k047', 'k016', 'k092', 'k025', 'k049', 'k014', 'k073', 'k111', 'k059', 'k095', 'k077',
+  'k192', 'k095', 'k149', 'k310', 'k173', 'k012', 'k027', 'k306', 'k199', 'k301',
+  'k115', 'k005', 'k077', 'k098', 'k147', 'k049', 'k092', 'k302', 'k135', 'k305',
+  'k011', 'k114', 'k059', 'k099', 'k008', 'k103', 'k308', 'k195', 'k110', 'k127',
+  'k026', 'k015', 'k087', 'k014', 'k116', 'k198', 'k309', 'k035', 'k303', 'k073',
+  'k006', 'k311', 'k004', 'k003', 'k047', 'k307', 'k187', 'k025', 'k016', 'k304',
 ];
 
 // ---------------------------------------------------------------- slaganje videa
