@@ -332,3 +332,11 @@ export function captionFormat(item: Item, used: Used, cfg: Config): string {
   const tags = [...cfg.hashtagovi_uvijek, ...shuffle([...pool], r).slice(0, 3)];
   return `${text}\n\n${tags.join(' ')}`;
 }
+
+/** Redni broj epizode lika (a = Žuti Audi, b = Bijeli BMW) iz used.json, bez otkazanih. Nova epizoda = sljedeći broj. */
+export function episodeNumber(id: string, used: Used): number {
+  const car = id[0];
+  const ids = [...new Set(used.objavljeno.filter((e) => e.format === 'prati' && e.status !== 'otkazano' && e.id[0] === car).map((e) => e.id))];
+  const i = ids.indexOf(id);
+  return i >= 0 ? i + 1 : ids.length + 1;
+}

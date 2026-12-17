@@ -66,6 +66,11 @@ export const KrivOverlay: React.FC<{
       {p.audio.map((a) => (
         <SubtitleEl key={a.key} a={a as PratiAudio} t={t} />
       ))}
+      {p.audio.length > 0 && t >= p.audio.at(-1)!.start && (
+        <text x={W / 2} y={1745} fontSize={34} fontWeight={700} fill="#fff" opacity={0.8} textAnchor="middle" fontFamily={font} stroke="#081a33" strokeWidth={6} paintOrder="stroke">
+          Vozimo - aplikacija za autoškole
+        </text>
+      )}
     </g>
   );
 };

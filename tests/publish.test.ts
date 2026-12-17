@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { caption, daySlots, daysLeft, dueFor, formatSlots, localHm, nextFor, openFormatSlots, openSlots, pickNext, queue, remaining, zoned, type Config, type Stock, type Used } from '../src/publish/plan.js';
+import { caption, captionFormat, daySlots, daysLeft, dueFor, episodeNumber, formatSlots, localHm, nextFor, openFormatSlots, openSlots, pickNext, queue, remaining, zoned, type Config, type Stock, type Used } from '../src/publish/plan.js';
 
 const cfg: Config = JSON.parse(readFileSync('config.json', 'utf8'));
 // kvizovi se više ne objavljuju (config.termini = []), ali kod ostaje – testira se s nekadašnjim terminima
@@ -168,5 +168,50 @@ describe('raspored po formatima (od 18. 12. 2026.)', () => {
   it('zaliha u danima po formatu (kriv 2 dnevno, Audi i BMW po 1)', () => {
     const d = daysLeft(empty(), stock, cfg);
     expect(d).toEqual({ kriv: 1.5, audi: 2, bmw: 3 });
+  });
+});
+
+describe('opisi i epizode (Prati / Tko je kriv)', () => {
+  const real = JSON.parse(readFileSync('config.json', 'utf8')) as Config;
+  const lists = { audi: real.opisi_audi!, bmw: real.opisi_bmw!, kriv: real.opisi_kriv!, fora: real.opisi_kriv_fora! };
+
+  it('četiri popisa po 20+ opisa, obavezni tekstovi, bez ispita i bez otkrivanja broja grešaka', () => {
+    for (const l of Object.values(lists)) {
+      expect(l.length).toBeGreaterThanOrEqual(20);
+      expect(new Set(l).size).toBe(l.length);
+      for (const t of l) {
+        expect(t).not.toMatch(/ispit|polag/i);
+        expect(t).not.toMatch(/\b\d+ greš/i);
+      }
+    }
+    expect(lists.audi).toContain('Izgleda uzorno. Ili ne? 👀');
+    expect(lists.bmw).toContain('Žmigavac? Koji žmigavac? 😅 Koliko grešaka?');
+    expect(lists.fora).toContain('BMW uvijek ima prednost. Slažeš se? 😅');
+    for (const t of [...(real.hashtagovi_prati ?? []), ...(real.hashtagovi_kriv ?? []), ...real.hashtagovi_uvijek]) expect(t).not.toMatch(/ispit|polag/i);
+  });
+
+  it('isti opis se ne ponavlja u zadnjih 15 objava istog formata', () => {
+    const used = { objavljeno: [] } as unknown as Used;
+    const seen: string[] = [];
+    for (let n = 0; n < 60; n++) {
+      const id = `b${String(100 + n).padStart(3, '0')}`;
+      const opis = captionFormat({ id, format: 'prati', topic: 'prati-bmw' }, used, real);
+      const text = opis.split('\n\n')[0]!;
+      expect(lists.bmw).toContain(text);
+      expect(seen.slice(-15)).not.toContain(text);
+      seen.push(text);
+      used.objavljeno.push({ id, format: 'prati', topic: 'prati-bmw', termin: `t${n}`, zakazano: '', opis, video: '', bufferPost: '', status: 'objavljeno' } as Used['objavljeno'][number]);
+    }
+    const k = captionFormat({ id: 'k301', format: 'kriv', topic: 'kriv-fora' }, used, real).split('\n\n')[0]!;
+    expect(lists.fora).toContain(k);
+  });
+
+  it('broj epizode po liku, bez otkazanih', () => {
+    const e = (id: string, status: string) => ({ id, format: 'prati', topic: `prati-${id[0]}`, status }) as Used['objavljeno'][number];
+    const used = { objavljeno: [e('a001', 'otkazano'), e('b001', 'otkazano'), e('a001', 'objavljeno'), e('b001', 'objavljeno'), e('a002', 'objavljeno'), e('a005', 'otkazano')] } as unknown as Used;
+    expect(episodeNumber('a001', used)).toBe(1);
+    expect(episodeNumber('a002', used)).toBe(2);
+    expect(episodeNumber('a003', used)).toBe(3);
+    expect(episodeNumber('b004', used)).toBe(2);
   });
 });

@@ -116,6 +116,8 @@ export interface PratiData {
   flashes?: number[];
   ctaTitle: string;
   ctaButton: string;
+  /** redni broj epizode lika („Žuti Audi #7“), računa se pri renderu iz used.json */
+  episode?: string;
   choices: string[];
 }
 

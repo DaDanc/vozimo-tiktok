@@ -11,6 +11,7 @@ import type { Scenario } from '../src/scenarios/schema.js';
 import { buildSignQuestions } from '../src/scenarios/signs.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
 import { buildKriv, estimateLine, SCENARIJI } from '../src/kriv/build.js';
+import { episodeNumber, type Used } from '../src/publish/plan.js';
 import { buildPrati, withAudio, estimate as estimatePrati } from '../src/prati/build.js';
 import { buildIntersectionProps, buildSignProps, estimateTts, signSpoken, spokenTexts, type TtsResult } from '../src/videoplan/build.js';
 
@@ -35,6 +36,9 @@ function tts(id: string, texts: Record<string, string>, rate: string, voice = VO
   return JSON.parse(readFileSync(`${outDir}/timings.json`, 'utf8'));
 }
 
+/** Broj epizode lika iz used.json (bez otkazanih). */
+const episodeOf = (id: string) => episodeNumber(id, existsSync('used.json') ? (JSON.parse(readFileSync('used.json', 'utf8')) as Used) : { objavljeno: [] } as unknown as Used);
+
 /** Format „Prati bijeli auto“ (p001…): glas za uvod i kraj, odgovor u out/<id>/odgovor.txt. */
 function renderPrati(id: string) {
   const all = JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw'; mistakes: number; answer: string }[];
@@ -44,7 +48,7 @@ function renderPrati(id: string) {
   const texts = { hook: b.hookText, cta: b.ctaText };
   const t = noTts ? { hook: estimatePrati(texts.hook), cta: estimatePrati(texts.cta) } : tts(id, texts, '+5%');
   const clip = (k: 'hook' | 'cta') => ({ src: noTts ? null : (t as TtsResult)[k]!.file, text: texts[k], duration: t[k]!.duration, words: t[k]!.words });
-  const props = withAudio(b, clip('hook'), clip('cta'));
+  const props = { ...withAudio(b, clip('hook'), clip('cta')), episode: `${d.car === 'audi' ? 'Žuti Audi' : 'Bijeli BMW'} #${episodeOf(id)}` };
   const sec = props.durationInFrames / props.fps;
   if (sec > MAX_SEC) throw new Error(`${id}: video je dulji od ${MAX_SEC} s – ne renderiram.`);
   mkdirSync(`out/${id}`, { recursive: true });

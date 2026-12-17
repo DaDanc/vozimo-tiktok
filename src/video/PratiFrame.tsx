@@ -134,6 +134,11 @@ export const PratiFrame: React.FC<{ p: PratiProps; t: number; font: string; logo
           {p.badge}
         </text>
       </g>
+      {p.episode && (
+        <text x={W - 40} y={420} fontSize={34} fontWeight={700} fill="#fff" opacity={0.7} textAnchor="end">
+          {p.episode}
+        </text>
+      )}
       {hookOn && <Subtitle a={hookOn} t={t} />}
       {endT > 0 && <EndCard p={p} t={t} pop={pop} />}
     </svg>
@@ -619,6 +624,13 @@ export const Subtitle: React.FC<{ a: PratiAudio; t: number }> = ({ a, t }) => {
   );
 };
 
+/** Mali potpis na kraju videa (ispod poziva na komentar). */
+export const AppTag: React.FC<{ y: number }> = ({ y }) => (
+  <text x={W / 2} y={y} fontSize={34} fontWeight={700} fill="#fff" opacity={0.75} textAnchor="middle">
+    Vozimo - aplikacija za autoškole
+  </text>
+);
+
 const EndCard: React.FC<{ p: PratiProps; t: number; pop: (start: number) => number }> = ({ p, t, pop }) => {
   const e = p.endStart;
   const fade = Math.min(1, (t - e) / 0.35);
@@ -657,6 +669,7 @@ const EndCard: React.FC<{ p: PratiProps; t: number; pop: (start: number) => numb
             {p.ctaButton}
           </text>
         </g>
+        <AppTag y={p.choices.length > 6 ? 1300 : 1230} />
       </g>
       {cta && <Subtitle a={cta} t={t} />}
     </g>
