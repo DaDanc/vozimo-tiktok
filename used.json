@@ -535,6 +535,73 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797413207/vozimo-tiktok/k010-2026-12-16.mp4",
       "bufferPost": "6b225959c0f145991444ab68",
       "status": "objavljeno"
+    },
+    {
+      "id": "s089",
+      "format": "raskrizje",
+      "topic": "lijevo-skretanje",
+      "termin": "2026-12-17 12:30",
+      "zakazano": "2026-12-17T11:28:00.000Z",
+      "igPost": "6b233d7f55ab2eb5f033e202",
+      "fbPost": "6b233d80ee13432a33a1fd2e",
+      "tezina": 4,
+      "opis": "Provjeri se prije ispita 🚗\n\n#vozačka #polaganje #raskrižje #propisi #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471613/vozimo-tiktok/s089-2026-12-17.mp4",
+      "bufferPost": "6b233d7f55ab2eb5f033e201",
+      "status": "zakazano"
+    },
+    {
+      "id": "s056",
+      "format": "raskrizje",
+      "topic": "hitna",
+      "termin": "2026-12-17 17:00",
+      "zakazano": "2026-12-17T15:52:00.000Z",
+      "igPost": "6b233dc455ab2eb5f033fc8d",
+      "fbPost": "6b233dc59cdc00899a6c0d9a",
+      "tezina": 3,
+      "opis": "A, B ili C? 🤔\n\n#vozačka #propisi #polaganje",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471682/vozimo-tiktok/s056-2026-12-17.mp4",
+      "bufferPost": "6b233dc45124c03760f65591",
+      "status": "zakazano"
+    },
+    {
+      "id": "k007",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-17 21:30",
+      "zakazano": "2026-12-17T20:28:00.000Z",
+      "igPost": "6b233e0155ab2eb5f0341854",
+      "fbPost": "6b233e02b6be098f5949328d",
+      "opis": "Jesi li pogodio? Napiši u komentar 👇\n\n#vozačka #propisi #vozači #prometnanesreća",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471744/vozimo-tiktok/k007-2026-12-17.mp4",
+      "bufferPost": "6b233e01ee13432a33a2238a",
+      "status": "zakazano"
+    },
+    {
+      "id": "a003",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-17 15:00",
+      "zakazano": "2026-12-17T13:58:00.000Z",
+      "igPost": "6b233e41b6be098f59493973",
+      "fbPost": "6b233e419cdc00899a6c2f9f",
+      "opis": "Ovaj vozi kao da je kupio vozačku 😅 Koliko grešaka?\n\n#vozačka #autoškola #polaganje #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471807/vozimo-tiktok/a003-2026-12-17.mp4",
+      "bufferPost": "6b233e40b6be098f59493971",
+      "status": "zakazano"
+    },
+    {
+      "id": "b003",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-17 19:00",
+      "zakazano": "2026-12-17T17:52:00.000Z",
+      "igPost": "6b233e7e55ab2eb5f03434da",
+      "fbPost": "6b233e7fb6be098f5949425f",
+      "opis": "Koliko si grešaka izbrojao? 👀\n\n#vozačka #propisi #autoškola #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471868/vozimo-tiktok/b003-2026-12-17.mp4",
+      "bufferPost": "6b233e7e5124c03760f67cca",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
