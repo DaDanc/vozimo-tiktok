@@ -73,17 +73,20 @@ Na GitHubu: **Actions → Testni render → Run workflow** (upiši ID-jeve) → 
 
 Isti način kao clipper projekt: video se uploada na **Cloudinary** (javni link), pa se zakaže u **Bufferu** preko API-ja, a Buffer ga objavi na TikTok. Sve radi na GitHub Actionsu, bez tvog računala.
 
-- **4 videa dnevno**: 08:30, 12:30, 17:00 i 20:30 (Europe/Zagreb), svaki ±10 min nasumično (`config.json` → `termini`, `odstupanje_minuta`).
+- **4 videa dnevno od 18. 12. 2026.** (Europe/Zagreb, ±10 min): **12:30 Tko je kriv · 15:30 Žuti Audi · 18:30 Bijeli BMW · 21:30 Tko je kriv** (`config.json` → `raspored`, `raspored_od`). Kvizovi (raskrižja, znakovi) se više ne objavljuju (`termini: []`), kod i podaci ostaju.
+- **Tko je kriv** ide točno redom iz `KRIV_REDOSLIJED` (`src/kriv/build.ts`): 50 videa, od toga 16 „BMW uvijek ima prednost“ fora (8 u prvih 25, 8 u drugih 25, nikad dvije zaredom).
+- **Zaliha:** kad nekom formatu ostane sadržaja za manje od 5 dana (`upozori_dana_zalihe`), stigne ⚠️ obavijest. Kad Tko je kriv ostane prazan, termin popuni Audi ili BMW (onaj kojeg ima više).
+- **Prati videi:** broj grešaka se namjerno nigdje ne otkriva (ni video, ni opis, ni komentar); `out/<id>/odgovor.txt` je samo za nas. Na videu piše broj epizode lika („Žuti Audi #7“, iz `used.json` bez otkazanih).
 - Workflow **Objavi na TikTok** rano ujutro (≈ 04:17 po zimskom vremenu) napravi sva 4 današnja videa i zakaže ih u Bufferu. Rezervni runovi kasnije ujutro uhvate propušteno (GitHub cron zna kasniti); termin koji je prošao prije više od 60 min se preskače.
 - Objavljuje se **samo na TikTok kanal `vozimo.eu`** (`config.json` → `kanal`). Ako u Bufferu nema točno jednog takvog kanala, ništa se ne objavljuje (nikad „na sve kanale“).
 - **Red:** samo odobreni iz `data/approved.json`, redom od lakših prema težima; **svaki 4. video je znak** (ako ima odobrenih z…); **ista tema nikad dvaput zaredom**; bez ponavljanja – sve objavljeno se zapisuje u `used.json`.
-- **Opis:** kratki tekst + 3–5 hashtagova (#vozačka uvijek, ostali iz `config.json` nasumično). Nema linka – vozimo.eu je samo u biu.
+- **Opis:** jedno pitanje + hashtagovi. Zasebni popisi u `config.json`: `opisi_audi`, `opisi_bmw`, `opisi_kriv`, `opisi_kriv_fora` (po 22); isti opis se ne ponavlja u zadnjih 15 objava istog formata (`bez_ponavljanja_opisa`). Nema linka – vozimo.eu je samo u biu.
 - **Ništa napola:** video mora proći render, provjeru (1080×1920, ima zvuk, 15–25 s, veličina) i upload prije zakazivanja. Scenarij koji ne uspije se preskače (`used.json` → `preskoceno`) i javlja.
 - **Obavijesti** stižu kao komentar u pinani Issue **📋 Objave vozimo.eu** (GitHub ti šalje mail/obavijest jer te spominje):
   - ❌ svaka greška workflowa (s razlogom i linkom na log),
   - ❌ objava koju Buffer/TikTok nije objavio,
   - ⚠️ kad ostane ≤ 20 neobjavljenih (pa ≤ 10, ≤ 4, 0).
-- Lokalno: `npx tsx scripts/publish.ts plan` ispiše sljedećih 12 objava i termine.
+- Lokalno: `npx tsx scripts/publish.ts plan --od 2026-12-18 --do 2027-01-09` ispiše simulaciju (datum, termin, ID, format) i javi prazne termine i ponavljanja.
 
 ## Ručni koraci
 
