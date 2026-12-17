@@ -54,15 +54,26 @@ class Mover {
     this.keys.push({ t: this.t, s: this.s, v: 0, x: this.x });
     return this;
   }
-  /** BMW ponekad „zaboravi“ žmigavac: tada se pokazivač ne pali, a propust se broji kao greška */
-  noBlink = false;
+  /**
+   * Žmigavac. Bijeli BMW ga nikad ne daje ('none' – svaki propust se broji), a iznimno da krivi ('wrong' – prvi
+   * žmigavac u dionici je na suprotnu stranu, dovoljno dugo da se jasno vidi). Sva četiri ('both') rade normalno.
+   */
+  signal: 'normal' | 'none' | 'wrong' = 'normal';
   missed = 0;
+  wrong: { intended: 'left' | 'right'; shown: 'left' | 'right'; from: number; to: number } | null = null;
   blink(side: Blink['side'], from: number, to: number) {
-    if (this.noBlink && side !== 'both') {
-      this.missed++;
+    if (side === 'both' || this.signal === 'normal') {
+      this.blinks.push({ side, from, to });
       return;
     }
-    this.blinks.push({ side, from, to });
+    if (this.signal === 'wrong' && !this.wrong) {
+      const shown = side === 'left' ? 'right' : 'left';
+      const t1 = Math.max(to, from + 2.4);
+      this.blinks.push({ side: shown, from, to: t1 });
+      this.wrong = { intended: side, shown, from, to: t1 };
+      return;
+    }
+    this.missed++;
   }
 }
 
@@ -381,6 +392,7 @@ const pretjecanje: Seg = (c, variant) => {
     m.go(260, 0, ROAD_R - 47);
     m.blink('right', tPark - 0.6, 999);
     c.actors.push(vehicle(`v${c.n}`, 'kombi', pick(CARS, c.r), m));
+    if (c.bmw) return { key: 'pretjecanje-ok', mistake: false, trick: false, text: 'Pretjecao je sporo vozilo preko isprekidane crte – samo pretjecanje je ovdje dopušteno.', article: 'čl. 66. ZSPC' };
     return {
       key: 'pretjecanje-ok',
       mistake: false,
@@ -443,7 +455,7 @@ const zaustavlja: Seg = (c, variant) => {
       key: 'zaustavio-uz-rub-ok',
       mistake: false,
       trick: true,
-      text: 'Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.',
+      text: c.bmw ? 'Zaustavio se uz desni rub da putnik izađe – tu nije zabranjeno.' : 'Zaustavio se uz desni rub sa žmigavcem da putnik izađe – tu nije zabranjeno.',
       article: 'čl. 80. i 82. ZSPC',
     };
   if (variant === 'bus')
@@ -578,7 +590,7 @@ const djeca: Seg = (c, variant) => {
     key: 'obisao-djecji-bus',
     mistake: true,
     trick: false,
-    text: 'Obišao je autobus koji prevozi djecu dok djeca izlaze (uključena sva četiri žmigavca) – mora stati i čekati, makar polako i sa žmigavcem.',
+    text: `Obišao je autobus koji prevozi djecu dok djeca izlaze (uključena sva četiri žmigavca) – mora stati i čekati, makar polako${c.bmw ? '' : ' i sa žmigavcem'}.`,
     article: 'čl. 41. st. 4. ZSPC',
   };
 };
@@ -616,7 +628,7 @@ const biciklist: Seg = (c, variant) => {
         text: 'Pretekao je biciklista bez izlaska iz svoje trake, na pola metra od njega – time ga ugrožava.',
         article: 'čl. 66. st. 2. ZSPC',
       }
-    : { key: 'pretekao-biciklista', mistake: false, trick: false, text: 'Pretekao je biciklista sa žmigavcem i s dovoljno razmaka.', article: 'čl. 66. ZSPC' };
+    : { key: 'pretekao-biciklista', mistake: false, trick: false, text: c.bmw ? 'Pretekao je biciklista s dovoljno razmaka.' : 'Pretekao je biciklista sa žmigavcem i s dovoljno razmaka.', article: 'čl. 66. ZSPC' };
 };
 
 /** Pretjecanje dok iz suprotnog smjera dolazi auto. */
@@ -1064,15 +1076,27 @@ const LAST: { seg: Seg; variants: string[] }[] = [
   { seg: busIzlazi, variants: ['ok', 'nije'] },
   { seg: parking, variants: ['ok', 'invalid', 'preko', 'unatrag'] },
 ];
+/** Stari BMW generator (b001–b003, već objavljeni): žmigavac je izostavljao samo u ovim manevrima. */
 const NOBLINK_OK: Seg[] = [skretanjeLijevo, skretanjeDesno, parking, nailazi, djeca, hitna];
+/** Manevri u kojima je žmigavac obavezan (dionica poziva hero.blink) – naziv za objašnjenje. */
 const NOBLINK_LABEL = new Map<Seg, string>([
   [skretanjeLijevo, 'skretanja ulijevo'],
   [skretanjeDesno, 'skretanja udesno'],
   [parking, 'ulaska na parkiralište i parkiranja'],
   [nailazi, 'pretjecanja'],
+  [pretjecanje, 'pretjecanja'],
   [djeca, 'obilaženja autobusa'],
   [hitna, 'micanja udesno'],
+  [obilazi, 'obilaženja vozila koje stoji'],
+  [biciklist, 'pretjecanja biciklista'],
+  [zaustavlja, 'zaustavljanja uz rub'],
+  [kruzni, 'izlaska iz kružnog toka'],
 ]);
+/** BMW: dionice čiji tekst kaže da je dao ispravan žmigavac se ne koriste. */
+const BMW_SKIP_VARIANTS = new Set(['bus-ok', 'kombi-ok']);
+/** Krivi žmigavac: svaki drugi BMW video (b004, b006, b008 …), najviše jednom po videu (odluka vlasnika 2026-12-17). */
+export const bmwWrongBlink = (id: string) => id.startsWith('b') && Number(id.slice(1)) >= 4 && Number(id.slice(1)) % 2 === 0;
+const SIDE_WORD = { left: ['lijevi', 'lijevog'], right: ['desni', 'desnog'] } as const;
 const isMistake = (v: string) => !['ok', 'zuto', 'bus-ok', 'kombi-ok', 'ceka', 'stop-ok', 'b01', 'lijeva', 'unatrag'].includes(v);
 
 
@@ -1080,12 +1104,15 @@ export type Car = 'audi' | 'bmw';
 export const CARS_INFO: Record<Car, { name: string; color: string; speed: number; segments: number; targets: number[]; hooks: string[] }> = {
   // Audi: oprezan, 1–3 greške; BMW: vozi kao lud, 3–5 grešaka, brži i 5 dionica
   audi: { name: 'ŽUTI AUDI', color: '#facc15', speed: 500, segments: 4, targets: [1, 2, 3], hooks: ['Prati žuti Audi. Koliko grešaka napravi?', 'Koliko grešaka napravi žuti Audi?'] },
+  // BMW: 4–8 grešaka; nikad ispravan žmigavac
   bmw: { name: 'BIJELI BMW', color: '#f8fafc', speed: 700, segments: 6, targets: [4, 5, 6, 7, 8], hooks: ['Prati bijeli BMW. Koliko grešaka napravi?', 'Koliko grešaka napravi bijeli BMW?'] },
 };
 export const CTA_SPOKEN = ['Koliko grešaka? Napiši broj u komentar!'];
 
 export interface Built {
   scenario: PratiScenario;
+  /** BMW: krivi žmigavac (koji je trebao, koji je pokazao, kada) */
+  wrongBlink?: { step: string; intended: 'left' | 'right'; shown: 'left' | 'right'; from: number; to: number };
   props: Omit<PratiData, 'audio' | 'durationInFrames'>;
   hookText: string;
   ctaText: string;
@@ -1096,11 +1123,18 @@ export function buildPrati(id: string, target: number, car: Car): Built {
   const info = CARS_INFO[car];
   V = info.speed;
   const r = rng(hashStr(`prati-${id}`));
+  // b001–b003 su objavljeni sa starim generatorom (BMW ponekad dao žmigavac) – ostaju takvi
+  const legacyBmw = car === 'bmw' && Number(id.slice(1)) <= 3;
+  const newBmw = car === 'bmw' && !legacyBmw;
+  const wantWrong = newBmw && bmwWrongBlink(id);
+  const vpick = (vs: string[]) => pick(newBmw ? vs.filter((v) => !BMW_SKIP_VARIANTS.has(v)) : vs, r);
   for (let attempt = 0; attempt < 2000; attempt++) {
     let last = pick(LAST, r);
     // parkiralište traje dulje – jedna dionica manje
     let mids = shuffle(MIDDLE, r).slice(0, info.segments - (last.seg === parking ? 2 : 1));
-    let variants = [...mids.map((m) => pick(m.variants, r)), pick(last.variants, r)];
+    let variants = [...mids.map((m) => vpick(m.variants)), vpick(last.variants)];
+    // krivi žmigavac: od nasumične dionice nadalje, u prvom manevru sa žmigavcem
+    const wrongFrom = wantWrong ? Math.floor(r() * (mids.length + 1)) : Infinity;
     const force = process.env.PRATI_FORCE; // za pregled: "kruzni:nije,parking:unatrag"
     if (force) {
       const all: Record<string, Seg> = { semafor, pjesacki, obilazi, pretjecanje, hitna, djeca, biciklist, nailazi, izvanPrijelaza, raskrizjeZnak, raskrizjeJednako, skretanjeLijevo, skretanjeDesno, kruzni, zaustavlja, busIzlazi, parking };
@@ -1140,23 +1174,39 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     stamp(ctx.actors);
     stamp(ctx.features as (Feature & { track?: Pt[] })[]);
     const steps: Step[] = [];
+    let wrongBlink: Built['wrongBlink'];
     try {
       [...mids, last].forEach((m, i) => {
         ctx.n = i;
-        // BMW: u nekim manevrima bez žmigavca (samo gdje tekst dionice ne govori o žmigavcu)
-        hero.noBlink = car === 'bmw' && NOBLINK_OK.includes(m.seg) && r() < 0.6;
+        if (legacyBmw) hero.signal = NOBLINK_OK.includes(m.seg) && r() < 0.6 ? 'none' : 'normal';
+        else if (newBmw) hero.signal = !wrongBlink && i >= wrongFrom ? 'wrong' : 'none';
+        else hero.signal = 'normal';
         hero.missed = 0;
+        hero.wrong = null;
         const st = m.seg(ctx, variants[i]!);
         steps.push(st);
-        if (hero.missed > 0)
+        const label = NOBLINK_LABEL.get(m.seg) ?? 'tog manevra';
+        // nedavanje i krivi žmigavac: najviše jedna takva greška po manevru
+        const w = hero.wrong as Mover['wrong']; // segment ga postavlja kroz hero.blink
+        if (w) {
+          const key = `${st.key}-krivi-zmigavac`;
+          wrongBlink = { step: key, ...w };
+          steps.push({
+            key,
+            mistake: true,
+            trick: false,
+            text: `Kod ${label} uključio je ${SIDE_WORD[w.shown][0]} žmigavac umjesto ${SIDE_WORD[w.intended][1]}.`,
+            article: 'čl. 44. ZSPC',
+          });
+        } else if (hero.missed > 0)
           steps.push({
             key: `${st.key}-bez-zmigavca`,
             mistake: true,
             trick: false,
-            text: `Kod ${NOBLINK_LABEL.get(m.seg) ?? 'tog manevra'} nije uključio žmigavac.`,
+            text: `Kod ${label} nije uključio žmigavac.`,
             article: 'čl. 44. ZSPC',
           });
-        hero.noBlink = false;
+        hero.signal = 'normal';
       });
     } catch (e) {
       if (process.env.PRATI_DEBUG) console.error(`${id}: ${(e as Error).message}`);
@@ -1164,6 +1214,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     }
     const k = steps.filter((x) => x.mistake).length;
     if (k !== target && !process.env.PRATI_FORCE) continue;
+    if (wantWrong && !wrongBlink && !process.env.PRATI_FORCE) continue; // ovaj video mora imati krivi žmigavac
     // barem jedna „zamka“ (izgleda kao greška, a nije) kad ima mjesta
     if (target < 4 && !steps.some((s) => s.trick) && !process.env.PRATI_FORCE) continue;
     const endStart = hero.v === 0 ? hero.t - 0.6 : hero.t - 0.2;
@@ -1194,6 +1245,7 @@ export function buildPrati(id: string, target: number, car: Car): Built {
     const ctaText = pick(CTA_SPOKEN, r);
     return {
       scenario: { id, steps, mistakes: k },
+      wrongBlink,
       hookText,
       ctaText,
       props: {
