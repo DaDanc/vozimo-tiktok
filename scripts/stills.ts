@@ -7,7 +7,8 @@ import path from 'node:path';
 const [id, ...secs] = process.argv.slice(2);
 const props = JSON.parse(readFileSync(`out/${id}/props.json`, 'utf8'));
 const serveUrl = await bundle({ entryPoint: path.resolve('src/video/index.ts') });
-const comp = await selectComposition({ serveUrl, id: 'Quiz', inputProps: props });
+const compId = id!.startsWith('k') ? 'Kriv' : /^[ab]\d/.test(id!) ? 'Prati' : 'Quiz';
+const comp = await selectComposition({ serveUrl, id: compId, inputProps: props });
 mkdirSync('out/stills', { recursive: true });
 for (const s of secs) {
   const frame = Math.min(comp.durationInFrames - 1, Math.round(Number(s) * comp.fps));
