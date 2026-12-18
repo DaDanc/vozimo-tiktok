@@ -142,7 +142,7 @@ export const KrivFrame2D: React.FC<{ p: KrivProps; t: number; font: string; logo
         })}
         {/* iskre pri sudaru */}
         {dc > 0 && dc < 0.9 && (() => {
-          const X = p.badges[0]?.at ?? [0, 0];
+          const X = p.crashPt ?? [0, 0];
           const cx = X[0];
           const cy = -X[1];
           const k = dc / 0.9;

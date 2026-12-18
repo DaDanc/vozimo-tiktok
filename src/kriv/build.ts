@@ -1703,7 +1703,6 @@ export function buildKriv(sc: KrivFinal, dur: number[], audio: Omit<PratiAudio, 
   ].filter((a) => a.color === 'green' || Math.abs(actorAt(guilty, Sc).s - actorAt(guilty, 0).s) > 20) as Arrow[];
   const name = (a: Actor) => (a.id === 'audi' ? 'AUDI' : 'BMW');
   const badges: Badge[] = [
-    { text: '?', color: 'yellow', from: freeze[0] + 0.05, to: freeze[1], at: X },
     { text: `${name(other)} KRIV?`, color: 'yellow', from: st[2]! + 0.3, to: st[3]!, at: null },
     { text: 'NETOČNO', color: 'red', from: st[3]!, to: st[3]! + 1.2, at: null },
     { text: 'KRIV', color: 'red', from: st[4]! + 0.4, to: st[5]!, at: posAt(guilty, Sc) },
@@ -1771,6 +1770,7 @@ export function buildKriv(sc: KrivFinal, dur: number[], audio: Omit<PratiAudio, 
     crashAt,
     arrows,
     badges,
+    crashPt: X,
     cam2d,
     titleUntil: crashAt,
     audio: audio.map((a, i) => ({ key: `l${i}`, start: st[i]!, ...a })),

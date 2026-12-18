@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildKriv, estimateLine, KRIV_BMW_ZMIGAVAC_IZNIMKE, KRIV_FORA, KRIV_IZOSTAVLJENO, KRIV_REDOSLIJED, NOVE_FORE_IDS, SCENARIJI } from '../src/kriv/build.js';
 
-const used = JSON.parse(readFileSync('used.json', 'utf8')) as { objavljeno: { id: string; format: string; status: string; zakazano: string }[] };
+const usedAll = JSON.parse(readFileSync('used.json', 'utf8')) as { objavljeno: { id: string; format: string; status: string; zakazano: string; termin: string }[] };
+// red je složen 17. 12.; objave iz samog reda (od 18. 12.) ne smiju srušiti provjeru
+const used = { objavljeno: usedAll.objavljeno.filter((e) => e.termin < '2026-12-18') };
 const q = KRIV_REDOSLIJED;
 const sc = (id: string) => SCENARIJI[id]!;
 /** već objavljeni / zakazani „Tko je kriv?“ (bez otkazanih), redom */

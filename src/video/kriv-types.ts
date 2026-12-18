@@ -46,6 +46,8 @@ export interface KrivProps {
   rewind: [number, number];
   /** trenutak sudara (vrijeme videa) */
   crashAt: number;
+  /** mjesto sudara (svijet), za iskre */
+  crashPt?: [number, number];
   arrows: Arrow[];
   badges: Badge[];
   cam2d: Cam2D[];
