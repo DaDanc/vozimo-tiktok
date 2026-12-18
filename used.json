@@ -575,7 +575,7 @@
       "opis": "Jesi li pogodio? Napiši u komentar 👇\n\n#vozačka #propisi #vozači #prometnanesreća",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471744/vozimo-tiktok/k007-2026-12-17.mp4",
       "bufferPost": "6b233e01ee13432a33a2238a",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "a003",
@@ -602,6 +602,58 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797471868/vozimo-tiktok/b003-2026-12-17.mp4",
       "bufferPost": "6b233e7e5124c03760f67cca",
       "status": "objavljeno"
+    },
+    {
+      "id": "k192",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-18 12:30",
+      "zakazano": "2026-12-18T11:34:00.000Z",
+      "igPost": "6b2476eefe56bf747cd5895c",
+      "fbPost": "6b2476efc0c7ba1de1639a88",
+      "opis": "Pola ljudi ovdje pogriješi. Audi ili BMW? 😬\n\n#vozačka #autoškola #vozači #prometnanesreća",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797551852/vozimo-tiktok/k192-2026-12-18.mp4",
+      "bufferPost": "6b2476ee1944729d88967024",
+      "status": "zakazano"
+    },
+    {
+      "id": "a004",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-18 15:30",
+      "zakazano": "2026-12-18T14:26:00.000Z",
+      "igPost": "6b247719c0c7ba1de163a097",
+      "fbPost": "6b24771a1944729d88967790",
+      "opis": "Žuti Audi je strpljiv i pažljiv. Griješi li uopće? 🤔\n\n#vozačka #propisi #vozači #promet",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797551894/vozimo-tiktok/a004-2026-12-18.mp4",
+      "bufferPost": "6b2477199ad967ec1edb336f",
+      "status": "zakazano"
+    },
+    {
+      "id": "b004",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-18 18:30",
+      "zakazano": "2026-12-18T17:24:00.000Z",
+      "igPost": "6b24774fc0c7ba1de163b1cf",
+      "fbPost": "6b24774f1944729d88967d2a",
+      "opis": "Ima li ovaj BMW ijedan dobar potez? Napiši da ili ne 👇\n\n#vozačka #promet #propisi #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797551948/vozimo-tiktok/b004-2026-12-18.mp4",
+      "bufferPost": "6b24774efe56bf747cd59f96",
+      "status": "zakazano"
+    },
+    {
+      "id": "k095",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-18 21:30",
+      "zakazano": "2026-12-18T20:34:00.000Z",
+      "igPost": "6b2477861944729d88969a4f",
+      "fbPost": "6b2477881944729d88969c5c",
+      "opis": "Ovo nije tako lako kako izgleda. Audi ili BMW? 🧠\n\n#vozačka #propisi #autoškola #prometnanesreća",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797552001/vozimo-tiktok/k095-2026-12-18.mp4",
+      "bufferPost": "6b2477841944729d88969840",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
