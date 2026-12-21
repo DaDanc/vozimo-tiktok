@@ -744,7 +744,7 @@
       "opis": "Žmigavac? Koji žmigavac? 😅 Koliko grešaka?\n\n#vozačka #autoškola #propisi #vozači",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797723569/vozimo-tiktok/b006-2026-12-20.mp4",
       "bufferPost": "6b2715b38853afb10bf41b68",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "k012",
@@ -757,6 +757,58 @@
       "opis": "Kriv je Audi. Ili ipak nije? 🤔\n\n#vozačka #autoškola #vozači #prometnanesreća",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797723616/vozimo-tiktok/k012-2026-12-20.mp4",
       "bufferPost": "6b2715e2544619e160cc7ccf",
+      "status": "objavljeno"
+    },
+    {
+      "id": "k027",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-21 12:30",
+      "zakazano": "2026-12-21T11:27:00.000Z",
+      "igPost": "6b286b6969ca630ae25d034b",
+      "fbPost": "6b286b6af2c012c1b78e112e",
+      "opis": "Pogodak ili promašaj? Napiši u komentar nakon kraja 👇\n\n#vozačka #vozači #autoškola #promet",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797811047/vozimo-tiktok/k027-2026-12-21.mp4",
+      "bufferPost": "6b286b69f2c012c1b78e112c",
+      "status": "zakazano"
+    },
+    {
+      "id": "a007",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-21 15:30",
+      "zakazano": "2026-12-21T14:27:00.000Z",
+      "igPost": "6b286b951ade8fa540d15ec8",
+      "fbPost": "6b286b96f2c012c1b78e17d9",
+      "opis": "Mirna vožnja, a negdje se ipak krije greška. Koliko ih je? 🔍\n\n#vozačka #autoškola #vožnja #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797811091/vozimo-tiktok/a007-2026-12-21.mp4",
+      "bufferPost": "6b286b95e5e3a1422b3707ee",
+      "status": "zakazano"
+    },
+    {
+      "id": "b007",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-21 18:30",
+      "zakazano": "2026-12-21T17:35:00.000Z",
+      "igPost": "6b286bc5544619e16048c122",
+      "fbPost": "6b286bc669ca630ae25d2088",
+      "opis": "Ovo je teško izbrojati. Koliko grešaka ima? 🤯\n\n#vozačka #vozači #vožnja #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797811139/vozimo-tiktok/b007-2026-12-21.mp4",
+      "bufferPost": "6b286bc569ca630ae25d2080",
+      "status": "zakazano"
+    },
+    {
+      "id": "k306",
+      "format": "kriv",
+      "topic": "kriv-fora",
+      "termin": "2026-12-21 21:30",
+      "zakazano": "2026-12-21T20:39:00.000Z",
+      "igPost": "6b286c070a2e7b2b42a7a065",
+      "fbPost": "6b286c0bf2c012c1b78e48f3",
+      "opis": "Kad BMW pita, Audi šuti. Pošteno? 😂\n\n#vozačka #vozači #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797811199/vozimo-tiktok/k306-2026-12-21.mp4",
+      "bufferPost": "6b286c04e5e3a1422b371f1a",
       "status": "zakazano"
     }
   ],
