@@ -862,6 +862,19 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797906682/vozimo-tiktok/k301-2026-12-22.mp4",
       "bufferPost": "6b29e0fbb73269c56616157d",
       "status": "zakazano"
+    },
+    {
+      "igPost": "6b2a9e2745d2b06ea54659a3",
+      "fbPost": "6b2a9e28c93c0e90e272a042",
+      "id": "d001",
+      "format": "dan",
+      "topic": "dan",
+      "termin": "2026-12-22 rucno-d001",
+      "zakazano": "2026-12-22T16:08:00.000Z",
+      "opis": "Koliko puta dnevno zvoni telefon tvom instruktoru? 📞\n\n#vozačka #instruktor #vožnja #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797955109/vozimo-tiktok/d001-2026-12-22.mp4",
+      "bufferPost": "6b2a9e2773805985138ca1df",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
