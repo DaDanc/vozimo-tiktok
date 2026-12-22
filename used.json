@@ -810,6 +810,58 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797811199/vozimo-tiktok/k306-2026-12-21.mp4",
       "bufferPost": "6b286c04e5e3a1422b371f1a",
       "status": "objavljeno"
+    },
+    {
+      "id": "k199",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-22 12:30",
+      "zakazano": "2026-12-22T11:24:00.000Z",
+      "igPost": "6b29e01f63db521ce1176f99",
+      "fbPost": "6b29e01fb3b57be55d112975",
+      "opis": "Prometna policija bi rekla: Audi ili BMW? 🚓\n\n#vozačka #prometnanesreća #vozači #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797906460/vozimo-tiktok/k199-2026-12-22.mp4",
+      "bufferPost": "6b29e01e57f52dcb11f17423",
+      "status": "zakazano"
+    },
+    {
+      "id": "a008",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-22 15:30",
+      "zakazano": "2026-12-22T14:33:00.000Z",
+      "igPost": "6b29e04963db521ce1177454",
+      "fbPost": "6b29e04963db521ce117747f",
+      "opis": "Audi vozi mirno. Je li sve po propisima? 🤨\n\n#vozačka #autoškola #promet #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797906502/vozimo-tiktok/a008-2026-12-22.mp4",
+      "bufferPost": "6b29e048b3b57be55d112eec",
+      "status": "zakazano"
+    },
+    {
+      "id": "b008",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-22 18:30",
+      "zakazano": "2026-12-22T17:33:00.000Z",
+      "igPost": "6b29e0718ce2727aa114e3bc",
+      "fbPost": "6b29e07157f52dcb11f185d1",
+      "opis": "Žmigavac je na BMW-u samo ukras. Koliko grešaka? 💡\n\n#vozačka #autoškola #vožnja #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797906543/vozimo-tiktok/b008-2026-12-22.mp4",
+      "bufferPost": "6b29e07057f52dcb11f18468",
+      "status": "zakazano"
+    },
+    {
+      "id": "k301",
+      "format": "kriv",
+      "topic": "kriv-fora",
+      "termin": "2026-12-22 21:30",
+      "zakazano": "2026-12-22T20:31:00.000Z",
+      "igPost": "6b29e0fcb3fbd43a63a909a4",
+      "fbPost": "6b29e0fcb73269c566161602",
+      "opis": "Netko mora biti kriv, a to nije BMW. Slažeš se? 🙃\n\n#vozačka #prometnanesreća #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1797906682/vozimo-tiktok/k301-2026-12-22.mp4",
+      "bufferPost": "6b29e0fbb73269c56616157d",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
