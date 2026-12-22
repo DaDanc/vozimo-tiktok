@@ -7,12 +7,13 @@ export const UI = 'InterV, sans-serif';
 const OL = 5;
 
 export type Mood = 'sretan' | 'miran' | 'stres' | 'dosada';
-export type Who = 'stef' | 'lucija' | 'marica';
+export type Who = 'stef' | 'lucija' | 'marica' | 'filip';
 type P = [number, number];
 
 const LOOK: Record<Who, { skin: string; coat: string; coat2: string; pants: string }> = {
   stef: { skin: '#f2c19c', coat: '#2f66d8', coat2: '#234fae', pants: '#3b4560' },
   lucija: { skin: '#f6cdab', coat: '#f0716b', coat2: '#cf5650', pants: '#4a78b8' },
+  filip: { skin: '#eebd96', coat: '#34a56f', coat2: '#257f54', pants: '#39435e' },
   marica: { skin: '#f4c5a3', coat: '#8a63d2', coat2: '#6d49b3', pants: '#3b4560' },
 };
 
@@ -48,7 +49,7 @@ export const Head: React.FC<{ who: Who; mood: Mood; blink?: boolean; look?: P }>
         {mood === 'dosada' && <path d={`M${x - 18} -6h36`} stroke={INK} strokeWidth={4.5} strokeLinecap="round" />}
       </g>
     );
-  const browC = who === 'stef' ? '#9aa5b8' : who === 'lucija' ? '#4a2f22' : '#8c4a1f';
+  const browC = who === 'stef' ? '#9aa5b8' : who === 'lucija' ? '#4a2f22' : who === 'filip' ? '#22263a' : '#8c4a1f';
   const by = mood === 'stres' ? -44 : mood === 'sretan' ? -40 : -34;
   const tilt = mood === 'stres' ? -9 : mood === 'dosada' ? 5 : 0;
   const mouth =
@@ -89,6 +90,12 @@ export const Head: React.FC<{ who: Who; mood: Mood; blink?: boolean; look?: P }>
         </>
       )}
       {who === 'lucija' && <path d="M-86 0C-104 -120 -20 -128 14 -118C80 -112 104 -60 86 4C76 -34 58 -52 34 -62C0 -34 -56 -40 -86 0Z" fill="#7c5038" stroke={INK} strokeWidth={OL} />}
+      {who === 'filip' && (
+        <>
+          <path d="M-88 -8C-104 -70 -84 -128 -30 -126C-10 -146 30 -144 44 -124C92 -122 104 -64 88 -8C82 -34 76 -48 62 -58C30 -44 -20 -76 -40 -70C-66 -64 -80 -40 -88 -8Z" fill="#2b3047" stroke={INK} strokeWidth={OL} />
+          <g fill="#c98a62">{[[-50, 22], [-38, 28], [40, 28], [52, 22]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={3.5} />)}</g>
+        </>
+      )}
       {who === 'marica' && (
         <>
           <path d="M-86 6C-108 -110 -30 -122 0 -118C30 -122 108 -110 86 6C80 -30 60 -58 0 -66C-60 -58 -80 -30 -86 6Z" fill="#c4692b" stroke={INK} strokeWidth={OL} />
@@ -117,8 +124,8 @@ export const Person: React.FC<{
       <ellipse cx={0} cy={4} rx={130} ry={16} fill="#0b1430" opacity={0.22} />
       {behind}
       <path d="M-62 -272L-56 -22H-10L0 -200L10 -22H56L62 -272Z" fill={c.pants} stroke={INK} strokeWidth={OL} />
-      <path d="M-66 0q-4 -30 24 -30h34v30z" fill={who === 'lucija' ? '#fff' : '#5b3a26'} stroke={INK} strokeWidth={OL} />
-      <path d="M66 0q4 -30 -24 -30h-34v30z" fill={who === 'lucija' ? '#fff' : '#5b3a26'} stroke={INK} strokeWidth={OL} />
+      <path d="M-66 0q-4 -30 24 -30h34v30z" fill={who === 'lucija' || who === 'filip' ? '#fff' : '#5b3a26'} stroke={INK} strokeWidth={OL} />
+      <path d="M66 0q4 -30 -24 -30h-34v30z" fill={who === 'lucija' || who === 'filip' ? '#fff' : '#5b3a26'} stroke={INK} strokeWidth={OL} />
       <g transform={`translate(0,${br})`}>
         <path d="M-24 -520h48v50h-48z" fill={c.skin} stroke={INK} strokeWidth={OL} />
         <path d="M-94 -440C-92 -486 -50 -496 -28 -498Q0 -470 28 -498C50 -496 92 -486 94 -440L84 -246Q0 -230 -84 -246Z" fill={c.coat} stroke={INK} strokeWidth={OL} />
@@ -131,11 +138,11 @@ export const Person: React.FC<{
             <text x={48} y={-390} fontSize={34} fontFamily={FONT} fontWeight={800} fill="#fff" textAnchor="middle">L</text>
           </>
         )}
-        {who === 'lucija' && (
+        {(who === 'lucija' || who === 'filip') && (
           <>
             <path d="M-30 -496Q0 -440 30 -496" fill="none" stroke={c.coat2} strokeWidth={12} strokeLinecap="round" />
             <path d="M-12 -462v44M12 -462v44" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
-            <path d="M-64 -486V-250M64 -486V-250" stroke="#34406b" strokeWidth={18} />
+            {who === 'lucija' && <path d="M-64 -486V-250M64 -486V-250" stroke="#34406b" strokeWidth={18} />}
             <path d="M-46 -320h92l-10 50h-72z" fill={c.coat2} />
           </>
         )}
@@ -302,3 +309,55 @@ export const LogoIcon: React.FC<{ size: number; dark?: boolean; x?: number; y?: 
     <path d="M79 21 52 80" stroke={dark ? '#1E3A8A' : '#fff'} strokeWidth={3.5} strokeDasharray="7 6" strokeLinecap="round" />
   </svg>
 );
+
+/** Soba (dnevni boravak), pod od y=1300. */
+export const Soba: React.FC<{ noc?: boolean; zid?: string }> = ({ noc, zid = '#cfe6dd' }) => (
+  <g strokeLinejoin="round">
+    <rect x={-100} width={1280} height={1920} fill={zid} />
+    {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={(i % 4) * 300 + (Math.floor(i / 4) % 2) * 150} cy={330 + Math.floor(i / 4) * 260} r={14} fill="#fff" opacity={0.35} />)}
+    <rect x={90} y={360} width={360} height={380} rx={10} fill={noc ? '#2f3a72' : '#bfe0f5'} stroke={INK} strokeWidth={7} />
+    {noc ? <circle cx={350} cy={450} r={36} fill="#ffeeb0" /> : <g fill="#fff"><circle cx={210} cy={470} r={28} /><circle cx={250} cy={456} r={38} /><circle cx={292} cy={472} r={26} /></g>}
+    <path d="M94 736v-90h80v-50h90v70h90v-40h92v110z" fill={noc ? '#1b2450' : '#9cc3d6'} />
+    <path d="M270 360v380M90 550h360" stroke={INK} strokeWidth={7} />
+    <path d="M60 330h420M80 336C110 480 90 640 60 780H30V336zM460 336C430 480 450 640 480 780h30V336z" fill="#f0a45d" stroke={INK} strokeWidth={6} />
+    <g><rect x={690} y={380} width={250} height={190} rx={8} fill="#fff" stroke={INK} strokeWidth={7} /><path d="M700 562l70-90 50 50 40-44 72 84z" fill="#8fc08f" /><circle cx={890} cy={430} r={20} fill="#fbbf24" /></g>
+    <rect x={-100} y={1300} width={1280} height={700} fill="#c98a55" stroke={INK} strokeWidth={6} />
+    {[1400, 1520, 1660, 1810].map((y) => <path key={y} d={`M-100 ${y}h1280`} stroke="#a86c3d" strokeWidth={6} />)}
+    <ellipse cx={540} cy={1470} rx={500} ry={90} fill="#e8d3f2" stroke={INK} strokeWidth={5} /><ellipse cx={540} cy={1470} rx={420} ry={66} fill="none" stroke="#c7a5dc" strokeWidth={8} />
+  </g>
+);
+
+/** Fotelja; ishodište na podu u sredini. */
+export const Fotelja: React.FC<{ x: number; y: number; prednji?: boolean }> = ({ x, y, prednji }) => (
+  <g transform={`translate(${x},${y})`} strokeLinejoin="round" stroke={INK} strokeWidth={6}>
+    {!prednji ? (
+      <><path d="M-250 -60V-560Q-250 -690 -120 -690H120Q250 -690 250 -560V-60Z" fill="#d5493f" /><path d="M-160 -600V-300M0 -620V-300M160 -600V-300" stroke="#a9352d" /></>
+    ) : (
+      <><rect x={-230} y={-210} width={460} height={150} rx={30} fill="#e2594e" /><path d="M-320 -20V-330Q-320 -390 -262 -390T-204 -330V-20ZM320 -20V-330Q320 -390 262 -390T204 -330V-20Z" fill="#d5493f" /><path d="M-280 -20v30M280 -20v30" strokeWidth={26} /></>
+    )}
+  </g>
+);
+
+/** Pas, sjedi i gleda ravno. Ishodište na podu. */
+export const Pas: React.FC<{ x: number; y: number; s?: number; t: number; papir?: boolean; sretan?: boolean }> = ({ x, y, s = 1, t, papir, sretan }) => {
+  const c = '#d99a56', c2 = '#fbe6c8';
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} strokeLinejoin="round" stroke={INK} strokeWidth={6}>
+      <ellipse cx={0} cy={2} rx={150} ry={16} fill="#0b1430" opacity={0.2} stroke="none" />
+      <path d="M96 -50C170 -50 190 -120 176 -170" fill="none" strokeWidth={40} strokeLinecap="round" transform={`rotate(${Math.sin(t * 12) * 12},96,-50)`} />
+      <path d="M96 -50C170 -50 190 -120 176 -170" fill="none" stroke={c} strokeWidth={28} strokeLinecap="round" transform={`rotate(${Math.sin(t * 12) * 12},96,-50)`} />
+      <path d="M-110 0C-130 -120 -80 -240 0 -240S130 -120 110 0Z" fill={c} /><path d="M-52 0C-60 -90 -40 -170 0 -170S60 -90 52 0Z" fill={c2} strokeWidth={4} />
+      <path d="M-86 0q0 -34 34 -34t34 34zM86 0q0 -34 -34 -34t-34 34z" fill={c2} />
+      <g transform={`translate(0,${-300 + Math.sin(t * (papir ? 14 : 3)) * (papir ? 5 : 2)})`}>
+        <path d="M-90 -50C-150 -80 -170 20 -130 70C-100 60 -84 20 -80 -10ZM90 -50C150 -80 170 20 130 70C100 60 84 20 80 -10Z" fill="#a86c3d" />
+        <path d="M-104 0C-104 -100 104 -100 104 0C104 80 60 100 0 100S-104 80 -104 0Z" fill={c} />
+        <path d="M-56 50C-56 0 56 0 56 50S30 98 0 98S-56 90 -56 50Z" fill={c2} strokeWidth={4} />
+        <circle cx={-42} cy={-14} r={13} fill={INK} stroke="none" /><circle cx={42} cy={-14} r={13} fill={INK} stroke="none" /><circle cx={-38} cy={-19} r={4.500} fill="#fff" stroke="none" /><circle cx={46} cy={-19} r={4.500} fill="#fff" stroke="none" />
+        <path d="M-20 18h40q0 24 -20 24t-20 -24z" fill={INK} />
+        {sretan && <path d="M-14 66h28v22q0 18 -14 18t-14 -18z" fill="#ef7f86" strokeWidth={4} />}
+        <path d="M0 40v18q-14 14 -30 6M0 58q14 14 30 6" fill="none" strokeWidth={5} strokeLinecap="round" />
+        {papir && <g transform="translate(0,74) rotate(-6)"><path d="M-110 -26L-70 -40L-20 -30L30 -42L112 -28L98 10L112 40L40 34L10 48L-40 36L-104 44L-92 8Z" fill="#fff" /><path d="M-76 -8h70M-70 14h46M24 -6h60" stroke="#9fb0cc" strokeWidth={6} strokeLinecap="round" /></g>}
+      </g>
+    </g>
+  );
+};

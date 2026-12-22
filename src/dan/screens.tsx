@@ -13,8 +13,8 @@ const btn = (primary: boolean): CSSProperties => ({
   background: primary ? TEAL : '#fff', color: primary ? '#fff' : TXT, border: primary ? 'none' : `2px solid ${LINE}`, boxSizing: 'border-box',
 });
 
-const Badge: React.FC<{ kind: 'ceka' | 'potvrdeno' | 'odvozeno'; pop?: number; text?: string }> = ({ kind, pop = 1, text }) => {
-  const m = { ceka: ['#fef3c7', '#92400e', 'Čeka potvrdu'], potvrdeno: ['#dbeafe', '#1e40af', 'Potvrđeno'], odvozeno: ['#dcfce7', '#166534', 'Odvoženo'] }[kind]!;
+const Badge: React.FC<{ kind: 'ceka' | 'potvrdeno' | 'odvozeno' | 'otkazano'; pop?: number; text?: string }> = ({ kind, pop = 1, text }) => {
+  const m = { ceka: ['#fef3c7', '#92400e', 'Čeka potvrdu'], potvrdeno: ['#dbeafe', '#1e40af', 'Potvrđeno'], odvozeno: ['#dcfce7', '#166534', 'Odvoženo'], otkazano: ['#fee2e2', '#991b1b', 'Otkazano'] }[kind]!;
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: m[0], color: m[1], fontWeight: 700, fontSize: 25, padding: '7px 18px', borderRadius: 99, transform: `scale(${pop})`, transformOrigin: 'left center' }}>
       {kind === 'odvozeno' && <Check c="#166534" s={24} />}
@@ -162,8 +162,8 @@ export const Podsjetnik: React.FC<{ k: number }> = ({ k }) => (
   </Phone>
 );
 
-const Ride: React.FC<{ time: string; name: string; kind: 'potvrdeno' | 'odvozeno'; pop?: number; hot?: boolean; button?: ReactNode }> = ({ time, name, kind, pop, hot, button }) => (
-  <div style={{ ...card, padding: 24, marginBottom: 20, borderLeft: `9px solid ${kind === 'odvozeno' ? '#16a34a' : '#3b82f6'}`, boxShadow: hot ? '0 10px 30px rgba(15,23,42,.14)' : card.boxShadow }}>
+const Ride: React.FC<{ time: string; name: string; kind: 'potvrdeno' | 'odvozeno' | 'otkazano'; pop?: number; hot?: boolean; button?: ReactNode }> = ({ time, name, kind, pop, hot, button }) => (
+  <div style={{ ...card, padding: 24, marginBottom: 20, borderLeft: `9px solid ${kind === 'odvozeno' ? '#16a34a' : kind === 'otkazano' ? '#dc2626' : '#3b82f6'}`, boxShadow: hot ? '0 10px 30px rgba(15,23,42,.14)' : card.boxShadow }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <div><div style={{ fontSize: 25, color: MUT, fontWeight: 600 }}>{time}</div><div style={{ fontSize: 33, fontWeight: 800, marginTop: 3 }}>{name}</div></div>
       <Badge kind={kind} pop={pop} />
@@ -233,3 +233,138 @@ export const Uplate: React.FC<{ k: number }> = ({ k }) => (
     <Nav items={['Početna', 'Raspored', 'Kandidati', 'Uplate', 'Profil']} on="Uplate" />
   </Phone>
 );
+
+// ------------------------------------------------------------------ ekrani kratkih epizoda (d002–d006)
+const Alert: React.FC<{ boja: 'crvena' | 'zuta' | 'zelena'; k?: number; children: ReactNode }> = ({ boja, k = 1, children }) => {
+  const [bg, bd, fg] = { crvena: ['#fef2f2', '#dc2626', '#991b1b'], zuta: ['#fffbeb', '#f59e0b', '#92400e'], zelena: ['#f0fdf4', '#16a34a', '#166534'] }[boja]!;
+  return <div style={{ background: bg, border: `3px solid ${bd}`, color: fg, borderRadius: 20, padding: '20px 24px', fontSize: 28, fontWeight: 700, lineHeight: 1.3, opacity: c01(k), transform: `scale(${0.85 + 0.15 * k})` }}>{children}</div>;
+};
+const KNAV = ['Početna', 'Vožnje', 'Uplatnice', 'Poruke', 'Profil'];
+const INAV = ['Početna', 'Vožnje', 'Kandidati', 'Poruke', 'Profil'];
+
+/** d002: isti instruktor ne može dobiti dvije vožnje u isto vrijeme. novo: 0→1 promjena sata */
+export const Zauzeto: React.FC<{ alarm: number; novo: number; tap: number }> = ({ alarm, novo, tap }) => (
+  <Phone>
+    <Status time="08:10" />
+    <AppHead n={0} />
+    <div style={{ padding: 28 }}>
+      <div style={{ fontSize: 42, fontWeight: 800, marginBottom: 26 }}>Nova vožnja</div>
+      <Field l="Kandidat" v="Filip Horvat" on={1} />
+      <Field l="Dan" v="Petak" on={1} />
+      <div style={{ marginBottom: 22 }}>
+        <div style={{ fontSize: 24, fontWeight: 600, marginBottom: 9 }}>Vrijeme</div>
+        <div style={{ height: 82, borderRadius: 16, border: `${novo > 0.5 ? 3 : 4}px solid ${novo > 0.5 ? '#16a34a' : alarm > 0.1 ? '#dc2626' : '#cbd5e1'}`, background: '#fff', display: 'flex', alignItems: 'center', padding: '0 24px', fontSize: 31, fontWeight: 700, overflow: 'hidden', boxSizing: 'border-box' }}>
+          <div style={{ transform: `translateY(${22 - novo * 82}px)`, height: 82, lineHeight: '38px' }}><div style={{ height: 82 }}>10:00–11:30</div><div style={{ height: 82 }}>12:00–13:30</div></div>
+        </div>
+      </div>
+      <div style={{ height: 124 }}>
+        {novo > 0.5 ? <Alert boja="zelena" k={(novo - 0.5) * 2}>Termin je slobodan</Alert> : <Alert boja="crvena" k={alarm}>U to vrijeme već imaš vožnju: Lucija Barić, 10:00</Alert>}
+      </div>
+      <div style={{ ...btn(true), marginTop: 22, background: novo > 0.5 ? (pressed(tap) ? '#0b5a54' : TEAL) : '#cbd5e1' }}>{pressed(tap) ? 'Poslano' : 'Predloži termin'}</div>
+    </div>
+    <Tap x={286} y={884} k={tap} />
+    <Nav items={INAV} on="Vožnje" />
+  </Phone>
+);
+
+/** d003: otkaži cijeli dan. k = sekunde nakon dodira */
+export const OtkaziDan: React.FC<{ tap: number; k: number }> = ({ tap, k }) => (
+  <Phone>
+    <Status time="07:05" />
+    <AppHead n={0} />
+    <div style={{ padding: '24px 28px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 18 }}><span style={{ fontSize: 42, fontWeight: 800 }}>Vožnje</span><span style={{ fontSize: 26, color: MUT, fontWeight: 600 }}>Danas · 6</span></div>
+      <div style={{ ...btn(false), color: '#b91c1c', borderColor: '#fca5a5', background: pressed(tap) ? '#fee2e2' : '#fff', marginBottom: 20, flex: 'none' }}>{pressed(tap) ? 'Dan je otkazan' : 'Otkaži cijeli dan'}</div>
+      {[['08:00', 'Karlo Matić'], ['09:30', 'Dora Klarić'], ['11:00', 'Filip Horvat'], ['13:00', 'Mia Radić'], ['14:30', 'Lucija Barić'], ['16:00', 'Toni Grgić']].map(([h, n], i) => {
+        const x = c01((k - 0.12 - i * 0.13) / 0.2);
+        return (
+          <div key={n} style={{ ...card, padding: '17px 22px', marginBottom: 12, borderLeft: `9px solid ${x > 0 ? '#dc2626' : '#3b82f6'}`, display: 'flex', alignItems: 'center', gap: 18 }}>
+            <span style={{ fontSize: 25, color: MUT, fontWeight: 600 }}>{h}</span><b style={{ fontSize: 29, flex: 1, textDecoration: x > 0 ? 'line-through' : 'none', color: x > 0 ? MUT : TXT }}>{n}</b>
+            <span style={{ zoom: 0.86 }}><Badge kind={x > 0 ? 'otkazano' : 'potvrdeno'} pop={x > 0 ? 0.6 + 0.4 * x : 1} /></span>
+          </div>
+        );
+      })}
+    </div>
+    <Tap x={286} y={270} k={tap} />
+    <Nav items={INAV} on="Vožnje" />
+  </Phone>
+);
+
+/** d004: upozorenje za liječničko */
+export const Lijecnicko: React.FC<{ alarm: number }> = ({ alarm }) => (
+  <Phone>
+    <Status time="09:15" />
+    <AppHead n={alarm > 0.3 ? 1 : 0} />
+    <div style={{ padding: 28 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 22, marginBottom: 26 }}>
+        <div style={{ width: 92, height: 92, borderRadius: 99, background: '#dbeafe', color: '#1e40af', fontSize: 38, fontWeight: 800, display: 'grid', placeItems: 'center' }}>FH</div>
+        <div><div style={{ fontSize: 38, fontWeight: 800 }}>Filip Horvat</div><div style={{ fontSize: 26, color: MUT, fontWeight: 600 }}>B kategorija · Štef</div></div>
+      </div>
+      <Alert boja="zuta" k={alarm}><div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+        <svg width={56} height={52} viewBox="0 0 28 26" style={{ flexShrink: 0 }}><path d="M14 2L27 24H1z" fill="#f59e0b" stroke="#f59e0b" strokeWidth={2} strokeLinejoin="round" /><path d="M14 10v7M14 20.500v.2" stroke="#fff" strokeWidth={2.800} strokeLinecap="round" /></svg>
+        <span>Liječničko uvjerenje istječe za 30 dana</span></div></Alert>
+      <div style={{ ...card, marginTop: 24, padding: 0 }}>
+        {[['Osobna iskaznica', 'Predano', true], ['Liječničko uvjerenje', 'Uskoro istječe', false]].map(([a, b, ok], i) => (
+          <div key={a as string} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '26px 24px', borderTop: i ? `2px solid ${LINE}` : 'none', fontSize: 26, fontWeight: 600 }}><span>{a}</span><span style={{ color: ok ? '#15803d' : '#b45309', fontWeight: 800, display: 'flex', gap: 8, fontSize: 24 }}>{ok && <Check c="#15803d" s={26} />}{b}</span></div>
+        ))}
+      </div>
+      <div style={{ ...card, marginTop: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 26, fontWeight: 600 }}><span>Odvoženo</span><span><b style={{ fontSize: 32 }}>24 / 35</b> sati</span></div>
+        <div style={{ height: 14, borderRadius: 9, background: LINE, marginTop: 16 }}><div style={{ height: 14, borderRadius: 9, background: TEAL, width: '68%' }} /></div>
+      </div>
+    </div>
+    <Nav items={INAV} on="Kandidati" />
+  </Phone>
+);
+
+/** d005: uplatnica i potvrda plaćanja */
+export const UplatnicaEkran: React.FC<{ tap: number; pop: number }> = ({ tap, pop }) => {
+  const ok = pressed(tap);
+  return (
+    <Phone>
+      <Status time="18:20" />
+      <AppHead n={ok ? 0 : 1} />
+      <div style={{ padding: 28 }}>
+        <div style={{ fontSize: 42, fontWeight: 800, marginBottom: 24 }}>Uplatnice</div>
+        <div style={{ ...card, padding: 26 }}>
+          <div style={{ fontSize: 32, fontWeight: 800, marginBottom: 20 }}>Ispit iz vožnje</div>
+          <svg viewBox="0 0 460 210" width="100%" style={{ display: 'block', marginBottom: 22 }}>
+            <rect x={2} y={2} width={456} height={206} rx={12} fill="#fff7ed" stroke="#fdba74" strokeWidth={3} /><path d="M300 2v206" stroke="#fdba74" strokeWidth={3} strokeDasharray="8 7" />
+            {[34, 66, 98].map((y, i) => <rect key={y} x={24} y={y} width={[210, 170, 240][i]} height={14} rx={5} fill="#fed7aa" />)}
+            {Array.from({ length: 34 }, (_, i) => <rect key={i} x={24 + i * 7.4} y={136} width={(i * 7) % 5 > 2 ? 5 : 2.500} height={50} fill={TXT} />)}
+            {[34, 66, 98, 130].map((y) => <rect key={y} x={324} y={y} width={108} height={14} rx={5} fill="#fed7aa" />)}
+          </svg>
+          {ok ? <Alert boja="zelena" k={pop}><span style={{ display: 'flex', gap: 14, alignItems: 'center' }}><Check c="#166534" s={36} />Potvrda je poslana</span></Alert> : <Alert boja="crvena">Uplatnica još nema potvrdu – bez nje ne možeš na ispit.</Alert>}
+          <div style={{ ...btn(true), marginTop: 22, background: ok ? '#dcfce7' : TEAL, color: ok ? '#166534' : '#fff', fontSize: 28 }}>{ok ? 'Spremljeno' : 'Priloži potvrdu o plaćanju'}</div>
+        </div>
+      </div>
+      <Tap x={286} y={ok ? 738 : 775} k={tap} />
+      <Nav items={KNAV} on="Uplatnice" />
+    </Phone>
+  );
+};
+
+/** d006: kandidat vidi svoj napredak. h = odvoženi sati */
+export const Napredak: React.FC<{ h: number; k: number }> = ({ h, k }) => {
+  const done = h >= 34.9;
+  const R = 128, C = 2 * Math.PI * R;
+  return (
+    <Phone>
+      <Status time="20:15" />
+      <AppHead n={0} />
+      <div style={{ padding: 28 }}>
+        <div style={{ fontSize: 42, fontWeight: 800, marginBottom: 20 }}>Moj napredak</div>
+        <div style={{ ...card, display: 'grid', placeItems: 'center', padding: '26px 0' }}>
+          <svg width={330} height={330} viewBox="-165 -165 330 330"><circle r={R} fill="none" stroke={LINE} strokeWidth={30} /><circle r={R} fill="none" stroke={done ? '#16a34a' : TEAL} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${(C * h) / 35} ${C}`} transform="rotate(-90)" />
+            <text y={16} fontSize={92} fontWeight={800} textAnchor="middle" fill={TXT} fontFamily={UI}>{Math.round(h)}</text><text y={62} fontSize={30} fontWeight={600} textAnchor="middle" fill={MUT} fontFamily={UI}>od 35 sati</text></svg>
+        </div>
+        <div style={{ ...card, padding: 0, marginTop: 22 }}>
+          {[['Propisi', 'Položeno', true, 0.5], ['Prva pomoć', 'Položeno', true, 0.75], ['Sati vožnje', done ? 'Odvoženo' : `još ${35 - Math.round(h)}`, done, 1], ['Ispit iz vožnje', done ? 'Na redu' : 'Sljedeće', false, 1.25]].map(([a, b, ok, at], i) => (
+            <div key={a as string} style={{ display: 'flex', justifyContent: 'space-between', padding: '23px 26px', borderTop: i ? `2px solid ${LINE}` : 'none', fontSize: 28, fontWeight: 600, opacity: c01((k - (at as number)) / 0.25), background: i === 3 && done ? '#eff6ff' : 'transparent' }}><span>{a}</span><span style={{ fontWeight: 800, color: ok ? '#15803d' : '#1e40af', display: 'flex', gap: 10, alignItems: 'center' }}>{b}{ok && <Check c="#15803d" s={28} />}</span></div>
+          ))}
+        </div>
+      </div>
+      <Nav items={KNAV} on="Profil" />
+    </Phone>
+  );
+};

@@ -74,6 +74,7 @@ Na GitHubu: **Actions → Testni render → Run workflow** (upiši ID-jeve) → 
 Isti način kao clipper projekt: video se uploada na **Cloudinary** (javni link), pa se zakaže u **Bufferu** preko API-ja, a Buffer ga objavi na TikTok. Sve radi na GitHub Actionsu, bez tvog računala.
 
 - **4 videa dnevno od 18. 12. 2026.** (Europe/Zagreb, ±10 min): **12:30 Tko je kriv · 15:30 Žuti Audi · 18:30 Bijeli BMW · 21:30 Tko je kriv** (`config.json` → `raspored`, `raspored_od`). Kvizovi (raskrižja, znakovi) se više ne objavljuju (`termini: []`), kod i podaci ostaju.
+- **Dan u autoškoli** (crtana priča o Vozimu, `d001`…): **svaki 4. dan u 17:00** uz redovne objave (`raspored` → `svakih_dana`, `od`). Epizode, tekst i redoslijed: `src/dan/build.ts` (`EPIZODE`, `DAN_REDOSLIJED`), scene: `src/video/Dan.tsx` i `DanEpizode.tsx`, opisi: `config.json` → `opisi_dan`. Glas: Srećko (`DAN_VOICE`). Bez zalihe se termin preskače; upozorenje stiže kad ostanu dvije epizode. Glazba: `scripts/dan-zvuk.py`.
 - **Tko je kriv** ide točno redom iz `KRIV_REDOSLIJED` (`src/kriv/build.ts`): 50 videa, od toga 16 „BMW uvijek ima prednost“ fora (8 u prvih 25, 8 u drugih 25, nikad dvije zaredom).
 - **Zaliha:** kad nekom formatu ostane sadržaja za manje od 5 dana (`upozori_dana_zalihe`), stigne ⚠️ obavijest. Kad Tko je kriv ostane prazan, termin popuni Audi ili BMW (onaj kojeg ima više).
 - **Prati videi:** broj grešaka se namjerno nigdje ne otkriva (ni video, ni opis, ni komentar); `out/<id>/odgovor.txt` je samo za nas. Na videu piše broj epizode lika („Žuti Audi #7“, iz `used.json` bez otkazanih).

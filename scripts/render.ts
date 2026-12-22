@@ -90,7 +90,7 @@ function renderKriv(id: string) {
 
 /** Format „Dan u autoškoli“ (d001): crtana priča o Vozimu, zadani glas Srećko. */
 function renderDan(id: string) {
-  const texts = danTexts();
+  const texts = danTexts(id);
   const clips: Record<string, DanClip> = {};
   if (!noTts) {
     const r = tts(id, texts, '+8%', process.env.DAN_VOICE || 'hr-HR-SreckoNeural');
