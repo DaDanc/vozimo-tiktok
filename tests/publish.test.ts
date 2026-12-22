@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DAN_REDOSLIJED } from '../src/dan/build.js';
 import { caption, captionFormat, daySlots, daysLeft, dueFor, episodeNumber, formatSlots, localHm, nextFor, openFormatSlots, openSlots, pickNext, queue, remaining, zoned, type Config, type Stock, type Used } from '../src/publish/plan.js';
 
 const cfg: Config = JSON.parse(readFileSync('config.json', 'utf8'));
@@ -125,7 +126,7 @@ describe('opis objave', () => {
 });
 
 describe('raspored po formatima (od 18. 12. 2026.)', () => {
-  const stock: Stock = { kriv: ['k1', 'k2', 'k3'], audi: ['a1', 'a2'], bmw: ['b1', 'b2', 'b3'] };
+  const stock: Stock = { kriv: ['k1', 'k2', 'k3'], audi: ['a1', 'a2'], bmw: ['b1', 'b2', 'b3'], dan: ['d1', 'd2'] };
 
   it('4 termina dnevno: 12:30 Tko je kriv, 15:30 Audi, 18:30 BMW, 21:30 Tko je kriv; bez kvizova', () => {
     expect(cfg.termini).toEqual([]);
@@ -134,8 +135,9 @@ describe('raspored po formatima (od 18. 12. 2026.)', () => {
       { vrijeme: '15:30', format: 'audi' },
       { vrijeme: '18:30', format: 'bmw' },
       { vrijeme: '21:30', format: 'kriv' },
+      { vrijeme: '17:00', format: 'dan', svakih_dana: 4, od: '2026-12-26' },
     ]);
-    for (const day of ['2026-12-18', '2027-01-09', '2027-07-15']) {
+    for (const day of ['2026-12-18', '2027-01-09', '2027-07-16']) {
       const s = formatSlots(day, cfg);
       expect(s.map((x) => x.format)).toEqual(['kriv', 'audi', 'bmw', 'kriv']);
       s.forEach((x, i) => {
@@ -167,7 +169,20 @@ describe('raspored po formatima (od 18. 12. 2026.)', () => {
 
   it('zaliha u danima po formatu (kriv 2 dnevno, Audi i BMW po 1)', () => {
     const d = daysLeft(empty(), stock, cfg);
-    expect(d).toEqual({ kriv: 1.5, audi: 2, bmw: 3 });
+    expect(d).toEqual({ kriv: 1.5, audi: 2, bmw: 3, dan: 8 });
+  });
+
+  it('„Dan u autoškoli“ ide svaki 4. dan u 17:00, a vremena ostalih termina se ne mijenjaju', () => {
+    const dani = Array.from({ length: 20 }, (_, i) => new Date(Date.UTC(2026, 11, 20 + i)).toISOString().slice(0, 10));
+    const s = dani.filter((d) => formatSlots(d, cfg).some((x) => x.format === 'dan'));
+    expect(s).toEqual(['2026-12-26', '2026-12-30', '2027-01-03', '2027-01-07']);
+    const bez: Config = { ...cfg, raspored: cfg.raspored!.filter((x) => x.format !== 'dan') };
+    for (const d of dani) expect(formatSlots(d, cfg).filter((x) => x.format !== 'dan')).toEqual(formatSlots(d, bez));
+  });
+
+  it('svaka crtana epizoda ima svoj opis', () => {
+    for (const id of DAN_REDOSLIJED) expect(captionFormat({ id, format: 'dan', topic: 'dan' }, empty(), cfg)).toMatch(/#vozačka/);
+    expect(new Set(DAN_REDOSLIJED.map((id) => cfg.opisi_dan![id])).size).toBe(DAN_REDOSLIJED.length);
   });
 });
 

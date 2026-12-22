@@ -4,6 +4,7 @@ import { AbsoluteFill, Audio, continueRender, delayRender, Easing, interpolate, 
 import { Car, FONT, Head, INK, LogoIcon, Outdoor, Person, School, SKY } from '../dan/art';
 import type { DanProps, DanSeg } from '../dan/build';
 import { alignWords } from '../dan/build';
+import { Logo } from './PratiFrame';
 import { Odvozeno, PH, Podsjetnik, Potvrdi, Predlozi, PW, Uplate } from '../dan/screens';
 
 // Fontovi su u repozitoriju (public/fonts, OFL), pa render ne ovisi o mreži.
@@ -71,16 +72,16 @@ const FlipClock: React.FC<{ from: string; to: string; k: number }> = ({ from, to
 };
 
 /** Mobitel preko zamućene scene. u = sekunde od početka dijela, d = trajanje dijela */
-const Overlay: React.FC<{ scene: ReactNode; u: number; d: number; fps: number; zoom?: number; focusY?: number; label?: string; children: ReactNode }> = ({ scene, u, d, fps, zoom = 0, focusY = 0.5, label, children }) => {
+const Overlay: React.FC<{ scene: ReactNode; u: number; d: number; fps: number; zoom?: number; label?: string; children: ReactNode }> = ({ scene, u, d, fps, zoom = 0, label, children }) => {
   const inn = spring({ frame: u * fps, fps, config: { damping: 16, stiffness: 120 } });
   const ex = Easing.in(Easing.cubic)(c01((u - (d - 0.28)) / 0.28));
   const k = c01(inn) * (1 - ex);
-  const z = 0.97 + zoom * 0.14;
+  const z = 0.9 + zoom * 0.1;
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ filter: k > 0.02 ? `blur(${(k * 12).toFixed(1)}px)` : undefined, transform: `scale(${1 + k * 0.05})` }}>{scene}</AbsoluteFill>
       <AbsoluteFill style={{ background: '#0b1435', opacity: 0.34 * k }} />
-      <div style={{ position: 'absolute', left: (W - PW) / 2, top: 180, transformOrigin: `50% ${focusY * 100}%`, transform: `translateY(${(1 - inn) * 1500 + ex * 1700}px) rotate(${(1 - inn) * 7}deg) scale(${z})` }}>
+      <div style={{ position: 'absolute', left: (W - PW) / 2, top: 250, transformOrigin: '50% 0%', transform: `translateY(${(1 - inn) * 1500 + ex * 1700}px) rotate(${(1 - inn) * 7}deg) scale(${z})` }}>
         {children}
         {label && (
           <div style={{ position: 'absolute', top: -74, left: 0, right: 0, textAlign: 'center' }}>
@@ -107,13 +108,22 @@ const Caption: React.FC<{ s: DanSeg; t: number }> = ({ s, t }) => {
   const g = gs.filter((x) => u >= x[0]!.start - 0.05).at(-1) ?? gs[0]!;
   const p = out((u - g[0]!.start + 0.05) / 0.14);
   return (
-    <div style={{ position: 'absolute', left: 60, right: 60, top: 1516, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 76, lineHeight: 1.12, transform: `scale(${0.86 + 0.14 * p})` }}>
+    <div style={{ position: 'absolute', left: 60, right: 60, top: 1530, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 76, lineHeight: 1.12, transform: `scale(${0.86 + 0.14 * p})` }}>
       {g.map((w, i) => (
         <span key={i} style={{ color: u >= w.start - 0.03 && u < w.end + 0.03 ? '#facc15' : '#fff', WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill', marginRight: 18, display: 'inline-block' }}>{w.text}</span>
       ))}
     </div>
   );
 };
+
+/** Logo na vrhu, isti kao u ostalim formatima (Prati, Tko je kriv). */
+const TopLogo: React.FC<{ o: number }> = ({ o }) => (
+  <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: 'absolute', inset: 0, opacity: o }}>
+    <defs><linearGradient id="toplogo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#081a33" stopOpacity={0.9} /><stop offset="1" stopColor="#081a33" stopOpacity={0} /></linearGradient></defs>
+    <rect width={W} height={260} fill="url(#toplogo)" />
+    <Logo y={92} logoFont="PoppinsV" />
+  </svg>
+);
 
 const Steam: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => (
   <g fill="none" stroke="#fff" strokeWidth={8} strokeLinecap="round">
@@ -338,7 +348,7 @@ export const Dan: React.FC<DanProps> = (p) => {
     case 'ui-termin': {
       const sw = ease((u - tap.predlozi - 0.6) / 0.4);
       body = (
-        <Overlay scene={ulica(true)} u={u} d={d} fps={fps} focusY={0.42} label={sw < 0.5 ? 'Štefov mobitel' : 'Lucijin mobitel'} zoom={ease((u - tap.potvrdi + 0.45) / 0.5) * 0.5}>
+        <Overlay scene={ulica(true)} u={u} d={d} fps={fps} label={sw < 0.5 ? 'Štefov mobitel' : 'Lucijin mobitel'} zoom={ease((u - tap.potvrdi + 0.45) / 0.5) * 0.5}>
           <div style={{ position: 'relative', width: PW, height: PH }}>
             {sw < 1 && <div style={{ position: 'absolute', transform: `translateX(${-sw * 950}px) rotate(${-sw * 8}deg)` }}><Predlozi fill={(u - 0.35) / 0.28} tap={tapK(tap.predlozi)} /></div>}
             {sw > 0 && <div style={{ position: 'absolute', transform: `translateX(${(1 - sw) * 950}px) rotate(${(1 - sw) * 8}deg)` }}><Potvrdi tap={tapK(tap.potvrdi)} pop={popAfter(press(tap.potvrdi))} /></div>}
@@ -350,18 +360,18 @@ export const Dan: React.FC<DanProps> = (p) => {
     case 'mir': body = ulica(true); break;
     case 'put1': body = vozi(0); break;
     case 'ceka': body = stajaliste(false); break;
-    case 'ui-podsjetnik': body = <Overlay scene={stajaliste(false)} u={u} d={d} fps={fps} focusY={0.4} zoom={ease((u - 0.9) / 0.6)} label="Lucijin mobitel"><Podsjetnik k={sp(cur.from + 0.75, 11)} /></Overlay>; break;
+    case 'ui-podsjetnik': body = <Overlay scene={stajaliste(false)} u={u} d={d} fps={fps} zoom={ease((u - 0.9) / 0.6)} label="Lucijin mobitel"><Podsjetnik k={sp(cur.from + 0.75, 11)} /></Overlay>; break;
     case 'dosla': body = stajaliste(true); break;
     case 'put2': body = vozi(1); break;
     case 'biljeznica': body = biljeznica(); break;
     case 'ui-odvozeno': body = (
-      <Overlay scene={biljeznica()} u={u} d={d} fps={fps} focusY={0.5} zoom={ease((u - 0.6) / 0.6)} label="Štefov mobitel">
+      <Overlay scene={biljeznica()} u={u} d={d} fps={fps} zoom={ease((u - 0.6) / 0.6)} label="Štefov mobitel">
         <Odvozeno tap={tapK(tap.odvozeno)} pop={popAfter(press(tap.odvozeno))} h={22 + 2 * ease((t - press(tap.odvozeno) - 0.1) / 0.6)} />
       </Overlay>
     ); break;
     case 'put3': body = vozi(2); break;
     case 'ured': body = ured(false); break;
-    case 'ui-uplate': body = <Overlay scene={ured(u > d * 0.5)} u={u} d={d} fps={fps} focusY={0.6} zoom={ease((u - 1.1) / 0.7) * 0.6} label="Maričin mobitel"><Uplate k={u} /></Overlay>; break;
+    case 'ui-uplate': body = <Overlay scene={ured(u > d * 0.5)} u={u} d={d} fps={fps} zoom={ease((u - 1.1) / 0.7) * 0.6} label="Maričin mobitel"><Uplate k={u} /></Overlay>; break;
     case 'gotovo': body = ured(true); break;
     default: body = kraj();
   }
@@ -376,6 +386,7 @@ export const Dan: React.FC<DanProps> = (p) => {
   return (
     <AbsoluteFill style={{ background: '#0b1235' }}>
       {body}
+      <TopLogo o={p.segs.some((s) => s.id === 'kraj') ? 1 - ease((t - seg('kraj').from - 0.2) / 0.5) : 1} />
       <Caption s={cur} t={t} />
       {p.segs.map((s) => s.clip?.src ? <Sequence key={s.id} from={F(s.clipStart)} durationInFrames={Math.ceil((s.clip.duration + 0.3) * fps)}><Audio src={staticFile(s.clip.src)} /></Sequence> : null)}
       <Audio src={staticFile('sfx/dan-muzika.mp3')} volume={(f) => (voiced ? 0.22 : 0.6) * c01((total - f / fps) / 1.2)} />

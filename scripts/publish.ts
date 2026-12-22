@@ -15,6 +15,7 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { DAN_REDOSLIJED } from '../src/dan/build.js';
 import { KRIV_FORA, KRIV_REDOSLIJED } from '../src/kriv/build.js';
 import * as buffer from '../src/publish/buffer.js';
 import { hashStr, rng, shuffle } from '../src/scenarios/build.js';
@@ -103,7 +104,8 @@ function notify(body: string) {
 // ---------------------------------------------------------------- video
 /** Naslovna slika: početak odbrojavanja – vidi se pitanje, scena, odgovori A/B/C i tajmer "5". */
 function coverMs(item: Item): number {
-  const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline?: { countdownStart: number }; endStart?: number };
+  const p = JSON.parse(readFileSync(`out/${item.id}/props.json`, 'utf8')) as { timeline?: { countdownStart: number }; endStart?: number; coverMs?: number };
+  if (p.coverMs !== undefined) return p.coverMs; // Dan u autoškoli
   // Prati bijeli BMW: naslovna = početak (logo, „PRATI BIJELI BMW“, „KOLIKO GREŠAKA NAPRAVI?“ i istaknuti auto)
   if (p.endStart !== undefined) return 2300;
   // Tko je kriv: naslovna = natpis „TKO JE KRIV??“ i auti prije sudara
@@ -124,7 +126,7 @@ function renderAndVerify(item: Item): string {
   const dur = Number(j.format.duration);
   const v = j.streams.find((s) => s.codec_type === 'video');
   const hasAudio = j.streams.some((s) => s.codec_type === 'audio');
-  const maxDur = item.format === 'kriv' ? 45 : 25.6;
+  const maxDur = item.format === 'dan' ? 59 : item.format === 'kriv' ? 45 : 25.6;
   if (!(dur >= 12 && dur <= maxDur)) throw new Error(`trajanje ${dur.toFixed(1)} s nije u rasponu 12–${maxDur} s`);
   if (!v || v.width !== 1080 || v.height !== 1920) throw new Error(`krivi format videa ${v?.width}x${v?.height}`);
   if (!hasAudio) throw new Error('video nema zvuk');
@@ -183,7 +185,9 @@ async function cmdDan() {
     : openSlots(day, CFG, used);
   let firstDue: Date | null = null;
   // raspored po formatima (Tko je kriv, Audi, BMW); prošli termini se tiho preskaču
-  const fSlots = odmah ? [] : openFormatSlots(day, CFG, used).filter((s) => dueFor(s.due, new Date()) !== null);
+  // „Dan u autoškoli“ bez zalihe se tiho preskače (upozorenje je već stiglo)
+  const imaDan = remainingOf('dan', used, loadStock()).length > 0;
+  const fSlots = odmah ? [] : openFormatSlots(day, CFG, used).filter((s) => dueFor(s.due, new Date()) !== null && (s.format !== 'dan' || imaDan));
   console.log(
     `Dan ${day}: kviz ${slots.map((s) => (s.due ? localHm(s.due, TZ) : s.termin)).join(', ') || '–'}; raspored: ${fSlots.map((s) => `${localHm(s.due, TZ)} ${s.format}`).join(', ') || '–'}`,
   );
@@ -316,10 +320,11 @@ async function cmdDan() {
 /** Zaliha po formatu (data/prati.json, KRIV_REDOSLIJED). */
 function loadStock(): Stock {
   const pr = existsSync('data/prati.json') ? (JSON.parse(readFileSync('data/prati.json', 'utf8')) as { id: string; car: 'audi' | 'bmw' }[]) : [];
-  return { kriv: [...KRIV_REDOSLIJED], audi: pr.filter((x) => x.car === 'audi').map((x) => x.id), bmw: pr.filter((x) => x.car === 'bmw').map((x) => x.id) };
+  return { dan: [...DAN_REDOSLIJED], kriv: [...KRIV_REDOSLIJED], audi: pr.filter((x) => x.car === 'audi').map((x) => x.id), bmw: pr.filter((x) => x.car === 'bmw').map((x) => x.id) };
 }
 
 function itemFor(id: string, f: SlotFormat): Item {
+  if (f === 'dan') return { id, format: 'dan', topic: 'dan' };
   if (f === 'kriv') return { id, format: 'kriv', topic: KRIV_FORA.has(id) ? 'kriv-fora' : 'kriv' };
   return { id, format: 'prati', topic: `prati-${f}` };
 }
@@ -327,17 +332,18 @@ function itemFor(id: string, f: SlotFormat): Item {
 /** ⚠️ kad bilo kojem formatu ostane sadržaja za manje od 5 dana (jednom po formatu i pragu). */
 function zalihaUpozorenje(used: Used, stock: Stock) {
   const left = daysLeft(used, stock, CFG);
-  const names: Record<SlotFormat, string> = { kriv: '„Tko je kriv?“', audi: '„Prati žuti Audi“', bmw: '„Prati bijeli BMW“' };
+  const names: Record<SlotFormat, string> = { kriv: '„Tko je kriv?“', audi: '„Prati žuti Audi“', bmw: '„Prati bijeli BMW“', dan: '„Dan u autoškoli“' };
   const lines: string[] = [];
-  for (const f of ['kriv', 'audi', 'bmw'] as const) {
-    if (!(left[f] < CFG.upozori_dana_zalihe!)) continue;
+  for (const f of ['kriv', 'audi', 'bmw', 'dan'] as const) {
+    // crtane epizode se rade ručno, pa javi ranije (kad ostanu dvije)
+    if (!(left[f] < (f === 'dan' ? 9 : CFG.upozori_dana_zalihe!))) continue;
     const key = `zaliha-${f}-${CFG.upozori_dana_zalihe}`;
     if (used.upozorenja.includes(key)) continue;
     used.upozorenja.push(key);
     const n = remainingOf(f, used, stock).length;
     lines.push(
       `⚠️ ${names[f]}: ostalo je još **${n}** videa (≈ ${left[f].toFixed(1)} dana).` +
-        (f === 'kriv' ? ' Kad ih nestane, te termine popunjavaju Audi i BMW – treba dodati nove scenarije (src/kriv/build.ts).' : ' Treba generirati nove (npx tsx scripts/prati.ts).'),
+        (f === 'dan' ? ' Treba napraviti nove epizode (src/dan/build.ts).' : f === 'kriv' ? ' Kad ih nestane, te termine popunjavaju Audi i BMW – treba dodati nove scenarije (src/kriv/build.ts).' : ' Treba generirati nove (npx tsx scripts/prati.ts).'),
     );
   }
   if (!lines.length) return;
@@ -417,6 +423,7 @@ function cmdPlan() {
   const lastDay: { 'kriv-fill'?: string } = {};
   for (let day = od; day <= doDana; day = localDay(new Date(new Date(`${day}T12:00:00Z`).getTime()), TZ, 1)) {
     for (const s of openFormatSlots(day, CFG, used)) {
+      if (s.format === 'dan' && !remainingOf('dan', used, stock).length) continue;
       const next = nextFor(s.format, used, stock);
       if (!next) {
         console.log(`| ${day} | ${s.termin.slice(11)} | – PRAZNO – | ${s.format} |`);
@@ -426,7 +433,7 @@ function cmdPlan() {
       const item = itemFor(next.id, next.format);
       if (seen.has(item.id)) dup++;
       seen.add(item.id);
-      const label = item.topic === 'kriv-fora' ? 'Tko je kriv (fora)' : item.topic === 'kriv' ? 'Tko je kriv' : item.topic === 'prati-audi' ? 'Žuti Audi' : 'Bijeli BMW';
+      const label = item.format === 'dan' ? 'Dan u autoškoli' : item.topic === 'kriv-fora' ? 'Tko je kriv (fora)' : item.topic === 'kriv' ? 'Tko je kriv' : item.topic === 'prati-audi' ? 'Žuti Audi' : 'Bijeli BMW';
       console.log(`| ${day} | ${s.termin.slice(11)} | ${item.id} | ${label}${next.filled ? ' (popuna)' : ''} |`);
       used.objavljeno.push({ ...item, termin: s.termin, zakazano: s.due.toISOString(), opis: captionFor(item, used), video: '', bufferPost: '', status: 'zakazano' });
       if (next.filled) lastDay['kriv-fill'] ??= day;
@@ -468,7 +475,7 @@ async function cmdObavi() {
   }
   let due = new Date(Date.now() + 12 * 60_000);
   for (const id of ids) {
-    const item = itemFor(id, id.startsWith('a') ? 'audi' : 'bmw');
+    const item = itemFor(id, id.startsWith('d') ? 'dan' : id.startsWith('k') ? 'kriv' : id.startsWith('a') ? 'audi' : 'bmw');
     const file = renderAndVerify(item);
     const url = await uploadVideo(file, `${id}-${localDay(new Date(), TZ)}`);
     const text = captionFor(item, used);
@@ -478,7 +485,7 @@ async function cmdObavi() {
     const igPost = await alsoInstagram(text, url, due, coverMs(item), igErr);
     const fbPost = await alsoFacebook(text, url, due, coverMs(item), igErr);
     lines.push(...igErr.map((e) => `⚠️ ${e}`));
-    used.objavljeno.push({ igPost, fbPost, id, format: 'prati', topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
+    used.objavljeno.push({ igPost, fbPost, id, format: item.format, topic: item.topic, termin: `${localDay(due, TZ)} rucno-${id}`, zakazano: due.toISOString(), opis: text, video: url, bufferPost: post.id, status: 'zakazano' });
     saveUsed(used);
     lines.push(`📅 ${id} zakazan za ${localHm(due, TZ)}`);
     console.log(`::notice::${id} zakazan za ${localHm(due, TZ)}`);

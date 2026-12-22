@@ -32,6 +32,9 @@ export interface Config {
   opisi_kriv_fora?: string[];
   hashtagovi_prati?: string[];
   hashtagovi_kriv?: string[];
+  /** „Dan u autoškoli“: opis za svaku epizodu */
+  opisi_dan?: Record<string, string>;
+  hashtagovi_dan?: string[];
   /** isti opis ne ponavlja se u zadnjih N objava istog formata */
   bez_ponavljanja_opisa?: number;
   opisi_znak: string[];
@@ -42,7 +45,7 @@ export interface Config {
   hashtagova_max: number;
 }
 
-export type Format = 'raskrizje' | 'znak' | 'prati' | 'kriv';
+export type Format = 'raskrizje' | 'znak' | 'prati' | 'kriv' | 'dan';
 
 export interface Item {
   id: string;
@@ -222,11 +225,14 @@ export function caption(item: Item, cfg: Config, seed: string): string {
 
 // ---------------------------------------------------------------- raspored po formatima (Tko je kriv, Audi, BMW)
 
-/** Format termina u rasporedu: „Tko je kriv?“, „Prati žuti Audi“ ili „Prati bijeli BMW“. */
-export type SlotFormat = 'kriv' | 'audi' | 'bmw';
+/** Format termina u rasporedu: „Tko je kriv?“, „Prati žuti Audi“, „Prati bijeli BMW“ ili „Dan u autoškoli“. */
+export type SlotFormat = 'kriv' | 'audi' | 'bmw' | 'dan';
 export interface RasporedSlot {
   vrijeme: string;
   format: SlotFormat;
+  /** samo svaki N-ti dan, računajući od `od` (oboje zajedno) */
+  svakih_dana?: number;
+  od?: string;
 }
 
 export interface FormatSlot {
@@ -235,14 +241,22 @@ export interface FormatSlot {
   format: SlotFormat;
 }
 
+/** Vrijedi li termin tog dana (za termine koji idu samo svaki N-ti dan). */
+export function slotOnDay(s: RasporedSlot, day: string): boolean {
+  if (!s.svakih_dana || !s.od) return true;
+  const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${s.od}T00:00:00Z`)) / 86_400_000);
+  return n >= 0 && n % s.svakih_dana === 0;
+}
+
 /** Termini dana iz `raspored` (± odstupanje, isto za isti dan). Dani prije `raspored_od` nemaju termina. */
 export function formatSlots(day: string, cfg: Config): FormatSlot[] {
   if (!cfg.raspored?.length || (cfg.raspored_od && day < cfg.raspored_od)) return [];
   const r = rng(hashStr(`raspored-${day}`));
-  return cfg.raspored.map((s) => {
+  // odstupanje se izvlači za svaki termin (i kad taj dan ne vrijedi), da se vremena ostalih ne mijenjaju
+  return cfg.raspored.flatMap((s) => {
     const off = Math.round((r() * 2 - 1) * cfg.odstupanje_minuta);
     const base = zoned(day, s.vrijeme, cfg.vremenska_zona);
-    return { termin: `${day} ${s.vrijeme}`, due: new Date(base.getTime() + off * 60_000), format: s.format };
+    return slotOnDay(s, day) ? [{ termin: `${day} ${s.vrijeme}`, due: new Date(base.getTime() + off * 60_000), format: s.format }] : [];
   });
 }
 
@@ -257,6 +271,7 @@ export interface Stock {
   kriv: string[];
   audi: string[];
   bmw: string[];
+  dan: string[];
 }
 
 /** Sve što je ikad u used.json (i otkazano, i preskočeno) se više ne koristi. */
@@ -292,9 +307,9 @@ export function nextFor(
 
 /** Koliko dana traje zaliha svakog formata uz zadani raspored (termina dnevno po formatu). */
 export function daysLeft(used: Used, stock: Stock, cfg: Config): Record<SlotFormat, number> {
-  const per = (f: SlotFormat) => (cfg.raspored ?? []).filter((s) => s.format === f).length;
+  const per = (f: SlotFormat) => (cfg.raspored ?? []).filter((s) => s.format === f).reduce((a, s) => a + 1 / (s.svakih_dana ?? 1), 0);
   const out = {} as Record<SlotFormat, number>;
-  for (const f of ['kriv', 'audi', 'bmw'] as const) {
+  for (const f of ['kriv', 'audi', 'bmw', 'dan'] as const) {
     const n = per(f);
     out[f] = n ? remainingOf(f, used, stock).length / n : Infinity;
   }
@@ -317,6 +332,11 @@ export function captionKey(e: { id: string; format: Format; topic: string }): Ca
  * „Prati“ opisi nikad ne otkrivaju broj grešaka (ni video ga ne pokazuje).
  */
 export function captionFormat(item: Item, used: Used, cfg: Config): string {
+  if (item.format === 'dan') {
+    const text = cfg.opisi_dan?.[item.id];
+    if (!text) throw new Error(`${item.id}: nema opisa u config.json (opisi_dan)`);
+    return `${text}\n\n${[...cfg.hashtagovi_uvijek, ...shuffle([...(cfg.hashtagovi_dan ?? [])], rng(hashStr(`opis-${item.id}`))).slice(0, 3)].join(' ')}`;
+  }
   const key = captionKey(item)!;
   const list = { 'prati-audi': cfg.opisi_audi, 'prati-bmw': cfg.opisi_bmw, kriv: cfg.opisi_kriv, 'kriv-fora': cfg.opisi_kriv_fora }[key] ?? [];
   const recent = new Set(

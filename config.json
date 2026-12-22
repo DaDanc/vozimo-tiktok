@@ -19,6 +19,12 @@
     {
       "vrijeme": "21:30",
       "format": "kriv"
+    },
+    {
+      "vrijeme": "17:00",
+      "format": "dan",
+      "svakih_dana": 4,
+      "od": "2026-12-26"
     }
   ],
   "upozori_dana_zalihe": 5,
@@ -188,5 +194,14 @@
     "#polaganje"
   ],
   "hashtagova_min": 3,
-  "hashtagova_max": 5
+  "hashtagova_max": 5,
+  "opisi_dan": {
+    "d001": "Koliko puta dnevno zvoni telefon tvom instruktoru? 📞"
+  },
+  "hashtagovi_dan": [
+    "#autoškola",
+    "#instruktor",
+    "#vožnja",
+    "#vozači"
+  ]
 }

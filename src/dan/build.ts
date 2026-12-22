@@ -6,7 +6,10 @@ export const FPS = 30;
 export interface DanWord { text: string; start: number; end: number }
 export interface DanClip { src: string | null; text: string; duration: number; words: DanWord[] }
 export interface DanSeg { id: string; from: number; to: number; clip: DanClip | null; clipStart: number }
-export interface DanProps { [key: string]: unknown; id: string; fps: number; durationInFrames: number; segs: DanSeg[] }
+export interface DanProps { [key: string]: unknown; id: string; fps: number; durationInFrames: number; segs: DanSeg[]; coverMs: number }
+
+/** Redoslijed objave epizoda. */
+export const DAN_REDOSLIJED = ['d001'];
 
 interface Def { id: string; text?: string; min: number; pre: number; post: number }
 
@@ -53,5 +56,5 @@ export function buildDan(id: string, clips: Record<string, DanClip>): DanProps {
     t += len;
     return s;
   });
-  return { id, fps: FPS, durationInFrames: Math.round(t * FPS), segs };
+  return { id, fps: FPS, durationInFrames: Math.round(t * FPS), segs, coverMs: 3700 };
 }
