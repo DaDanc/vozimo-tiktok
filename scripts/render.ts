@@ -94,7 +94,12 @@ function renderDan(id: string) {
   const clips: Record<string, DanClip> = {};
   if (!noTts) {
     const r = tts(id, texts, '+8%', process.env.DAN_VOICE || 'hr-HR-SreckoNeural');
-    for (const [k, text] of Object.entries(texts)) clips[k] = { src: r[k]!.file, text, duration: r[k]!.duration, words: alignWords(text, r[k]!.words) };
+    for (const [k, text] of Object.entries(texts)) {
+      const v = r[k]!;
+      // edge-tts na kraju svake rečenice ostavi tišinu – trajanje računaj do zadnje riječi
+      const duration = Math.min(v.duration, (v.words.at(-1)?.end ?? v.duration) + 0.12);
+      clips[k] = { src: v.file, text, duration, words: alignWords(text, v.words) };
+    }
   }
   const props = buildDan(id, clips);
   mkdirSync(`out/${id}`, { recursive: true });
