@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import type { Scenario } from '../src/scenarios/schema.js';
 import { buildSignQuestions } from '../src/scenarios/signs.js';
 import { DRAWN_SIGNS } from '../src/video/signs.js';
+import { alignWords, buildDan, danTexts, type DanClip } from '../src/dan/build.js';
 import { buildKriv, estimateLine, SCENARIJI } from '../src/kriv/build.js';
 import { episodeNumber, type Used } from '../src/publish/plan.js';
 import { buildPrati, withAudio, estimate as estimatePrati } from '../src/prati/build.js';
@@ -87,7 +88,30 @@ function renderKriv(id: string) {
   });
 }
 
+/** Format „Dan u autoškoli“ (d001): crtana priča o Vozimu, zadani glas Srećko. */
+function renderDan(id: string) {
+  const texts = danTexts();
+  const clips: Record<string, DanClip> = {};
+  if (!noTts) {
+    const r = tts(id, texts, '+8%', process.env.DAN_VOICE || 'hr-HR-SreckoNeural');
+    for (const [k, text] of Object.entries(texts)) clips[k] = { src: r[k]!.file, text, duration: r[k]!.duration, words: alignWords(text, r[k]!.words) };
+  }
+  const props = buildDan(id, clips);
+  mkdirSync(`out/${id}`, { recursive: true });
+  writeFileSync(`out/${id}/props.json`, JSON.stringify(props));
+  console.log(`${id}: ${(props.durationInFrames / props.fps).toFixed(1)} s`);
+  if (propsOnly) return;
+  execFileSync('npx', ['remotion', 'render', 'src/dan/index.tsx', 'Dan', `out/${id}.mp4`, `--props=out/${id}/props.json`, '--log=warn'], {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+}
+
 for (const id of ids) {
+  if (/^d\d+$/.test(id)) {
+    renderDan(id);
+    continue;
+  }
   if (/^k\d+$/.test(id)) {
     renderKriv(id);
     continue;
