@@ -368,8 +368,44 @@ async function cmdStatus() {
       lines.push(`⚠️ ${e.id} (${e.termin}): još nije objavljen (status ${p.status}).`);
     }
   }
+  // Instagram i Facebook: greška se javlja jednom po objavi (zadnja 2 dana)
+  for (const e of used.objavljeno) {
+    const at = new Date(e.zakazano).getTime();
+    if (e.status === 'otkazano' || at > now - 20 * 60_000 || at < now - 48 * 3600_000) continue;
+    for (const [mreza, pid] of [['Instagram', e.igPost], ['Facebook', e.fbPost]] as const) {
+      const key = `${mreza}-${pid}`;
+      if (!pid || used.upozorenja.includes(key)) continue;
+      try {
+        const p = await buffer.getPost(pid);
+        if (!p.error && p.status !== 'error') continue;
+        used.upozorenja.push(key);
+        lines.push(`❌ ${e.id} (${e.termin}): ${mreza} nije objavio – ${p.error?.message ?? p.status}`);
+      } catch (err) {
+        console.log(`${mreza} ${e.id}: status nije dostupan – ${(err as Error).message}`);
+      }
+    }
+  }
   saveUsed(used);
   if (lines.length) notify(lines.join('\n'));
+}
+
+/** Zadnjih N objava: stanje na TikToku, Instagramu i Facebooku. */
+async function ispisiStanje(used: Used, n = 6) {
+  console.log('▶ Zadnje objave...');
+  for (const e of used.objavljeno.slice(-n)) {
+    for (const [mreza, pid] of [['TikTok', e.bufferPost], ['Instagram', e.igPost], ['Facebook', e.fbPost]] as const) {
+      if (!pid) {
+        console.log(`   ${e.id} ${mreza}: nije poslano`);
+        continue;
+      }
+      try {
+        const p = await buffer.getPost(pid);
+        console.log(`   ${e.id} ${mreza}: ${p.status}${p.sentAt ? ` ${p.sentAt}` : ''} ${p.externalLink ?? ''} ${p.error ? `GREŠKA: ${p.error.message}` : ''}`);
+      } catch (err) {
+        console.log(`   ${e.id} ${mreza}: ${(err as Error).message}`);
+      }
+    }
+  }
 }
 
 async function cmdProvjeri() {
@@ -393,6 +429,7 @@ async function cmdProvjeri() {
     console.log(`  ❌ ${(e as Error).message}`);
     ok = false;
   }
+  await ispisiStanje(used).catch((e) => console.log(`  ⚠️ ${(e as Error).message}`));
   console.log('▶ Cloudinary...');
   try {
     await ping();
