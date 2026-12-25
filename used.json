@@ -978,6 +978,58 @@
       "opis": "Svađa na cesti, a pravila su jasna. Audi ili BMW? 📏\n\n#vozačka #promet #autoškola #propisi",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798073969/vozimo-tiktok/k098-2026-12-24.mp4",
       "bufferPost": "6b2c6e732880381f19256c8d",
+      "status": "objavljeno"
+    },
+    {
+      "id": "k147",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-25 12:30",
+      "zakazano": "2026-12-25T11:37:00.000Z",
+      "igPost": "6b2dbeb81190b2fe84636bc5",
+      "fbPost": "6b2dbeb83b7750b7ea5a210c",
+      "opis": "Tvoja presuda: Audi ili BMW? ⚖️\n\n#vozačka #promet #propisi #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798160054/vozimo-tiktok/k147-2026-12-25.mp4",
+      "bufferPost": "6b2dbeb71444d0e1aa175625",
+      "status": "zakazano"
+    },
+    {
+      "id": "a011",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-25 15:30",
+      "zakazano": "2026-12-25T14:26:00.000Z",
+      "igPost": "6b2dbee02b0a8710749e06d0",
+      "fbPost": "6b2dbee020526577bb24b6e5",
+      "opis": "Žuti Audi, mirna vožnja. Ocjena od 1 do 5? ⭐\n\n#vozačka #promet #vožnja #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798160094/vozimo-tiktok/a011-2026-12-25.mp4",
+      "bufferPost": "6b2dbedf3b7750b7ea5a3360",
+      "status": "zakazano"
+    },
+    {
+      "id": "b012",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-25 18:30",
+      "zakazano": "2026-12-25T17:22:00.000Z",
+      "igPost": "6b2dbf0c9150bd720a0c34dc",
+      "fbPost": "6b2dbf0c2b0a8710749e15c0",
+      "opis": "Pravila su za druge, misli BMW. Koliko grešaka? 🙄\n\n#vozačka #vožnja #propisi #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798160138/vozimo-tiktok/b012-2026-12-25.mp4",
+      "bufferPost": "6b2dbf0b3b7750b7ea5a3fa8",
+      "status": "zakazano"
+    },
+    {
+      "id": "k049",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-25 21:30",
+      "zakazano": "2026-12-25T20:23:00.000Z",
+      "igPost": "6b2dbf5220526577bb24e428",
+      "fbPost": "6b2dbf531190b2fe846398ee",
+      "opis": "Oko ovoga se svi svađaju. Audi ili BMW? 👀\n\n#vozačka #prometnanesreća #autoškola #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798160209/vozimo-tiktok/k049-2026-12-25.mp4",
+      "bufferPost": "6b2dbf521190b2fe846398ca",
       "status": "zakazano"
     }
   ],
@@ -986,6 +1038,11 @@
       "id": "s008",
       "razlog": "Command failed: npx tsx scripts/render.ts s008",
       "kada": "2026-12-09T00:03:17.715Z"
+    },
+    {
+      "id": "b011",
+      "razlog": "Command failed: npx tsx scripts/render.ts b011",
+      "kada": "2026-12-25T00:54:57.997Z"
     }
   ],
   "upozorenja": []
