@@ -1082,7 +1082,7 @@
       "opis": "Najteže pitanje ikad. Audi ili BMW? 😏\n\n#vozačka #prometnanesreća #propisi #autoškola",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798245842/vozimo-tiktok/k302-2026-12-26.mp4",
       "bufferPost": "6b2f0dd49150bd720a77fa28",
-      "status": "zakazano"
+      "status": "objavljeno"
     },
     {
       "id": "d002",
@@ -1096,6 +1096,58 @@
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798245889/vozimo-tiktok/d002-2026-12-26.mp4",
       "bufferPost": "6b2f0e029150bd720a78066d",
       "status": "objavljeno"
+    },
+    {
+      "id": "k135",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2026-12-27 12:30",
+      "zakazano": "2026-12-27T11:32:00.000Z",
+      "igPost": "6b30579db240e18b872cee51",
+      "fbPost": "6b30579deecc05c0d3bbd6c2",
+      "opis": "Prije kraja napiši: Audi ili BMW? 👇\n\n#vozačka #prometnanesreća #propisi #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798330267/vozimo-tiktok/k135-2026-12-27.mp4",
+      "bufferPost": "6b30579c6a8dfd2bf773f560",
+      "status": "zakazano"
+    },
+    {
+      "id": "a013",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2026-12-27 15:30",
+      "zakazano": "2026-12-27T14:37:00.000Z",
+      "igPost": "6b3057d56a8dfd2bf7740378",
+      "fbPost": "6b3057d5e8ca6160c70620b8",
+      "opis": "Sve po pravilima… skoro. Koliko grešaka? 😏\n\n#vozačka #propisi #autoškola #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798330323/vozimo-tiktok/a013-2026-12-27.mp4",
+      "bufferPost": "6b3057d53c62c36970db1078",
+      "status": "zakazano"
+    },
+    {
+      "id": "b014",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2026-12-27 18:30",
+      "zakazano": "2026-12-27T17:35:00.000Z",
+      "igPost": "6b305816b240e18b872d15b5",
+      "fbPost": "6b305816e8ca6160c7062d9f",
+      "opis": "Bijeli BMW i pravila nisu prijatelji. Koliko grešaka? 😬\n\n#vozačka #vožnja #vozači #autoškola",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798330387/vozimo-tiktok/b014-2026-12-27.mp4",
+      "bufferPost": "6b3058156a8dfd2bf7741852",
+      "status": "zakazano"
+    },
+    {
+      "id": "k305",
+      "format": "kriv",
+      "topic": "kriv-fora",
+      "termin": "2026-12-27 21:30",
+      "zakazano": "2026-12-27T20:37:00.000Z",
+      "igPost": "6b3058aeeecc05c0d3bc39f3",
+      "fbPost": "6b3058ae3c62c36970db44db",
+      "opis": "Pravilo broj jedan na cesti. Znaš li ga? 🚘\n\n#vozačka #vozači #prometnanesreća #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798330540/vozimo-tiktok/k305-2026-12-27.mp4",
+      "bufferPost": "6b3058adb240e18b872d47ad",
+      "status": "zakazano"
     }
   ],
   "preskoceno": [
