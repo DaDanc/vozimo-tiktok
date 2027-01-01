@@ -1368,6 +1368,58 @@
       "opis": "Štetu plaća Audi ili BMW? 💸\n\n#vozačka #prometnanesreća #vozači #autoškola",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798680402/vozimo-tiktok/k195-2026-12-31.mp4",
       "bufferPost": "6b35af55897ea29066d0e2a2",
+      "status": "objavljeno"
+    },
+    {
+      "id": "k110",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2027-01-01 12:30",
+      "zakazano": "2027-01-01T11:25:00.000Z",
+      "igPost": "6b3704d1bb0f54f22d2f7261",
+      "fbPost": "6b3704d2bb0f54f22d2f7263",
+      "opis": "Dva auta, jedan krivac. Koji? 🚗🚙\n\n#vozačka #autoškola #prometnanesreća #promet",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798767823/vozimo-tiktok/k110-2027-01-01.mp4",
+      "bufferPost": "6b3704d1392b2fb2d3743faa",
+      "status": "zakazano"
+    },
+    {
+      "id": "a018",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2027-01-01 15:30",
+      "zakazano": "2027-01-01T14:27:00.000Z",
+      "igPost": "6b3704f657624d7ef78007d6",
+      "fbPost": "6b3704f65871fb99d52d55a9",
+      "opis": "Izgleda uzorno. Ili ne? 👀\n\n#vozačka #vožnja #promet #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798767859/vozimo-tiktok/a018-2027-01-01.mp4",
+      "bufferPost": "6b3704f585d68a419cf5c5f3",
+      "status": "zakazano"
+    },
+    {
+      "id": "b019",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2027-01-01 18:30",
+      "zakazano": "2027-01-01T17:40:00.000Z",
+      "igPost": "6b37051e5871fb99d52d6c71",
+      "fbPost": "6b37051ebb0f54f22d2f970d",
+      "opis": "Trubi, juri, ne žmiga. Koliko grešaka? 📯\n\n#vozačka #vozači #promet #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798767900/vozimo-tiktok/b019-2027-01-01.mp4",
+      "bufferPost": "6b37051d57624d7ef7800cd9",
+      "status": "zakazano"
+    },
+    {
+      "id": "k127",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2027-01-01 21:30",
+      "zakazano": "2027-01-01T20:38:00.000Z",
+      "igPost": "6b3705584ded4d9c91b466d9",
+      "fbPost": "6b370559392b2fb2d3747737",
+      "opis": "Pogodak ili promašaj? Napiši u komentar nakon kraja 👇\n\n#vozačka #vozači #promet #propisi",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798767957/vozimo-tiktok/k127-2027-01-01.mp4",
+      "bufferPost": "6b3705584ded4d9c91b466d7",
       "status": "zakazano"
     }
   ],
