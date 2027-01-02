@@ -1420,6 +1420,58 @@
       "opis": "Pogodak ili promašaj? Napiši u komentar nakon kraja 👇\n\n#vozačka #vozači #promet #propisi",
       "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798767957/vozimo-tiktok/k127-2027-01-01.mp4",
       "bufferPost": "6b3705584ded4d9c91b466d7",
+      "status": "objavljeno"
+    },
+    {
+      "id": "k026",
+      "format": "kriv",
+      "topic": "kriv-fora",
+      "termin": "2027-01-02 12:30",
+      "zakazano": "2027-01-02T11:33:00.000Z",
+      "igPost": "6b3856994ded4d9c9143e6c7",
+      "fbPost": "6b3856996f411e80c7cc4619",
+      "opis": "BMW uvijek ima prednost. Slažeš se? 😅\n\n#vozačka #propisi #autoškola #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798854294/vozimo-tiktok/k026-2027-01-02.mp4",
+      "bufferPost": "6b385698392b2fb2d3049651",
+      "status": "zakazano"
+    },
+    {
+      "id": "a019",
+      "format": "prati",
+      "topic": "prati-audi",
+      "termin": "2027-01-02 15:30",
+      "zakazano": "2027-01-02T14:40:00.000Z",
+      "igPost": "6b3856d35491fab35076237c",
+      "fbPost": "6b3856d357624d7ef711d66b",
+      "opis": "Gledaj žmigavce, gledaj prednost. Koliko grešaka? 👁️\n\n#vozačka #autoškola #propisi #promet",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798854352/vozimo-tiktok/a019-2027-01-02.mp4",
+      "bufferPost": "6b3856d25491fab35076237b",
+      "status": "zakazano"
+    },
+    {
+      "id": "b020",
+      "format": "prati",
+      "topic": "prati-bmw",
+      "termin": "2027-01-02 18:30",
+      "zakazano": "2027-01-02T17:26:00.000Z",
+      "igPost": "6b3857154ded4d9c91440f60",
+      "fbPost": "6b38571685d68a419c868c2a",
+      "opis": "Bijeli BMW, puno žurbe. Koliko grešaka izbrojiš? ⏱️\n\n#vozačka #propisi #vožnja #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798854419/vozimo-tiktok/b020-2027-01-02.mp4",
+      "bufferPost": "6b3857155491fab35076309d",
+      "status": "zakazano"
+    },
+    {
+      "id": "k015",
+      "format": "kriv",
+      "topic": "kriv",
+      "termin": "2027-01-02 21:30",
+      "zakazano": "2027-01-02T20:24:00.000Z",
+      "igPost": "6b38575b85d68a419c86a925",
+      "fbPost": "6b38575b6f411e80c7cc8d7f",
+      "opis": "Ovdje odlučuje jedno pravilo. Audi ili BMW? 📘\n\n#vozačka #autoškola #promet #vozači",
+      "video": "https://res.cloudinary.com/kbj7fe18/video/upload/v1798854489/vozimo-tiktok/k015-2027-01-02.mp4",
+      "bufferPost": "6b38575b392b2fb2d304cedb",
       "status": "zakazano"
     }
   ],
